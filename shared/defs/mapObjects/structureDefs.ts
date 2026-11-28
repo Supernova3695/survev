@@ -76,6 +76,7 @@ function createBunkerChrys(params?: { bunkerType?: string }): StructureDef {
     return baseDef;
 }
 
+
 export const StructureDefs: Record<string, StructureDef> = {
     bridge_lg_structure_01: {
         type: "structure",
@@ -654,6 +655,60 @@ export const StructureDefs: Record<string, StructureDef> = {
         layers: [
             {
                 type: "club_01",
+                pos: v2.create(-3.5, -17.5),
+                ori: 0,
+            },
+            {
+                type: "bathhouse_01",
+                pos: v2.create(0, 0),
+                ori: 0,
+            },
+        ],
+        stairs: [
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(-33, -26),
+                    v2.create(3, 2.55),
+                ),
+                downDir: v2.create(1, 0),
+                noCeilingReveal: true,
+            },
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(23, -28.5),
+                    v2.create(2, 3),
+                ),
+                downDir: v2.create(0, -1),
+            },
+        ],
+        mask: [
+            collider.createAabbExtents(v2.create(-5, 8), v2.create(25, 50)),
+            collider.createAabbExtents(v2.create(23.01, -35.5), v2.create(3, 4)),
+        ],
+        interiorSound: {
+            sound: "club_music_01",
+            soundAlt: "club_music_02",
+            filter: "club",
+            transitionTime: 1,
+            soundAltPlayTime: 90,
+            outsideMaxDist: 10,
+            outsideVolume: 0.25,
+            undergroundVolume: 0.707,
+            puzzle: "club_02",
+        },
+    },
+    club_structure_01f: {
+        type: "structure",
+        category: "club",
+        terrain: {
+            grass: true,
+            beach: false,
+            spawnPriority: 10,
+        },
+        mapObstacleBounds: [],
+        layers: [
+            {
+                type: "club_01f",
                 pos: v2.create(-3.5, -17.5),
                 ori: 0,
             },

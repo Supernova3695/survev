@@ -607,6 +607,12 @@ const mapDef: PartialMapDef = {
                     retryOnFailure: true,
                 },
                 {
+                    type: "club_complex_01f",
+                    pos: v2.create(0.75, 0.25),
+                    rad: 40,
+                    retryOnFailure: true,
+                },
+                {
                     type: "faction_base_red",
                     pos: v2.create(0.25, 0.25),
                     rad: 30,

@@ -2260,7 +2260,13 @@ export function createCabin(
     return util.mergeDeep(baseDef, overrides);
 }
 
-function createClub(overrides: DeepPartial<BuildingDef>): BuildingDef {
+function createClub(
+    overrides: DeepPartial<BuildingDef>,
+    params: {
+        backroom_crate?: BuildingChildObjType;
+        backroom_vault?: BuildingChildObjType;
+    },
+): BuildingDef {
     const baseDef: BuildingDef = {
         type: "building",
         map: {
@@ -3115,7 +3121,7 @@ function createClub(overrides: DeepPartial<BuildingDef>): BuildingDef {
                 ignoreMapSpawnReplacement: true,
             },
             {
-                type: "club_vault",
+                type: params.backroom_vault || "club_vault",
                 pos: v2.create(-1.5, 30.5),
                 scale: 1,
                 ori: 0,
@@ -3155,7 +3161,7 @@ function createClub(overrides: DeepPartial<BuildingDef>): BuildingDef {
                 ori: 0,
             },
             {
-                type: "crate_02",
+                type: params.backroom_crate || "crate_02",
                 pos: v2.create(10.75, 23),
                 scale: 0.75,
                 ori: 0,
@@ -3325,6 +3331,49 @@ function createClub(overrides: DeepPartial<BuildingDef>): BuildingDef {
                 type: "decal_oil_03",
                 pos: v2.create(-26, 11.5),
                 scale: 0.5,
+                ori: 1,
+            },
+        ],
+    };
+    return util.mergeDeep(baseDef, overrides);
+}
+function createClubComplex(overrides: DeepPartial<BuildingDef>, params: {
+    club_structure?: BuildingChildObjType;
+}): BuildingDef {
+    const baseDef: BuildingDef = {
+        type: "building",
+        map: { display: true, shapes: [] },
+        terrain: {
+            grass: true,
+            beach: false,
+            spawnPriority: 10,
+        },
+        mapObstacleBounds: [
+            collider.createAabbExtents(v2.create(-16, 15), v2.create(19, 6)),
+            collider.createAabbExtents(v2.create(-8, -15.5), v2.create(26.5, 27.5)),
+            collider.createAabbExtents(v2.create(-2, -47), v2.create(10, 5)),
+            collider.createAabbExtents(v2.create(-37, -26), v2.create(4, 5)),
+            collider.createAabbExtents(v2.create(23, -7), v2.create(8, 10)),
+            collider.createAabbExtents(v2.create(22, -29), v2.create(6, 12)),
+            collider.createAabbExtents(v2.create(-8, -23), v2.create(28, 21)),
+            collider.createAabbExtents(v2.create(2, 0), v2.create(16, 12)),
+            collider.createAabbExtents(v2.create(-16, 0), v2.create(4, 4)),
+            collider.createAabbExtents(v2.create(-28.5, 12.5), v2.create(3.5, 3.5)),
+        ],
+        mapGroundPatches: [],
+        floor: { surfaces: [], imgs: [] },
+        ceiling: { zoomRegions: [], imgs: [] },
+        mapObjects: [
+            {
+                type: params.club_structure || "club_structure_01",
+                pos: v2.create(0, 0),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "shack_01",
+                pos: v2.create(22, -10),
+                scale: 1,
                 ori: 1,
             },
         ],
@@ -9660,9 +9709,10 @@ export function createWarehouse4(
             },
             {
                 type: randomObstacleType({ 
+                    mil_crate_02: 2,
                     mil_crate_04: 3,
                     mil_crate_06: 1,
-                    "": 1, 
+                    "": 2, 
                 }),
                 pos: v2.create(-7.5, 9.5),
                 scale: 1,
@@ -9670,9 +9720,10 @@ export function createWarehouse4(
             },
             {
                 type: randomObstacleType({ 
+                    mil_crate_02: 2,
                     mil_crate_04: 3,
                     mil_crate_06: 1,
-                    "": 1, 
+                    "": 2, 
                 }),
                 pos: v2.create(-1, 9.5),
                 scale: 1,
@@ -9944,9 +9995,10 @@ export function createWarehouse4Desert(
             },
             {
                 type: randomObstacleType({ 
+                    mil_crate_02: 2,
                     mil_crate_04: 3,
                     mil_crate_06: 1,
-                    "": 1, 
+                    "": 2, 
                 }),
                 pos: v2.create(-7.5, 9.5),
                 scale: 1,
@@ -9954,9 +10006,10 @@ export function createWarehouse4Desert(
             },
             {
                 type: randomObstacleType({ 
+                    mil_crate_02: 2,
                     mil_crate_04: 3,
                     mil_crate_06: 1,
-                    "": 1, 
+                    "": 2, 
                 }),
                 pos: v2.create(-1, 9.5),
                 scale: 1,
@@ -10271,7 +10324,11 @@ export const BaseBuildingDefs: Record<string, BuildingDef> = {
         ],
     },
     cabin_01: createCabin({}, {}),
-    club_01: createClub({}),
+    club_01: createClub({}, {}),
+    club_01f: createClub({}, {
+        backroom_crate: "crate_22",
+        backroom_vault: "club_vault_factions",
+    }),
     club_vault: {
         type: "building",
         map: { display: false, color: 0x665a4e, scale: 1 },
@@ -10319,44 +10376,57 @@ export const BaseBuildingDefs: Record<string, BuildingDef> = {
             },
         ],
     },
-    club_complex_01: {
+    club_vault_factions: {
         type: "building",
-        map: { display: true, shapes: [] },
-        terrain: {
-            grass: true,
-            beach: false,
-            spawnPriority: 10,
+        map: { display: false, color: 0x665a4e, scale: 1 },
+        terrain: { grass: true, beach: false },
+        zIdx: 2,
+        floor: {
+            surfaces: [
+                {
+                    type: "container",
+                    collision: [
+                        collider.createAabbExtents(v2.create(0, 0), v2.create(3, 4)),
+                    ],
+                },
+            ],
+            imgs: [
+                {
+                    sprite: "",
+                    scale: 0.5,
+                    alpha: 1,
+                    tint: 0x5f5f5f,
+                },
+            ],
         },
-        mapObstacleBounds: [
-            collider.createAabbExtents(v2.create(-16, 15), v2.create(19, 6)),
-            collider.createAabbExtents(v2.create(-8, -15.5), v2.create(26.5, 27.5)),
-            collider.createAabbExtents(v2.create(-2, -47), v2.create(10, 5)),
-            collider.createAabbExtents(v2.create(-37, -26), v2.create(4, 5)),
-            collider.createAabbExtents(v2.create(23, -7), v2.create(8, 10)),
-            collider.createAabbExtents(v2.create(22, -29), v2.create(6, 12)),
-            collider.createAabbExtents(v2.create(-8, -23), v2.create(28, 21)),
-            collider.createAabbExtents(v2.create(2, 0), v2.create(16, 12)),
-            collider.createAabbExtents(v2.create(-16, 0), v2.create(4, 4)),
-            collider.createAabbExtents(v2.create(-28.5, 12.5), v2.create(3.5, 3.5)),
-        ],
-        mapGroundPatches: [],
-        floor: { surfaces: [], imgs: [] },
-        ceiling: { zoomRegions: [], imgs: [] },
+        ceiling: {
+            zoomRegions: [
+                {
+                    zoomIn: collider.createAabbExtents(v2.create(0, 0), v2.create(3, 4)),
+                },
+            ],
+            imgs: [
+                {
+                    sprite: "map-building-club-vault-ceiling.img",
+                    scale: 1,
+                    alpha: 1,
+                    tint: 0x5f5f5f,
+                },
+            ],
+        },
         mapObjects: [
             {
-                type: "club_structure_01",
+                type: "loot_tier_armor",
                 pos: v2.create(0, 0),
                 scale: 1,
                 ori: 0,
             },
-            {
-                type: "shack_01",
-                pos: v2.create(22, -10),
-                scale: 1,
-                ori: 1,
-            },
         ],
     },
+    club_complex_01: createClubComplex({}, {}),
+    club_complex_01f: createClubComplex({ teamId: 2 }, {
+        club_structure: "club_structure_01f",
+    }),
     container_01: createContainer({
         open: false,
         tint: 0x29414e,

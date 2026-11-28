@@ -599,6 +599,12 @@ const mapDef: PartialMapDef = {
                     retryOnFailure: true,
                 },
                 {
+                    type: "club_complex_01f",
+                    pos: v2.create(0.75, 0.25),
+                    rad: 40,
+                    retryOnFailure: true,
+                },
+                {
                     type: "faction_base_red",
                     pos: v2.create(0.25, 0.25),
                     rad: 30,
@@ -699,6 +705,7 @@ const mapDef: PartialMapDef = {
             "mansion_structure_01",
             "warehouse_complex_01",
             "logging_complex_01f",
+            "club_complex_01f",
         ],
     },
     /* STRIP_FROM_PROD_CLIENT:END */
