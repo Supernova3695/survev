@@ -32,10 +32,10 @@ export function getConfig(isProduction: boolean, dir: string) {
         proxies: {},
         modes: [
             { mapName: "main", teamMode: TeamMode.Solo, enabled: true },
-            { mapName: "main", teamMode: TeamMode.Duo, enabled: true },
-            { mapName: "main", teamMode: TeamMode.Squad, enabled: true },
+            { mapName: "savannah", teamMode: TeamMode.Duo, enabled: true },
+            { mapName: "desert", teamMode: TeamMode.Squad, enabled: true },
         ],
-        clientTheme: "main",
+        clientTheme: "desert",
         passType: "pass_survivr2",
         gameTps: 100,
         netSyncTps: 33,

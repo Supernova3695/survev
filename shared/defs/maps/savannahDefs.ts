@@ -53,6 +53,7 @@ const mapDef: PartialMapDef = {
             { name: "mp5", count: 1, weight: 5 },
             { name: "mac10", count: 1, weight: 6 },
             { name: "ump9", count: 1, weight: 3 },
+            { name: "ump45", count: 1, weight: 3 },
             { name: "m1a1", count: 1, weight: 5 },
             { name: "ot38", count: 1, weight: 4 },
             { name: "colt45", count: 1, weight: 4 },
