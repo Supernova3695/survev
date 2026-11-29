@@ -34,8 +34,8 @@ export function getConfig(isProduction: boolean, dir: string) {
         proxies: {},
         modes: [
             { mapName: "remnant", teamMode: TeamMode.Solo, enabled: true },
-            { mapName: "multifactions", teamMode: TeamMode.Duo, enabled: true },
-            { mapName: "multifactions_spring", teamMode: TeamMode.Squad, enabled: true },
+            { mapName: "faction_multi", teamMode: TeamMode.Duo, enabled: true },
+            { mapName: "faction_multi_spring", teamMode: TeamMode.Squad, enabled: true },
         ],
         clientTheme: "faction",
         passType: "pass_survivr2",
