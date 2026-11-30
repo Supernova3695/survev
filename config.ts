@@ -32,7 +32,7 @@ export function getConfig(isProduction: boolean, dir: string) {
         proxies: {},
         modes: [
             { mapName: "main", teamMode: TeamMode.Solo, enabled: true },
-            { mapName: "main", teamMode: TeamMode.Duo, enabled: true },
+            { mapName: "desert", teamMode: TeamMode.Duo, enabled: true },
             { mapName: "faction", teamMode: TeamMode.Squad, enabled: true },
         ],
         clientTheme: "faction",
