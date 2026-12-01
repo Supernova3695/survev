@@ -542,21 +542,11 @@ const mapDef: PartialMapDef = {
             grassInset: 18,
             rivers: {
                 lakes: [
-                    // {
-                    //     odds: 1,
-                    //     innerRad: 60,
-                    //     outerRad: 95,
-                    //     centerObj: "faction_fortress_01",
-                    //     spawnBound: {
-                    //         pos: v2.create(0.50, 0.50),
-                    //         rad: 20,
-                    //     },
-                    // },
                     {
                         odds: 1,
                         innerRad: 115,
                         outerRad: 140,
-                        centerObj: "faction_fortress_02sp",
+                        centerObj: "lake_complex_01sp",
                         noRiverObjs: false,
                         spawnBound: {
                             pos: v2.create(0.50, 0.50),

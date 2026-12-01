@@ -9576,7 +9576,7 @@ function createFactionFortressDesert(overrides: DeepPartial<BuildingDef>, params
     return util.mergeDeep(baseDef, overrides);
 }
 
-function createFactionFortress2(overrides: DeepPartial<BuildingDef>, params: {
+function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
     fortress_bunker?: BuildingChildObjType;
     pillbox_complex?: BuildingChildObjType;
     tree?: BuildingChildObjType;
@@ -13794,7 +13794,7 @@ function createFactionFortress2(overrides: DeepPartial<BuildingDef>, params: {
     return util.mergeDeep(baseDef, overrides);
 }
 
-function createFactionFortress2Desert(overrides: DeepPartial<BuildingDef>, params: {
+function createLakeComplexDesert(overrides: DeepPartial<BuildingDef>, params: {
     loot_tier_center?: BuildingChildObjType;
     loot_tier_center2?: BuildingChildObjType;
     loot_tier_docks?: BuildingChildObjType;
@@ -15927,9 +15927,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         south_east_center_object: "crate_22d",
     }),
 
-    faction_fortress_02d: createFactionFortress2Desert({}, {
-
-    }),
+    lake_complex_01d: createLakeComplexDesert({}, {}),
 
     // Faction
 
@@ -16370,7 +16368,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         west_faction_crate_1: "crate_02f",
         west_faction_crate_2: "crate_19f",
     }),
-    faction_fortress_02: createFactionFortress2({}, {
+    lake_complex_01: createLakeComplex({}, {
         fortress_bunker: "bunker_structure_11",
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
@@ -16554,7 +16552,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
 
     //Multi faction spring
 
-    faction_fortress_02sp: createFactionFortress2({}, {
+    lake_complex_01sp: createLakeComplex({}, {
         groundTintPath: 0x334a0e,
         groundTintGp: 0x253210,
         pillbox_complex: "pillbox_complex_01sp",

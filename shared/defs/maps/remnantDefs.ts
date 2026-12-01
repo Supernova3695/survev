@@ -283,9 +283,9 @@ const mapDef: PartialMapDef = {
             },
         ],
         customSpawnRules: {
-            locationSpawns: [
+            locationSpawns: [ 
                 {
-                    type: "faction_fortress_02d",
+                    type: "lake_complex_01d",
                     pos: v2.create(0.51, 0.5),
                     rad: 50,
                     retryOnFailure: true,
