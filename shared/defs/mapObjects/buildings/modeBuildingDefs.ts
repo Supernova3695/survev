@@ -16069,6 +16069,10 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
 
     lake_complex_01d: createLakeComplexDesert({}, {}),
 
+    warehouse_03d: createWarehouse3({}, {
+        specialLoot: "case_08d",
+    }),
+
     // Faction
 
     river_town_01: {
