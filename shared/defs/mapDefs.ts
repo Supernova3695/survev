@@ -13,6 +13,7 @@ import { Faction } from "./maps/factionDefs.ts";
 import { FactionPotato } from "./maps/factionPotatoDefs.ts";
 import { FactionMulti } from "./maps/factionMultiDefs.ts";
 import { FactionMultiSpring } from "./maps/factionMultiSpringDefs.ts";
+import { FactionMultiSnow } from "./maps/factionMultiSnowDefs.ts";
 import { FactionMultiPotato } from "./maps/factionMultiPotatoDefs.ts"
 import { Halloween } from "./maps/halloweenDefs.ts";
 import { MainSpring } from "./maps/mainSpringDefs.ts";
@@ -54,6 +55,7 @@ const _MapDefs = {
     faction_potato: FactionPotato,
     faction_multi: FactionMulti,
     faction_multi_spring: FactionMultiSpring,
+    faction_multi_snow: FactionMultiSnow,
     faction_multi_potato: FactionMultiPotato,
     halloween: Halloween,
     potato: Potato,

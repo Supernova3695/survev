@@ -6293,6 +6293,7 @@ function createPillbox(
                 pos: v2.create(2, -9),
                 scale: 1,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "hut_wall_int_10",
@@ -6335,6 +6336,7 @@ function createPillbox(
                 pos: v2.create(32.25, -3.5),
                 scale: 1,
                 ori: 3,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "mil_crate_04",
@@ -6384,6 +6386,7 @@ function createPillbox(
                 pos: v2.create(9.5, -0.25),
                 scale: 1,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "control_panel_06",
@@ -9663,10 +9666,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
     fortress_bunker?: BuildingChildObjType;
     pillbox_complex?: BuildingChildObjType;
     tree?: BuildingChildObjType;
+    candle?: BuildingChildObjType;
     loot_tier_center?: BuildingChildObjType;
     loot_tier_center2?: BuildingChildObjType;
     loot_tier_docks?: BuildingChildObjType;
     loot_tier_center_melee?: BuildingChildObjType;
+    groundTintLt?: number;
     groundTintGp?: number;
     groundTintPath?: number;
     concreteColor?: number;
@@ -9700,6 +9705,10 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
         },
         mapObstacleBounds: [
             collider.createAabbExtents(v2.create(0, 0), v2.create(88, 88)),//center
+            collider.createAabbExtents(v2.create(30, 85), v2.create(15, 15)),//center top grass
+            collider.createAabbExtents(v2.create(-30, -85), v2.create(15, 15)),//center bottom grass
+            collider.createAabbExtents(v2.create(85, -30), v2.create(15, 15)),//center right grass
+            collider.createAabbExtents(v2.create(-85, 30), v2.create(15, 15)),//center left grass
             collider.createAabbExtents(v2.create(125, 0), v2.create(40, 18)),//bridge
             collider.createAabbExtents(v2.create(-125, 0), v2.create(40, 18)),//bridge
             collider.createAabbExtents(v2.create(0, 125), v2.create(18, 40)),//bridge
@@ -9826,6 +9835,30 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             {//south grass patch
                 bound: collider.createAabbExtents(v2.create(28, -184), v2.create(18, 18)),
                 color: params.groundTintGp || 0x324319,
+                roughness: 0.05,
+                offsetDist: 1,
+            },
+            {//center top grass
+                bound: collider.createAabbExtents(v2.create(30, 85), v2.create(15, 15)),
+                color: params.groundTintLt || 0x576A33,
+                roughness: 0.05,
+                offsetDist: 1,
+            },
+            {//center bottom grass
+                bound: collider.createAabbExtents(v2.create(-30, -85), v2.create(15, 15)),
+                color: params.groundTintLt || 0x576A33,
+                roughness: 0.05,
+                offsetDist: 1,
+            },
+            {//center right grass
+                bound: collider.createAabbExtents(v2.create(85, -30), v2.create(15, 15)),
+                color: params.groundTintLt || 0x576A33,
+                roughness: 0.05,
+                offsetDist: 1,
+            },
+            {//center left grass
+                bound: collider.createAabbExtents(v2.create(-85, 30), v2.create(15, 15)),
+                color: params.groundTintLt || 0x576A33,
                 roughness: 0.05,
                 offsetDist: 1,
             },
@@ -10063,56 +10096,38 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(83, -40),
+                type: "outhouse_01",
+                pos: v2.create(86, -40),
                 scale: 1,
                 ori: 1,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(83, -30),
+                type: "shack_01",
+                pos: v2.create(90, -21),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(98, -35),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.loot_tier_center || "loot_tier_1",
+                pos: v2.create(87, -30),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.tree || "tree_08f",
+                pos: v2.create(88, -47),
                 scale: 1,
                 ori: 1,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(83, -20),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: "sandbags_01",
-                pos: v2.create(-83, 70),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: "sandbags_01",
-                pos: v2.create(-83, 60),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: "sandbags_01",
-                pos: v2.create(-83, 50),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: "sandbags_01",
-                pos: v2.create(-83, 40),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: "sandbags_01",
-                pos: v2.create(-83, 30),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: "sandbags_01",
-                pos: v2.create(-83, 20),
+                type: params.tree || "tree_08f",
+                pos: v2.create(83, -13),
                 scale: 1,
                 ori: 1,
             },
@@ -10171,22 +10186,28 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(-83, 40),
+                type: "outhouse_01",
+                pos: v2.create(-86, 40),
                 scale: 1,
-                ori: 1,
+                ori: 0,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(-83, 30),
+                type: params.tree || "tree_08f",
+                pos: v2.create(-92, 44),
                 scale: 1,
-                ori: 1,
+                ori: 0,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(-83, 20),
+                type: params.loot_tier_center2 || "loot_tier_1",
+                pos: v2.create(-86, 30),
                 scale: 1,
-                ori: 1,
+                ori: 0,
+            },
+            {
+                type: "shack_01",
+                pos: v2.create(-87, 20),
+                scale: 1,
+                ori: 2,
             },
             {
                 type: "sandbags_01",
@@ -10207,20 +10228,38 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(40, 83),
+                type: "shack_02",
+                pos: v2.create(40, 85.5),
+                scale: 1,
+                ori: 3,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(17, 85),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(30, 83),
+                type: "crate_01",
+                pos: v2.create(17, 90),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(20, 83),
+                type: "crate_01",
+                pos: v2.create(22, 87),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.tree || "tree_08f",
+                pos: v2.create(22, 92),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.tree || "tree_08f",
+                pos: v2.create(38, 93),
                 scale: 1,
                 ori: 0,
             },
@@ -10315,22 +10354,34 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(-40, -83),
+                type: "outhouse_01",
+                pos: v2.create(-40, -85),
                 scale: 1,
-                ori: 0,
+                ori: 1,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(-30, -83),
+                type: params.tree || "tree_08f",
+                pos: v2.create(-30, -81.5),
                 scale: 1,
-                ori: 0,
+                ori: 1,
             },
             {
-                type: "sandbags_01",
-                pos: v2.create(-20, -83),
+                type: "shack_02",
+                pos: v2.create(-20, -95),
                 scale: 1,
-                ori: 0,
+                ori: 2,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(-16, -80),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: params.loot_tier_center || "loot_tier_1",
+                pos: v2.create(-24, -85),
+                scale: 1,
+                ori: 2,
             },
             //center area
             {
@@ -10414,6 +10465,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             {
                 type: "barrel_01",
                 pos: v2.create(0.5, 7),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: params.candle,
+                pos: v2.create(-1, 4),
                 scale: 1,
                 ori: 1,
             },
@@ -16452,6 +16509,8 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         west_faction_crate_2: "crate_19f",
     }),
     lake_complex_01: createLakeComplex({}, {
+        groundTintLt: 0x576A33,
+        candle: "",
         fortress_bunker: "bunker_structure_11",
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
@@ -16646,9 +16705,11 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     lake_complex_01sp: createLakeComplex({}, {
         groundTintPath: 0x334a0e,
         groundTintGp: 0x253210,
+        groundTintLt: 0x334a0e,
         pillbox_complex: "pillbox_complex_01sp",
         fortress_bunker: "bunker_structure_11",
         tree: "tree_08sp",
+        candle: "",
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
         loot_tier_docks: "loot_tier_guns",
@@ -16701,6 +16762,70 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         loot_tier: "loot_tier_1",
         groundTintGp: 0x334a0e,
         tree: "tree_08sp",
+    }),
+
+    //Multi faction winter
+
+    lake_complex_01x: createLakeComplex({}, {
+        groundTintPath: 0x9e9e9e,
+        groundTintGp: 0x9e9e9e,
+        groundTintLt: 0xB6B6B6,
+        pillbox_complex: "pillbox_complex_01x",
+        fortress_bunker: "bunker_structure_11",
+        tree: "tree_10",
+        candle: "",//"candle_lit_01",
+        loot_tier_center: "loot_tier_surviv",
+        loot_tier_center2: "loot_tier_guns",
+        loot_tier_docks: "loot_tier_guns",
+        south_statue: "statue_structure_red",
+        east_statue: "statue_structure_blue",
+        west_statue: "statue_structure_green",
+        north_statue: "statue_structure_orange",
+        north_west_center_object: "crate_19f",
+        north_east_center_object: "crate_23f",
+        south_west_center_object: "crate_02f",
+        south_east_center_object: "crate_22",
+        north_faction_crate_1: "crate_23f",
+        north_faction_crate_2: "crate_19f",
+        south_faction_crate_1: "crate_02f",
+        south_faction_crate_2: "crate_22",
+        east_faction_crate_1: "crate_22",
+        east_faction_crate_2: "crate_23f",
+        west_faction_crate_1: "crate_02f",
+        west_faction_crate_2: "crate_19f",
+    }),
+    pillbox_complex_01x: createPillboxComplex ({}, {
+        groundTintLt: 0xB6B6B6,
+        groundTintDk: 0x9e9e9e,
+        tree: "tree_10",
+    }),
+    logging_complex_01fx: createLoggingComplexFaction({ teamId: 3 }, {
+        groundTintLt: 0xB6B6B6,
+        groundTintDk: 0x9e9e9e,
+    }),
+    faction_base_red_x: createFactionBase({ teamId: 1 },{
+        faction_crate: "crate_02f",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0xB6B6B6,
+        tree: "tree_10",
+    }),
+    faction_base_blue_x: createFactionBase({ teamId: 2 },{
+        faction_crate: "crate_22",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0xB6B6B6,
+        tree: "tree_10",
+    }),
+    faction_base_green_x: createFactionBase({ teamId: 3 },{
+        faction_crate: "crate_19f",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0xB6B6B6,
+        tree: "tree_10",
+    }),
+    faction_base_orange_x: createFactionBase({ teamId: 4 },{
+        faction_crate: "crate_23f",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0xB6B6B6,
+        tree: "tree_10",
     }),
 
     // Halloween
