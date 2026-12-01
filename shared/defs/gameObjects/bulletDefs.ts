@@ -80,7 +80,7 @@ export const BaseDefs: Record<string, BulletDef> = {
         damage: 18,
         obstacleDamage: 1,
         falloff: 0.95,
-        distance: 225,
+        distance: 235,
         speed: 105,
         variance: 0,
         shrapnel: false,

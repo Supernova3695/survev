@@ -5637,6 +5637,8 @@ function createFactionBase(
     params: {
         faction_crate?: BuildingChildObjType;
         loot_tier?: BuildingChildObjType;
+        groundTintGp?: number;
+        tree?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -5656,7 +5658,15 @@ function createFactionBase(
         zIdx: 1,
         terrain: { grass: true, beach: false },
         mapObstacleBounds: [
-            collider.createAabbExtents(v2.create(2, 0), v2.create(24, 24)),
+            collider.createAabbExtents(v2.create(0, 0), v2.create(30, 25)),
+        ],
+        mapGroundPatches: [
+            {
+                bound: collider.createAabbExtents(v2.create(0, 0), v2.create(30, 25)),
+                color: params.groundTintGp || 0x5b5a0b,
+                roughness: 0.05,
+                offsetDist: 0.5,
+            },
         ],
         floor: {
             surfaces: [
@@ -5895,6 +5905,18 @@ function createFactionBase(
                 ori: 0,
             },
             {
+                type: params.tree || "tree_08f",
+                pos: v2.create(17, 20),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: params.tree || "tree_08f",
+                pos: v2.create(27, 23),
+                scale: 1,
+                ori: 1,
+            },
+            {
                 type: "sandbags_01",
                 pos: v2.create(0, 19),
                 scale: 1,
@@ -5963,6 +5985,43 @@ function createFactionBase(
                     "": 1, 
                 }),
                 pos: v2.create(-19, -17),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: params.tree || "tree_08f",
+                pos: v2.create(-24, -20),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "crate_06",
+                pos: v2.create(-23, -1),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(-23, -5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_26",
+                pos: v2.create(-23, -10),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
+            },
+            {
+                type: "crate_06",
+                pos: v2.create(22.5, 3),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "barrel_01",
+                pos: v2.create(22.5, -1.5),
                 scale: 1,
                 ori: 1,
             },
@@ -6403,14 +6462,26 @@ function createPillbox(
                 ori: 0,
             },
             {
+                type: "barrel_01",
+                pos: v2.create(5, -21),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: "crate_06",
                 pos: v2.create(0, -21),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "barrel_01",
-                pos: v2.create(5, -21),
+                type: "crate_01",
+                pos: v2.create(-5, -22),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(-10, -22),
                 scale: 1,
                 ori: 0,
             },
@@ -6448,7 +6519,13 @@ function createPillboxComplex(
         mapGroundPatches: [
             {
                 bound: collider.createAabbExtents(v2.create(35, 0), v2.create(30, 35)),
-                color: params.groundTintDk || 0x5b5a0b,
+                color: params.groundTintLt || 0x576A33,
+                roughness: 0.05,
+                offsetDist: 0.5,
+            },
+            {
+                bound: collider.createAabbExtents(v2.create(38, 17), v2.create(10, 7)),
+                color: params.groundTintDk || 0x404F21,
                 roughness: 0.05,
                 offsetDist: 0.5,
             },
@@ -6546,8 +6623,14 @@ function createPillboxComplex(
                 ori: 1,
             },
             {
+                type: params.tree || "tree_08f",
+                pos: v2.create(27, 30),
+                scale: 1.5,
+                ori: 0,
+            },
+            {
                 type: "crate_08",
-                pos: v2.create(35, 25),
+                pos: v2.create(35, 29),
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
@@ -6577,7 +6660,7 @@ function createPillboxComplex(
                 ori: 0,
             },
             {
-                type: "crate_01",
+                type: randomObstacleType({ crate_01: 2, crate_26: 1 }),
                 pos: v2.create(45, -25),
                 scale: 1,
                 ori: 0,
@@ -6614,7 +6697,7 @@ function createPillboxComplex(
             },
             {
                 type: params.loot_tier || "loot_tier_1",
-                pos: v2.create(45, -17),
+                pos: v2.create(50, -17),
                 scale: 1,
                 ori: 1,
             },
@@ -16392,19 +16475,27 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     }),
     faction_base_red: createFactionBase({ teamId: 1 },{
         faction_crate: "crate_02f",
-        loot_tier: "loot_tier_surviv"
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x404F21,
+        tree: "tree_08f",
     }),
     faction_base_blue: createFactionBase({ teamId: 2 },{
         faction_crate: "crate_22",
-        loot_tier: "loot_tier_surviv"
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x404F21,
+        tree: "tree_08f",
     }),
     faction_base_green: createFactionBase({ teamId: 3 },{
         faction_crate: "crate_19f",
-        loot_tier: "loot_tier_surviv"
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x404F21,
+        tree: "tree_08f",
     }),
     faction_base_orange: createFactionBase({ teamId: 4 },{
         faction_crate: "crate_23f",
-        loot_tier: "loot_tier_surviv"
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x404F21,
+        tree: "tree_08f",
     }),
     logging_complex_01f: createLoggingComplexFaction({ teamId: 3 }, {
         groundTintLt: 0x576A33,
@@ -16586,6 +16677,30 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     logging_complex_01fsp: createLoggingComplexFaction({ teamId: 3 }, {
         groundTintLt: 0x334a0e,
         groundTintDk: 0x253210,
+    }),
+    faction_base_red_sp: createFactionBase({ teamId: 1 },{
+        faction_crate: "crate_02f",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x334a0e,
+        tree: "tree_08sp",
+    }),
+    faction_base_blue_sp: createFactionBase({ teamId: 2 },{
+        faction_crate: "crate_22",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x334a0e,
+        tree: "tree_08sp",
+    }),
+    faction_base_green_sp: createFactionBase({ teamId: 3 },{
+        faction_crate: "crate_19f",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x334a0e,
+        tree: "tree_08sp",
+    }),
+    faction_base_orange_sp: createFactionBase({ teamId: 4 },{
+        faction_crate: "crate_23f",
+        loot_tier: "loot_tier_1",
+        groundTintGp: 0x334a0e,
+        tree: "tree_08sp",
     }),
 
     // Halloween
