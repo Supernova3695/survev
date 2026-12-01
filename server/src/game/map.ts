@@ -1643,6 +1643,12 @@ export class GameMap {
                     "tomato_01",
                     "tomato_02",
                     "tomato_03",
+                    "squash_01f",
+                    "squash_02f",
+                    "squash_03f",
+                    "pumpkin_01f",
+                    "pumpkin_02f",
+                    "pumpkin_03f",
                 ];
 
                 // obstacles, buildings, and structures that need to spawn away from the sides and closer to the center river

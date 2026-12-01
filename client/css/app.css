@@ -3412,9 +3412,9 @@ a:active {
         -webkit-box-shadow: 0 0 18px #0acc00;
     }
     75% {
-        background-color: #c9cc00;
-        border-bottom-color: #7a8d00;
-        -webkit-box-shadow: 0 0 18px #c5cc00;
+        background-color: #FFA500;
+        border-bottom-color: #d78c00;
+        -webkit-box-shadow: 0 0 18px #FFA500;
     }
     to {
         background-color: #cc0000;
