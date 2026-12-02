@@ -1185,6 +1185,8 @@ const BaseDefs: Record<string, MeleeDef> = {
         anim: {
             idlePose: "machete",
             attackAnims: ["cutReverse"],
+            deployAnims: ["cutlass_unsheathe"],
+            deployAnimTime: 0.75,
         },
         sound: {
             pickup: "frag_pickup_01",

@@ -1053,6 +1053,19 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         sound: { explode: "crate_break_01" },
         teamId: 3,
     }),
+    crate_19fx: createCrate({
+        health: 140,
+        loot: [
+            tierLoot("tier_guns", 3, 3, { preloadGuns: true }),
+            tierLoot("tier_armor", 2, 2),
+            tierLoot("tier_packs", 1, 1),
+        ],
+        map: { display: true, color: 0x44ab00, scale: 0.875 },
+        terrain: { grass: true, beach: false },
+        img: { sprite: "map-crate-19x.img" },
+        sound: { explode: "crate_break_01" },
+        teamId: 3,
+    }),
     crate_19d: createCrate({
         health: 140,
         loot: [
@@ -1166,6 +1179,23 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         sound: { explode: "crate_break_01" },
         teamId: 4,
     }),
+    crate_23fx: createCrate({
+        health: 140,
+        loot: [
+            tierLoot("tier_guns", 3, 3, { preloadGuns: true }),
+            tierLoot("tier_armor", 2, 2),
+            tierLoot("tier_packs", 1, 1),
+        ],
+        map: { display: true, color: 16753920 },
+        terrain: {
+            grass: true,
+            beach: false,
+            minDistanceFromSameType: 32,
+        },
+        img: { sprite: "map-crate-23x.img" },
+        sound: { explode: "crate_break_01" },
+        teamId: 4,
+    }),
     crate_23d: createCrate({
         health: 140,
         loot: [
@@ -1216,6 +1246,20 @@ export const CrateDefs: Record<string, ObstacleDef> = {
             beach: false,
         },
         img: { sprite: "map-crate-26.img" },
+        sound: { explode: "crate_break_01" },
+    }),
+    crate_26x: createCrate({
+        health: 140,
+        loot: [
+            tierLoot("tier_melee_crate", 1, 2),
+            tierLoot("tier_outfit_crate", 1, 2),
+        ],
+        map: { display: true, color: 0x0000E1 },
+        terrain: {
+            grass: true,
+            beach: false,
+        },
+        img: { sprite: "map-crate-26x.img" },
         sound: { explode: "crate_break_01" },
     }),
     airdrop_crate_01: createAirdrop({

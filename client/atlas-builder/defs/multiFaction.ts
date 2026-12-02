@@ -30,10 +30,12 @@ export const MultiFactionAtlas: AtlasDef = {
         "map/map-crate-19.svg",
         "map/map-crate-22.svg",
         "map/map-crate-23.svg",
-        "map/map-crate-24.svg",
+        "map/map-crate-19x.svg",
+        "map/map-crate-23x.svg",
 
         "map/map-crate-12.svg",
         "map/map-crate-13.svg",
+        "map/map-crate-24.svg",
         "map/map-crate-27.svg",
         "map/map-crate-28.svg",
 

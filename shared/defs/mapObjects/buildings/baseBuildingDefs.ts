@@ -9652,6 +9652,7 @@ export function createWarehouse4(
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: randomObstacleType({ 
@@ -9663,6 +9664,7 @@ export function createWarehouse4(
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "crate_01",
@@ -9717,6 +9719,7 @@ export function createWarehouse4(
                 pos: v2.create(-7.5, 9.5),
                 scale: 1,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: randomObstacleType({ 
@@ -9728,6 +9731,7 @@ export function createWarehouse4(
                 pos: v2.create(-1, 9.5),
                 scale: 1,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "crate_01",

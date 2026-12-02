@@ -654,8 +654,8 @@ const mapDef: PartialMapDef = {
                 crate_01x: 42,
                 crate_02f: 7,
                 crate_22: 7,
-                crate_19f: 7,
-                crate_23f: 7,
+                crate_19fx: 7,
+                crate_23fx: 7,
                 crate_03x: 10,
                 bush_01: 100,
                 tree_10: 300,
@@ -710,6 +710,8 @@ const mapDef: PartialMapDef = {
                 container_01: "container_01x",
                 crate_01: "crate_01x",
                 crate_02: "crate_02x",
+                crate_19: "crate_19fx",
+                crate_26: "crate_26x",
                 mil_crate_02: "mil_crate_03",
                 shack_01: "shack_01x",
                 shack_02: "shack_02x",
@@ -725,7 +727,6 @@ const mapDef: PartialMapDef = {
                 hut_01: "hut_01x",
                 outhouse_01: "outhouse_01x",
                 tree_07: "tree_10",
-                crate_19: "crate_19f"
             },
         ],
         importantSpawns: [
