@@ -279,6 +279,11 @@ const mapDef: PartialMapDef = {
         bleedDamageMult: 1.25,
     },
     lootTable: {
+        tier_airdrop_throwables: [
+            { name: "frag", count: 2, weight: 1 },
+            { name: "mirv", count: 2, weight: 0.5 },
+            { name: "potato", count: 10, weight: 2 },
+        ],
         tier_throwables: [
             { name: "frag", count: 2, weight: 1 },
             { name: "smoke", count: 1, weight: 1 },
@@ -398,6 +403,17 @@ const mapDef: PartialMapDef = {
             { name: "chest01", count: 1, weight: 15 },
             { name: "chest02", count: 1, weight: 6 },
             { name: "chest03", count: 1, weight: 0.2 },
+        ],
+        tier_hatchet: [
+            { name: "vector", count: 1, weight: 0.4 },
+            { name: "bar", count: 1, weight: 0.25 },
+            { name: "mp220", count: 1, weight: 0.15 },
+            { name: "potato_lmg", count: 1, weight: 0.03 },
+        ],
+        tier_ring_case: [
+            { name: "potato_cannon", count: 1, weight: 1 },
+            { name: "potato_smg", count: 1, weight: 0.075 },
+            { name: "potato_lmg", count: 1, weight: 0.075 },
         ],
         tier_police: [
             { name: "scar", count: 1, weight: 0.5 },
@@ -521,6 +537,9 @@ const mapDef: PartialMapDef = {
             { name: "m249", count: 1, weight: 1.5 },
             { name: "barrett", count: 1, weight: 1 },
             { name: "awc", count: 1, weight: 0.75 },
+            { name: "potato_cannon", count: 1, weight: 1 },
+            { name: "potato_smg", count: 1, weight: 1 },
+            { name: "potato_lmg", count: 1, weight: 1 },
         ],
         tier_mf_airdrop_melee: [
             { name: "", count: 1, weight: 2 },
@@ -583,6 +602,9 @@ const mapDef: PartialMapDef = {
             { name: "naginata", count: 1, weight: 1},
             { name: "sledgehammer", count: 1, weight: 0.1},
         ],
+        tier_potato_helmet: [
+            { name: "helmet03_potato", count: 1, weight: 1},
+        ],
     },
     mapGen: {
         map: {
@@ -598,7 +620,7 @@ const mapDef: PartialMapDef = {
                         odds: 1,
                         innerRad: 115,
                         outerRad: 140,
-                        centerObj: "lake_complex_01",
+                        centerObj: "lake_complex_01po",
                         noRiverObjs: false,
                         spawnBound: {
                             pos: v2.create(0.50, 0.50),

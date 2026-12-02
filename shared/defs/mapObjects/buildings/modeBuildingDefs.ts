@@ -6033,6 +6033,7 @@ function createFactionBase(
 function createPillbox(
     overrides: DeepPartial<BuildingDef>,
     params: {
+        decoration_01?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -6250,6 +6251,12 @@ function createPillbox(
                 ori: 3,
             },
             {
+                type: params.decoration_01 || "",
+                pos: v2.create(-33, 4),
+                scale: 1,
+                ori: 1,
+            },
+            {
                 type: randomObstacleType({
                     bookshelf_01: 4,
                     bookshelf_02: 1,
@@ -6263,6 +6270,12 @@ function createPillbox(
                 pos: v2.create(-32, -12.75),
                 scale: 1,
                 ori: 0,
+            },
+            {
+                type: params.decoration_01 || "",
+                pos: v2.create(-25, -13),
+                scale: 1,
+                ori: 1,
             },
             {
                 type: "sandbags_02",
@@ -6339,6 +6352,12 @@ function createPillbox(
                 ignoreMapSpawnReplacement: true,
             },
             {
+                type: params.decoration_01 || "",
+                pos: v2.create(28, -3),
+                scale: 1,
+                ori: 1,
+            },
+            {
                 type: "mil_crate_04",
                 pos: v2.create(33, -10),
                 scale: 1,
@@ -6367,6 +6386,12 @@ function createPillbox(
                 pos: v2.create(-7.5, 10),
                 scale: 1,
                 ori: 0,
+            },
+            {
+                type: params.decoration_01 || "",
+                pos: v2.create(0, 5),
+                scale: 1,
+                ori: 1,
             },
             {
                 type: "fire_ext_01",
@@ -6501,6 +6526,7 @@ function createPillboxComplex(
         tree?: BuildingChildObjType;
         pillbox?: BuildingChildObjType;
         loot_tier?: BuildingChildObjType;
+        decoration_01?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -6572,6 +6598,12 @@ function createPillboxComplex(
                 ori: 2,
             },
             {
+                type: params.decoration_01 || "",
+                pos: v2.create(30, 3),
+                scale: 1.5,
+                ori: 0,
+            },
+            {
                 type: "shack_01",
                 pos: v2.create(35, -5),
                 scale: 1,
@@ -6632,6 +6664,12 @@ function createPillboxComplex(
                 ori: 0,
             },
             {
+                type: params.decoration_01 || "",
+                pos: v2.create(49, 18),
+                scale: 1.5,
+                ori: 0,
+            },
+            {
                 type: "crate_08",
                 pos: v2.create(35, 29),
                 scale: 1,
@@ -6666,6 +6704,12 @@ function createPillboxComplex(
                 type: randomObstacleType({ crate_01: 2, crate_26: 1 }),
                 pos: v2.create(45, -25),
                 scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.decoration_01 || "",
+                pos: v2.create(46, -16),
+                scale: 1.5,
                 ori: 0,
             },
             {
@@ -9669,6 +9713,8 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
     concreteColor?: number;
     fortress_bunker?: BuildingChildObjType;
     pillbox_complex?: BuildingChildObjType;
+    warehouse1?: BuildingChildObjType;
+    warehouse2?: BuildingChildObjType;
     bank?: BuildingChildObjType;
     tree?: BuildingChildObjType;
     candle?: BuildingChildObjType;
@@ -9676,6 +9722,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
     loot_tier_center2?: BuildingChildObjType;
     loot_tier_docks?: BuildingChildObjType;
     loot_tier_center_melee?: BuildingChildObjType;
+    loot_tier_center_armor?: BuildingChildObjType;
     north_statue?: BuildingChildObjType;
     south_statue?: BuildingChildObjType;
     east_statue?: BuildingChildObjType;
@@ -10418,25 +10465,25 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             //center area
             {
-                type: "warehouse_04",
+                type: params.warehouse1 || "warehouse_04",
                 pos: v2.create(45, 0),
                 scale: 2,
                 ori: 1,
             },
             {
-                type: "warehouse_04",
+                type: params.warehouse1 || "warehouse_04",
                 pos: v2.create(37, 52),
                 scale: 2,
                 ori: 0,
             },
             {
-                type: "warehouse_04",
+                type: params.warehouse1 || "warehouse_04",
                 pos: v2.create(-45, 0),
                 scale: 2,
                 ori: 1,
             },
             {
-                type: "warehouse_04",
+                type: params.warehouse1 || "warehouse_04",
                 pos: v2.create(-37, -52),
                 scale: 2,
                 ori: 0,
@@ -10502,7 +10549,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: params.candle,
+                type: params.candle || "",
                 pos: v2.create(-1, 4),
                 scale: 1,
                 ori: 1,
@@ -10526,7 +10573,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: "loot_tier_fortress_armor",
+                type: params.loot_tier_center_armor || "loot_tier_fortress_armor",
                 pos: v2.create(0, -15),
                 scale: 1,
                 ori: 1,
@@ -11288,6 +11335,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(-64, 55),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: "sandbags_02",
                 pos: v2.create(-67.5, 59),
                 scale: 1,
@@ -11482,6 +11535,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                     case_03: 1, 
                 }),
                 pos: v2.create(-44, 37),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.candle || "",
+                pos: v2.create(-46, 40),
                 scale: 1,
                 ori: 0,
             },
@@ -11950,6 +12009,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 2,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(64, -55),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: params.loot_tier_center2,
                 pos: v2.create(60, -48),
                 scale: 1,
@@ -12126,6 +12191,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                     case_03: 1, 
                 }),
                 pos: v2.create(44, -37),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.candle || "",
+                pos: v2.create(46, -40),
                 scale: 1,
                 ori: 0,
             },
@@ -12519,6 +12590,18 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(-30, 178),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.candle || "",
+                pos: v2.create(-19, 189),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: "loot_tier_1",
                 pos: v2.create(-37, 184),
                 scale: 1,
@@ -12758,6 +12841,18 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(30, -178),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.candle || "",
+                pos: v2.create(19, -189),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: "loot_tier_1",
                 pos: v2.create(37, -184),
                 scale: 1,
@@ -12862,19 +12957,19 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             //east docks area
             {
-                type: "warehouse_02",
+                type: params.warehouse2 || "warehouse_02",
                 pos: v2.create(210, 55),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "warehouse_02",
+                type: params.warehouse2 || "warehouse_02",
                 pos: v2.create(190, -40),
                 scale: 1,
                 ori: 1,
             },
             {
-                type: "warehouse_02",
+                type: params.warehouse2 || "warehouse_02",
                 pos: v2.create(230, -40),
                 scale: 1,
                 ori: 1,
@@ -13443,19 +13538,19 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             //west docks area
             {
-                type: "warehouse_02",
+                type: params.warehouse2 || "warehouse_02",
                 pos: v2.create(-210, -55),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "warehouse_02",
+                type: params.warehouse2 || "warehouse_02",
                 pos: v2.create(-190, 40),
                 scale: 1,
                 ori: 1,
             },
             {
-                type: "warehouse_02",
+                type: params.warehouse2 || "warehouse_02",
                 pos: v2.create(-230, 40),
                 scale: 1,
                 ori: 1,
@@ -16853,8 +16948,10 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         pillbox_complex: "pillbox_complex_01x",
         bank: "bank_01x",
         fortress_bunker: "bunker_structure_11",
+        warehouse1: "warehouse_04x",
+        warehouse2: "warehouse_02x",
         tree: "tree_10",
-        candle: "",//"candle_lit_01",
+        candle: "candle_lit_01",
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
         loot_tier_docks: "loot_tier_guns",
@@ -16867,10 +16964,15 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         south_west_object: "crate_02f",
         south_east_object: "crate_22",
     }),
+    pillbox_01x: createPillbox({},{
+        decoration_01: "candle_lit_01",
+    }),
     pillbox_complex_01x: createPillboxComplex ({}, {
         groundTintLt: 0xB6B6B6,
         groundTintDk: 0x9e9e9e,
+        pillbox: "pillbox_01x",
         tree: "tree_10",
+        decoration_01: "candle_lit_01",
     }),
     logging_complex_01fx: createLoggingComplexFaction({ teamId: 3 }, {
         groundTintLt: 0xB6B6B6,
@@ -16889,16 +16991,36 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         tree: "tree_10",
     }),
     faction_base_green_x: createFactionBase({ teamId: 3 },{
-        faction_crate: "crate_19f",
+        faction_crate: "crate_19fx",
         loot_tier: "loot_tier_1",
         groundTintGp: 0xB6B6B6,
         tree: "tree_10",
     }),
     faction_base_orange_x: createFactionBase({ teamId: 4 },{
-        faction_crate: "crate_23f",
+        faction_crate: "crate_23fx",
         loot_tier: "loot_tier_1",
         groundTintGp: 0xB6B6B6,
         tree: "tree_10",
+    }),
+
+    // Multi faction potato
+
+    lake_complex_01po: createLakeComplex({}, {
+        groundTintLt: 0x576A33,
+        loot_tier_center_armor: "loot_tier_helmet_03_potato",
+        candle: "",
+        fortress_bunker: "bunker_structure_11",
+        loot_tier_center: "loot_tier_surviv",
+        loot_tier_center2: "loot_tier_guns",
+        loot_tier_docks: "loot_tier_guns",
+        south_statue: "statue_structure_red",
+        east_statue: "statue_structure_blue",
+        west_statue: "statue_structure_green",
+        north_statue: "statue_structure_orange",
+        north_west_object: "crate_19f",
+        north_east_object: "crate_23f",
+        south_west_object: "crate_02f",
+        south_east_object: "crate_22",
     }),
 
     // Halloween

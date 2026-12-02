@@ -817,7 +817,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
             tierLoot("tier_mf_airdrop_uncommon", 8, 10, {
                 preloadGuns: true,
             }),
-            tierLoot("tier_mf_airdrop_rare", 3, 5, {
+            tierLoot("tier_mf_airdrop_rare", 1, 3, {
                 preloadGuns: true,
             }),
             autoLoot("backpack04", 1),
@@ -921,10 +921,10 @@ export const CrateDefs: Record<string, ObstacleDef> = {
             tierLoot("tier_mf_airdrop_uncommon", 8, 14, {
                 preloadGuns: true,
             }),
-            tierLoot("tier_mf_airdrop_rare", 6, 7, {
+            tierLoot("tier_mf_airdrop_rare", 3, 5, {
                 preloadGuns: true,
             }),
-            tierLoot("tier_mf_airdrop_mythic", 3, 5, {
+            tierLoot("tier_mf_airdrop_mythic", 2, 4, {
                 preloadGuns: true,
             }),
             autoLoot("backpack04", 1),

@@ -9477,6 +9477,7 @@ export function createWarehouse4(
     params: {
         loot_tier_side?: BuildingChildObjType;
         loot_tier_center?: BuildingChildObjType;
+        decoration_01?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -9630,6 +9631,13 @@ export function createWarehouse4(
                 inheritOri: false,
             },
             {
+                type: params.decoration_01 || "",
+                pos: v2.create(13.5, 2),
+                scale: 1,
+                ori: 1,
+                inheritOri: false,
+            },
+            {
                 type: "crate_06",
                 pos: v2.create(-14.5, -8.75),
                 scale: 1,
@@ -9638,6 +9646,13 @@ export function createWarehouse4(
             {
                 type: "crate_04",
                 pos: v2.create(-13.5, -3.5),
+                scale: 1,
+                ori: 1,
+                inheritOri: false,
+            },
+            {
+                type: params.decoration_01 || "",
+                pos: v2.create(-13.5, 2),
                 scale: 1,
                 ori: 1,
                 inheritOri: false,
@@ -9681,6 +9696,13 @@ export function createWarehouse4(
                 ori: 0,
                 inheritOri: false,
                 ignoreMapSpawnReplacement: true,
+            },
+            {
+                type: params.decoration_01 || "",
+                pos: v2.create(-2, -5),
+                scale: 1,
+                ori: 1,
+                inheritOri: false,
             },
             {
                 type: "barrel_01",
@@ -9755,7 +9777,7 @@ export function createWarehouse4(
             },
             {
                 type: params.loot_tier_center || "loot_tier_guns",
-                pos: v2.create(-5, 2),
+                pos: v2.create(-4.5, 2),
                 scale: 1,
                 ori: 0,
             },
@@ -11148,6 +11170,44 @@ export const BaseBuildingDefs: Record<string, BuildingDef> = {
     warehouse_03: createWarehouse3({}, {}),
     warehouse_04: createWarehouse4({}, {}),
     warehouse_04d: createWarehouse4Desert({}, {}),
+    warehouse_04x: createWarehouse4({
+        ceiling: {
+            imgs: [
+                {
+                    sprite: "map-building-warehouse-ceiling-02.img",
+                    scale: 1,
+                    alpha: 1,
+                    tint: 0xffffff,
+                },
+                {
+                    sprite: "map-snow-04.img",
+                    pos: v2.create(0, 4),
+                    scale: 1,
+                    alpha: 1,
+                    tint: 0xffffff,
+                    rot: 0,
+                },
+                {
+                    sprite: "map-snow-06.img",
+                    pos: v2.create(20.25, -9.75),
+                    scale: 0.75,
+                    alpha: 1,
+                    tint: 0xffffff,
+                    rot: 1,
+                },
+                {
+                    sprite: "map-snow-06.img",
+                    pos: v2.create(-20.25, 9.75),
+                    scale: 0.75,
+                    alpha: 1,
+                    tint: 0xffffff,
+                    rot: 3,
+                },
+            ],
+        },
+    }, {
+        decoration_01: "candle_lit_01",
+    }),
     warehouse_complex_01: createWarehouseComplex({ teamId: 2 }, {}),
     vault_01: createBankVault({}, {}),
 };
