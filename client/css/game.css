@@ -1704,7 +1704,8 @@ img {
    4 factions
    ========================================== */
 #ui-leaderboard-alive-faction.mode-4-faction {
-    display: grid;
+    /* !important: ui.ts sets an inline display: block on this box */
+    display: grid !important;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
     gap: 2px;
