@@ -1,6 +1,6 @@
 import type { MapDef } from "../../../../shared/defs/mapDefs.ts";
 import { GameObjectDefs, MapObjectDefs } from "../../../../shared/defs/register.ts";
-import { GameConfig, type Plane as PlaneType } from "../../../../shared/gameConfig.ts";
+import { FactionTeam, GameConfig, type Plane as PlaneType } from "../../../../shared/gameConfig.ts";
 import { Constants } from "../../../../shared/net/net.ts";
 import { ObjectType } from "../../../../shared/net/objectSerializeFns.ts";
 import { type AABB, coldet, type Collider } from "../../../../shared/utils/coldet.ts";
@@ -270,6 +270,8 @@ export class PlaneBarn {
         // Faction golden airdrop
         if (this.game.map.potatoMode) {
             this.game.planeBarn.addAirdrop(pos, "airdrop_crate_04po"); // Potato factions, specifically
+        } else if (this.game.map.multiFactionMode) {
+            this.game.planeBarn.addAirdrop(pos, "airdrop_crate_04mf"); // multifactions
         } else {
             this.game.planeBarn.addAirdrop(pos, "airdrop_crate_04");
         }

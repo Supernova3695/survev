@@ -14,7 +14,7 @@ export const BOT_MATCH_MODES: BotMatchMode[] = [
     { label: "Duo", mapName: "main", teamMode: TeamMode.Duo },
     { label: "Squad", mapName: "main", teamMode: TeamMode.Squad },
     { label: "50v50", mapName: "faction", teamMode: TeamMode.Squad },
-    { label: "25v25v25v25", mapName: "teams4", teamMode: TeamMode.Squad },
+    { label: "25v25v25v25", mapName: "faction_multi", teamMode: TeamMode.Squad },
     { label: "Woods (Solo)", mapName: "woods", teamMode: TeamMode.Solo },
     { label: "Desert (Solo)", mapName: "desert", teamMode: TeamMode.Solo },
     { label: "Savannah (Solo)", mapName: "savannah", teamMode: TeamMode.Solo },

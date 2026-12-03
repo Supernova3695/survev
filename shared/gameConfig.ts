@@ -106,7 +106,8 @@ export enum MapId {
     Birthday = 8,
     Beach = 9,
     FactionPotato = 10,
-    Teams4 = 11,
+    MultiFaction = 11,
+    Remnant = 12,
 }
 
 export enum Plane {
@@ -140,6 +141,8 @@ export enum TeamMode {
 export enum FactionTeam {
     Red = 1,
     Blue = 2,
+    Green = 3,
+    Orange = 4,
 }
 
 export interface TracerColors {
@@ -305,8 +308,7 @@ export const GameConfig = {
         fallOff: 1.25,
     },
     groupColors: [0xffff00, 0xff00ff, 0xffff, 0xff5400],
-    // red, blue, green, yellow (the last two are only used by 4 team modes)
-    teamColors: [0xcc0000, 0x7eff, 0x2fb52f, 0xe6b800],
+    teamColors: [0xcc0000, 0x7eff, 0x00a90e, 0xFFA500], //faction colors
     bullet: {
         maxReflect: 3,
         reflectDistDecay: 1.5,

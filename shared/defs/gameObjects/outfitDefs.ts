@@ -19,8 +19,7 @@ export interface OutfitDef extends BaseLootDef, BaseLoadoutItem {
     baseScale?: number;
     ghillie?: boolean;
     // if on faction mode, the skin will only work for the specified ID
-    /** FactionTeam for red/blue; 3 and 4 are the extra teams of 4 faction modes (see EXTRA_FACTION_TEAMS) */
-    teamId?: number;
+    teamId?: FactionTeam;
 }
 
 function defineOutfitSkin(baseType: string, params: DeepPartial<OutfitDef>): OutfitDef {
@@ -356,6 +355,42 @@ const SkinDefs: Record<string, OutfitDef> = {
         },
         teamId: FactionTeam.Blue,
     }),
+    outfitGreenLeaderAged: defineOutfitSkin("outfitBase", {
+        name: "Inhibited Green",
+        skinImg: {
+            baseTint: 0x008f0b,
+            baseSprite: "player-base-02.img",
+            handTint: 0x00D010,
+            handSprite: "player-hands-02.img",
+            footTint: 0x00b30e,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0x006108,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0x008f0b,
+        },
+        teamId: FactionTeam.Green,
+    }),
+    outfitOrangeLeaderAged: defineOutfitSkin("outfitBase", {
+        name: "Orange Leader",
+        skinImg: {
+            baseTint: 0xDC9300,
+            baseSprite: "player-base-02.img",
+            handTint: 0xEE9D00,
+            handSprite: "player-hands-02.img",
+            footTint: 0xE19400,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0xC88200,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0xDC9300,
+        },
+        teamId: FactionTeam.Orange,
+    }),
     outfitRedLeader: defineOutfitSkin("outfitBase", {
         name: "Red Leader",
         noDrop: true,
@@ -394,6 +429,63 @@ const SkinDefs: Record<string, OutfitDef> = {
         },
         teamId: FactionTeam.Blue,
     }),
+    outfitGreenLeader: defineOutfitSkin("outfitBase", {
+        name: "Green Leader",
+        noDrop: true,
+        skinImg: {
+            baseTint: 0x008f0b,
+            baseSprite: "player-base-02.img",
+            handTint: 0x00D010,
+            handSprite: "player-hands-02.img",
+            footTint: 0x00b30e,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0x006108,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0x008f0b,
+        },
+        teamId: FactionTeam.Green,
+    }),
+    outfitOrangeLeader: defineOutfitSkin("outfitBase", {
+        name: "Orange Leader",
+        noDrop: true,
+        skinImg: {
+            baseTint: 0xDC9300,
+            baseSprite: "player-base-02.img",
+            handTint: 0xEE9D00,
+            handSprite: "player-hands-02.img",
+            footTint: 0xE19400,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0xC88200,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0xDC9300,
+        },
+        teamId: FactionTeam.Orange,
+    }),
+    // just for the code diggers
+    outfitPurpleLeader: defineOutfitSkin("outfitBase", {
+        name: "Purple Leader",
+        noDrop: false,
+        skinImg: {
+            baseTint: 0x601f9e,
+            baseSprite: "player-base-02.img",
+            handTint: 0x522081,
+            handSprite: "player-hands-02.img",
+            footTint: 0x522081,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0x522081,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0x601f9e,
+        },
+    }),
     outfitSpetsnaz: defineOutfitSkin("outfitBase", {
         name: "Siberian Assault",
         skinImg: {
@@ -427,6 +519,7 @@ const SkinDefs: Record<string, OutfitDef> = {
             sprite: "loot-shirt-02.img",
             tint: 0x2aff00,
         },
+        teamId: FactionTeam.Green,
     }),
     outfitElf: defineOutfitSkin("outfitBase", {
         name: "Tallow's Little Helper",
@@ -551,6 +644,23 @@ const SkinDefs: Record<string, OutfitDef> = {
             tint: 0x6cffe9,
         },
         teamId: FactionTeam.Blue,
+    }),
+    outfitGalaxy: defineOutfitSkin("outfitBase", {
+        name: "Galaxy Collapse",
+        skinImg: {
+            baseTint: 0xffffff,
+            baseSprite: "player-base-outfitGalaxy.img",
+            handTint: 0xffffff,
+            handSprite: "player-hands-outfitGalaxy.img",
+            footTint: 0x39013c,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0xffffff,
+            backpackSprite: "player-bag-outfitGalaxy.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0x3a013d,
+        },
     }),
     outfitHeaven: defineOutfitSkin("outfitBase", {
         name: "Celestial Garb",
@@ -1501,72 +1611,4 @@ const SkinDefs: Record<string, OutfitDef> = {
     }),
 };
 
-//
-// Extra faction teams (25v25v25v25): generate green/yellow versions of every red/blue faction outfit
-// by recoloring their tints, so teams 3 and 4 get their own leader uniforms, camos, etc.
-//
-
-/** teamId -> hue (degrees) used for that team's outfits */
-export const EXTRA_FACTION_TEAMS: Record<number, { hue: number; minLightness: number }> = {
-    3: { hue: 120, minLightness: 0.18 }, // green
-    4: { hue: 48, minLightness: 0.32 }, // yellow, lighter so dark reds don't turn brown
-};
-
-function recolor(color: number, hue: number, minLightness: number): number {
-    const r = ((color >> 16) & 0xff) / 255;
-    const g = ((color >> 8) & 0xff) / 255;
-    const b = (color & 0xff) / 255;
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    let l = (max + min) / 2;
-    const d = max - min;
-    const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-    // greys/whites/blacks stay as they are
-    if (sat < 0.15) return color;
-    l = Math.max(l, minLightness);
-
-    const c = (1 - Math.abs(2 * l - 1)) * sat;
-    const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
-    const m = l - c / 2;
-    const [r1, g1, b1] = hue < 60
-        ? [c, x, 0]
-        : hue < 120
-        ? [x, c, 0]
-        : hue < 180
-        ? [0, c, x]
-        : hue < 240
-        ? [0, x, c]
-        : hue < 300
-        ? [x, 0, c]
-        : [c, 0, x];
-    const to255 = (v: number) => Math.round(Math.min(Math.max(v + m, 0), 1) * 255);
-    return (to255(r1) << 16) | (to255(g1) << 8) | to255(b1);
-}
-
-/** The outfit type a player of `teamId` should get for `outfitType` (team variants for teams 3+). */
-export function getFactionOutfitForTeam(outfitType: string, teamId: number): string {
-    if (!EXTRA_FACTION_TEAMS[teamId]) return outfitType;
-    const variant = `${outfitType}_t${teamId}`;
-    return variant in FactionVariantDefs ? variant : outfitType;
-}
-
-const FactionVariantDefs: Record<string, OutfitDef> = {};
-for (const [type, def] of Object.entries({ ...BaseDefs, ...SkinDefs })) {
-    if (!def.teamId) continue;
-    for (const [teamIdStr, { hue, minLightness }] of Object.entries(EXTRA_FACTION_TEAMS)) {
-        const teamId = Number(teamIdStr);
-        const variant: OutfitDef = util.mergeDeep({}, def);
-        variant.teamId = teamId;
-        variant.skinImg.baseTint = recolor(def.skinImg.baseTint, hue, minLightness);
-        variant.skinImg.handTint = recolor(def.skinImg.handTint, hue, minLightness);
-        variant.skinImg.footTint = recolor(def.skinImg.footTint, hue, minLightness);
-        variant.skinImg.backpackTint = recolor(def.skinImg.backpackTint, hue, minLightness);
-        variant.lootImg.tint = recolor(def.lootImg.tint, hue, minLightness);
-        if (variant.name) {
-            variant.name = variant.name.replace(/\b(Red|Blue)\b/, teamId === 3 ? "Green" : "Yellow");
-        }
-        FactionVariantDefs[`${type}_t${teamId}`] = variant;
-    }
-}
-
-export const OutfitDefs = { ...BaseDefs, ...SkinDefs, ...FactionVariantDefs };
+export const OutfitDefs = { ...BaseDefs, ...SkinDefs };

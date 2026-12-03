@@ -11,7 +11,7 @@ import type { Localization } from "./ui/localization.ts";
 export const OFFLINE_MODES: SiteInfoRes["modes"] = [
     { mapName: "main", teamMode: TeamMode.Solo, enabled: true },
     { mapName: "main", teamMode: TeamMode.Duo, enabled: true },
-    { mapName: "teams4", teamMode: TeamMode.Squad, enabled: true },
+    { mapName: "faction_multi", teamMode: TeamMode.Squad, enabled: true },
 ];
 
 export class SiteInfo {
