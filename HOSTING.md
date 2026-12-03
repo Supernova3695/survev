@@ -3,7 +3,7 @@ Looking to host your own survev server to mess around or play against friends? T
 
 ## Quick option: Vercel (client) + Render (server)
 
-**Client on Vercel.** `vercel.json` builds the client. Without any configuration, the site works fully offline:
+**Client on Vercel.** Set the Vercel project's *Root Directory* to `client`; `vercel.json` then builds the client. Without any configuration, the site works fully offline:
 every match runs in the player's browser against bots (see `client/src/offline/`).
 There's also a "Play vs Bots (offline)" button that is always available.
 
