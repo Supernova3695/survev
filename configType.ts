@@ -64,6 +64,13 @@ export interface ConfigType {
          * Maximum amount of games the server can run.
          */
         maxGames: number;
+
+        /**
+         * Give clients game URLs like `wss://address/play/9000` instead of `wss://address:9000/play`.
+         * Use this when a reverse proxy routes `/play/<port>` to each game process,
+         * e.g. on hosts that only expose a single public port.
+         */
+        routeGamesByPath?: boolean;
     };
 
     /**
@@ -105,6 +112,12 @@ export interface ConfigType {
              * The region address with port but without the protocol.
              */
             address: string;
+            /**
+             * Optional address (host:port, no protocol) the API server uses to reach this
+             * region's game server, e.g. when both run in the same container.
+             * Always uses plain http. Defaults to `address`.
+             */
+            privateAddress?: string;
             /**
              * The translation key used by the client server selector.
              *
