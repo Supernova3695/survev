@@ -1563,7 +1563,7 @@ for (const [type, def] of Object.entries({ ...BaseDefs, ...SkinDefs })) {
         variant.skinImg.backpackTint = recolor(def.skinImg.backpackTint, hue, minLightness);
         variant.lootImg.tint = recolor(def.lootImg.tint, hue, minLightness);
         if (variant.name) {
-            variant.name = variant.name.replace(/(Red|Blue)/, teamId === 3 ? "Green" : "Yellow");
+            variant.name = variant.name.replace(/\b(Red|Blue)\b/, teamId === 3 ? "Green" : "Yellow");
         }
         FactionVariantDefs[`${type}_t${teamId}`] = variant;
     }
