@@ -123,6 +123,12 @@ const defaultConfig = {
     gameModeIdx: 2,
     teamAutoFill: true,
 
+    // "Play vs Bots" menu
+    botModeIdx: 0,
+    /** 0 = default for the mode */
+    botCount: 0,
+    botLevel: 5,
+
     loadout: loadout.defaultLoadout(),
     perkModeRole: "",
 

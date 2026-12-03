@@ -234,6 +234,9 @@ export class GameModeManager {
             case GameMode.Team:
                 return player.group!.players;
             case GameMode.Faction: {
+                // the client's game over screen only has red/blue leader badges
+                if (!this.game.map.factionSplit) return [player];
+
                 const redLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Red - 1].leader;
                 const blueLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Blue - 1].leader;
 

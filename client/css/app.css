@@ -7219,3 +7219,46 @@ input [type="image"]:focus {
         top: 310px;
     }
 }
+
+/* Play vs Bots menu */
+#bot-match-options {
+    margin: 6px 0;
+    padding: 6px 8px 2px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+#bot-match-options .bot-match-title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+#bot-match-options .bot-match-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-size: 14px;
+    margin: 4px 0;
+}
+
+#bot-match-options .bot-match-row > span:first-child {
+    width: 64px;
+    flex-shrink: 0;
+}
+
+#bot-match-options .bot-match-row input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: #50af4b;
+    cursor: pointer;
+}
+
+#bot-match-options .bot-match-value {
+    width: 28px;
+    text-align: right;
+    font-weight: bold;
+}

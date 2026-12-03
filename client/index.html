@@ -1125,12 +1125,28 @@
                                         data-l10n="index-play-squad"
                                     >Play Squad</a>
                                 </div>
-                                <a
-                                    class="btn-darken menu-option btn-team-option"
-                                    id="btn-start-offline"
-                                    style="width: 100%"
-                                    title="Play against bots, runs entirely in your browser"
-                                >Play vs Bots (offline)</a>
+                                <div id="bot-match-options" title="Play against bots, runs entirely in your browser">
+                                    <div class="bot-match-title">Play vs Bots</div>
+                                    <select
+                                        id="bot-mode-select"
+                                        class="server-select menu-option btn-hollow btn-hollow-selected"
+                                    ></select>
+                                    <label class="bot-match-row">
+                                        <span>Bots</span>
+                                        <input type="range" id="bot-count-slider" min="1" max="79" step="1" />
+                                        <span id="bot-count-value" class="bot-match-value"></span>
+                                    </label>
+                                    <label class="bot-match-row">
+                                        <span>Bot level</span>
+                                        <input type="range" id="bot-level-slider" min="1" max="10" step="1" />
+                                        <span id="bot-level-value" class="bot-match-value"></span>
+                                    </label>
+                                    <a
+                                        class="btn-green btn-darken menu-option"
+                                        id="btn-start-offline"
+                                        style="width: 100%"
+                                    >Start Bot Match</a>
+                                </div>
                                 <div class="btns-double-row">
                                     <a
                                         class="btn-darken menu-option btn-team-option"

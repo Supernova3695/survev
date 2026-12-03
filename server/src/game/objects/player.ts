@@ -11,6 +11,7 @@ import {
 } from "../../../../shared/defs/gameObjects/gearDefs.ts";
 import type { GunDef } from "../../../../shared/defs/gameObjects/gunDefs.ts";
 import type { MeleeDef } from "../../../../shared/defs/gameObjects/meleeDefs.ts";
+import { getFactionOutfitForTeam } from "../../../../shared/defs/gameObjects/outfitDefs.ts";
 import { PerkProperties } from "../../../../shared/defs/gameObjects/perkDefs.ts";
 import type { RoleDef } from "../../../../shared/defs/gameObjects/roleDefs.ts";
 import type { ThrowableDef } from "../../../../shared/defs/gameObjects/throwableDefs.ts";
@@ -738,6 +739,10 @@ export class Player extends BaseGameObject {
     outfit = "outfitBase";
 
     setOutfit(outfit: string) {
+        if (this.game.map.factionMode) {
+            // teams 3+ of 4 faction modes wear recolored versions of red/blue faction outfits
+            outfit = getFactionOutfitForTeam(outfit, this.teamId);
+        }
         if (this.outfit === outfit) return;
         const def = GameObjectDefs.typeToDef(outfit, "outfit");
         if (this.game.map.factionMode) {
@@ -3890,7 +3895,11 @@ export class Player extends BaseGameObject {
                 break;
             case "outfit":
                 if (this.game.map.factionMode) {
-                    if (def.teamId && this.teamId !== def.teamId) {
+                    const teamOutfit = GameObjectDefs.typeToDef(
+                        getFactionOutfitForTeam(obj.type, this.teamId),
+                        "outfit",
+                    );
+                    if (teamOutfit.teamId && this.teamId !== teamOutfit.teamId) {
                         return;
                     }
                 }
@@ -3903,7 +3912,7 @@ export class Player extends BaseGameObject {
                     }
                 }
 
-                if (this.outfit === obj.type) {
+                if (this.outfit === getFactionOutfitForTeam(obj.type, this.teamId)) {
                     pickupMsg.type = net.PickupMsgType.AlreadyEquipped;
                     amountLeft = 1;
                     break;

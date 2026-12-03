@@ -19,7 +19,8 @@ export interface OutfitDef extends BaseLootDef, BaseLoadoutItem {
     baseScale?: number;
     ghillie?: boolean;
     // if on faction mode, the skin will only work for the specified ID
-    teamId?: FactionTeam;
+    /** FactionTeam for red/blue; 3 and 4 are the extra teams of 4 faction modes (see EXTRA_FACTION_TEAMS) */
+    teamId?: number;
 }
 
 function defineOutfitSkin(baseType: string, params: DeepPartial<OutfitDef>): OutfitDef {
@@ -1500,4 +1501,72 @@ const SkinDefs: Record<string, OutfitDef> = {
     }),
 };
 
-export const OutfitDefs = { ...BaseDefs, ...SkinDefs };
+//
+// Extra faction teams (25v25v25v25): generate green/yellow versions of every red/blue faction outfit
+// by recoloring their tints, so teams 3 and 4 get their own leader uniforms, camos, etc.
+//
+
+/** teamId -> hue (degrees) used for that team's outfits */
+export const EXTRA_FACTION_TEAMS: Record<number, { hue: number; minLightness: number }> = {
+    3: { hue: 120, minLightness: 0.18 }, // green
+    4: { hue: 48, minLightness: 0.32 }, // yellow, lighter so dark reds don't turn brown
+};
+
+function recolor(color: number, hue: number, minLightness: number): number {
+    const r = ((color >> 16) & 0xff) / 255;
+    const g = ((color >> 8) & 0xff) / 255;
+    const b = (color & 0xff) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let l = (max + min) / 2;
+    const d = max - min;
+    const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    // greys/whites/blacks stay as they are
+    if (sat < 0.15) return color;
+    l = Math.max(l, minLightness);
+
+    const c = (1 - Math.abs(2 * l - 1)) * sat;
+    const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+    const m = l - c / 2;
+    const [r1, g1, b1] = hue < 60
+        ? [c, x, 0]
+        : hue < 120
+        ? [x, c, 0]
+        : hue < 180
+        ? [0, c, x]
+        : hue < 240
+        ? [0, x, c]
+        : hue < 300
+        ? [x, 0, c]
+        : [c, 0, x];
+    const to255 = (v: number) => Math.round(Math.min(Math.max(v + m, 0), 1) * 255);
+    return (to255(r1) << 16) | (to255(g1) << 8) | to255(b1);
+}
+
+/** The outfit type a player of `teamId` should get for `outfitType` (team variants for teams 3+). */
+export function getFactionOutfitForTeam(outfitType: string, teamId: number): string {
+    if (!EXTRA_FACTION_TEAMS[teamId]) return outfitType;
+    const variant = `${outfitType}_t${teamId}`;
+    return variant in FactionVariantDefs ? variant : outfitType;
+}
+
+const FactionVariantDefs: Record<string, OutfitDef> = {};
+for (const [type, def] of Object.entries({ ...BaseDefs, ...SkinDefs })) {
+    if (!def.teamId) continue;
+    for (const [teamIdStr, { hue, minLightness }] of Object.entries(EXTRA_FACTION_TEAMS)) {
+        const teamId = Number(teamIdStr);
+        const variant: OutfitDef = util.mergeDeep({}, def);
+        variant.teamId = teamId;
+        variant.skinImg.baseTint = recolor(def.skinImg.baseTint, hue, minLightness);
+        variant.skinImg.handTint = recolor(def.skinImg.handTint, hue, minLightness);
+        variant.skinImg.footTint = recolor(def.skinImg.footTint, hue, minLightness);
+        variant.skinImg.backpackTint = recolor(def.skinImg.backpackTint, hue, minLightness);
+        variant.lootImg.tint = recolor(def.lootImg.tint, hue, minLightness);
+        if (variant.name) {
+            variant.name = variant.name.replace(/(Red|Blue)/, teamId === 3 ? "Green" : "Yellow");
+        }
+        FactionVariantDefs[`${type}_t${teamId}`] = variant;
+    }
+}
+
+export const OutfitDefs = { ...BaseDefs, ...SkinDefs, ...FactionVariantDefs };

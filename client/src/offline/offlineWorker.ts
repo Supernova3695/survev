@@ -63,9 +63,13 @@ self.onmessage = (e: MessageEvent<OfflineToWorker>) => {
                 teamMode: msg.teamMode as TeamMode,
                 mapName: msg.mapName as MapDefKey,
             });
-            console.log(`[offline] created ${msg.mapName} game in ${Math.round(performance.now() - createStart)}ms`);
+            console.log(
+                `[offline] created ${msg.mapName} game (${msg.botCount} bots, level ${msg.botLevel}) in ${
+                    Math.round(performance.now() - createStart)
+                }ms`,
+            );
             botCount = msg.botCount;
-            bots = new OfflineBotManager(game);
+            bots = new OfflineBotManager(game, msg.botLevel);
 
             game.joinTokens.set(msg.joinToken, {
                 type: "join",

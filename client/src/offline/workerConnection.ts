@@ -1,11 +1,11 @@
 // A Connection that talks to a game running in a Web Worker (offline mode)
 // instead of a game server over a WebSocket.
 
-import { type MapDefKey, MapDefs } from "../../../shared/defs/mapDefs.ts";
 import { Connection, ConnectionState } from "../../../shared/net/connection.ts";
+import { defaultBotsFor, maxBotsFor } from "./offlineModes.ts";
 
 export type OfflineToWorker =
-    | { type: "create"; teamMode: number; mapName: string; botCount: number; joinToken: string }
+    | { type: "create"; teamMode: number; mapName: string; botCount: number; botLevel: number; joinToken: string }
     | { type: "data"; data: ArrayBuffer }
     | { type: "close" };
 
@@ -17,8 +17,8 @@ export type OfflineFromWorker =
 export const OFFLINE_URL_PREFIX = "offline://";
 
 /** Builds the pseudo game URL that makes Game.tryJoinGame start an offline match. */
-export function makeOfflineUrl(teamMode: number, mapName = "main", botCount = 0) {
-    const params = new URLSearchParams({ teamMode: `${teamMode}`, map: mapName });
+export function makeOfflineUrl(teamMode: number, mapName = "main", botCount = 0, botLevel = 5) {
+    const params = new URLSearchParams({ teamMode: `${teamMode}`, map: mapName, level: `${botLevel}` });
     if (botCount > 0) params.set("bots", `${botCount}`);
     return `${OFFLINE_URL_PREFIX}game?${params.toString()}`;
 }
@@ -45,14 +45,9 @@ export class WorkerConnection extends Connection {
         const params = new URL(url.replace(OFFLINE_URL_PREFIX, "http://offline/")).searchParams;
         const teamMode = Number(params.get("teamMode")) || 1;
         const mapName = params.get("map") || "main";
-        // more teams need more bots to feel like a full match; big faction modes get filled up completely
-        const mapDef = MapDefs[mapName as MapDefKey];
-        const defaultBots = mapDef?.gameMode.factionMode
-            ? mapDef.gameMode.maxPlayers - 1
-            : teamMode === 1
-            ? 29
-            : 31;
-        const botCount = Number(params.get("bots")) || defaultBots;
+        const requested = Number(params.get("bots")) || defaultBotsFor(mapName, teamMode);
+        const botCount = Math.min(Math.max(1, Math.floor(requested)), maxBotsFor(mapName));
+        const botLevel = Math.min(Math.max(1, Math.round(Number(params.get("level")) || 5)), 10);
 
         this.worker = new Worker(new URL("./offlineWorker.ts", import.meta.url), {
             type: "module",
@@ -80,7 +75,7 @@ export class WorkerConnection extends Connection {
             this.finish(1011, "server_crashed");
         };
 
-        this.post({ type: "create", teamMode, mapName, botCount, joinToken });
+        this.post({ type: "create", teamMode, mapName, botCount, botLevel, joinToken });
     }
 
     private post(msg: OfflineToWorker, transfer: Transferable[] = []) {

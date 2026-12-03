@@ -21,6 +21,7 @@ import { Game } from "./game.ts";
 import { helpers } from "./helpers.ts";
 import { InputHandler } from "./input.ts";
 import { InputBinds, InputBindUi } from "./inputBinds.ts";
+import { BOT_MATCH_MODES, defaultBotsFor, maxBotsFor } from "./offline/offlineModes.ts";
 import { makeOfflineUrl } from "./offline/workerConnection.ts";
 import { PingTest } from "./pingTest.ts";
 import { proxy } from "./proxy.ts";
@@ -181,13 +182,15 @@ export class Application {
                     this.tryQuickStartGame(2);
                 });
             });
+            this.initBotMatchMenu();
             this.playOfflineBtn.on("click", () => {
                 if (this.quickPlayPendingModeIdx !== -1) return;
                 this.errorMessage = "";
                 this.quickPlayPendingModeIdx = 0;
                 this.setConfigFromDOM();
                 this.refreshUi();
-                this.startOfflineGame(0);
+                const mode = BOT_MATCH_MODES[this.config.get("botModeIdx")!] ?? BOT_MATCH_MODES[0];
+                this.launchOfflineGame(mode.teamMode, mode.mapName, this.getBotCount(mode.mapName, mode.teamMode));
             });
 
             this.serverSelect.on("change", () => {
@@ -758,11 +761,64 @@ export class Application {
     startOfflineGame(gameModeIdx: number) {
         // site info may not have loaded (e.g. API server unreachable), fall back to the offline defaults
         const mode = this.siteInfo.info.modes?.[gameModeIdx] ?? OFFLINE_MODES[gameModeIdx] ?? OFFLINE_MODES[0];
-        const teamMode = mode.teamMode;
-        const mapName = mode.mapName;
+        this.launchOfflineGame(mode.teamMode, mode.mapName);
+    }
+
+    launchOfflineGame(teamMode: number, mapName: string, botCount = 0) {
         this.joinGame({
-            urls: [makeOfflineUrl(teamMode, mapName)],
+            urls: [makeOfflineUrl(teamMode, mapName, botCount, this.config.get("botLevel")!)],
             joinToken: `offline-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        });
+    }
+
+    /** Bot count picked in the bot menu, clamped to what the mode can hold (0 = mode default). */
+    getBotCount(mapName: string, teamMode: number) {
+        const picked = this.config.get("botCount")!;
+        return Math.min(picked > 0 ? picked : defaultBotsFor(mapName, teamMode), maxBotsFor(mapName));
+    }
+
+    /** Sets up the "Play vs Bots" menu: mode select, bot count and bot level sliders. */
+    initBotMatchMenu() {
+        const modeSelect = $<HTMLSelectElement>("#bot-mode-select");
+        const countSlider = $<HTMLInputElement>("#bot-count-slider");
+        const countValue = $("#bot-count-value");
+        const levelSlider = $<HTMLInputElement>("#bot-level-slider");
+        const levelValue = $("#bot-level-value");
+
+        modeSelect.empty();
+        BOT_MATCH_MODES.forEach((mode, i) => {
+            modeSelect.append($("<option>").val(`${i}`).text(mode.label));
+        });
+
+        const modeIdx = Math.min(Math.max(this.config.get("botModeIdx")!, 0), BOT_MATCH_MODES.length - 1);
+        modeSelect.val(`${modeIdx}`);
+
+        const refreshCount = () => {
+            const mode = BOT_MATCH_MODES[Number(modeSelect.val())] ?? BOT_MATCH_MODES[0];
+            const count = this.getBotCount(mode.mapName, mode.teamMode);
+            countSlider.attr("max", maxBotsFor(mode.mapName));
+            countSlider.val(`${count}`);
+            countValue.text(`${count}`);
+        };
+        refreshCount();
+
+        modeSelect.on("change", () => {
+            this.config.set("botModeIdx", Number(modeSelect.val()));
+            refreshCount();
+        });
+        countSlider.on("input", () => {
+            const count = Number(countSlider.val());
+            this.config.set("botCount", count);
+            countValue.text(`${count}`);
+        });
+
+        const level = Math.min(Math.max(this.config.get("botLevel")!, 1), 10);
+        levelSlider.val(`${level}`);
+        levelValue.text(`${level}`);
+        levelSlider.on("input", () => {
+            const lvl = Number(levelSlider.val());
+            this.config.set("botLevel", lvl);
+            levelValue.text(`${lvl}`);
         });
     }
 

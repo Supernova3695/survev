@@ -1,11 +1,16 @@
 import { GameConfig } from "../../gameConfig.ts";
 import { util } from "../../utils/util.ts";
 import type { MapDef } from "../mapDefs.ts";
-import { Main, type PartialMapDef } from "./baseDefs.ts";
+import type { PartialMapDef } from "./baseDefs.ts";
+import { Faction } from "./factionDefs.ts";
 
 /**
- * 25v25v25v25: four factions of 25 (made of squads of 4) on the normal map.
- * Teams spawn in the four corners of the map; last team standing wins.
+ * 25v25v25v25: four factions of 25 (made of squads of 4).
+ *
+ * Everything comes from the 50v50 faction mode (map generation, loot, promotions / roles,
+ * airstrikes, airdrops and golden airdrops), except that there is no river splitting the map in two:
+ * each team spawns in its own corner instead. Teams 3 (green) and 4 (yellow) get recolored
+ * versions of the red/blue faction outfits (see EXTRA_FACTION_TEAMS in outfitDefs.ts).
  */
 const mapDef: PartialMapDef = {
     mapId: GameConfig.MapId.Teams4,
@@ -22,4 +27,4 @@ const mapDef: PartialMapDef = {
     },
 };
 
-export const Teams4 = util.mergeDeep({}, Main, mapDef) as MapDef;
+export const Teams4 = util.mergeDeep({}, Faction, mapDef) as MapDef;

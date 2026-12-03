@@ -1513,7 +1513,8 @@ export class UiManager2 {
     getRoleTranslation(role: string, teamId: number) {
         let roleTxt = `game-${role}`;
         if (role == "leader") {
-            roleTxt = teamId == GameConfig.FactionTeam.Red ? "game-red-leader" : "game-blue-leader";
+            const teamName = ["red", "blue", "green", "yellow"][teamId - 1] ?? "blue";
+            roleTxt = `game-${teamName}-leader`;
         }
         return this.localization.translate(roleTxt);
     }

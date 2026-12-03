@@ -733,6 +733,8 @@
   "game-blue-team": "Blue Team",
   "game-red-leader": "Red Commander",
   "game-blue-leader": "Blue Commander",
+  "game-green-leader": "Green Commander",
+  "game-yellow-leader": "Yellow Commander",
   "game-is-down": "is down",
   "game-is-dead": "is dead",
   "game-promoted-to": "promoted to",
