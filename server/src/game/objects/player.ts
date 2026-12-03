@@ -1652,7 +1652,7 @@ export class Player extends BaseGameObject {
 
             if (this.game.gas.doDamage) {
                 let damage = this.disconnected ? 22 : this.game.gas.damage;
-                const damageMulti = 1 + this.timeInsideGas * 0.025;
+                const damageMulti = 1 + (this.timeInsideGas * this.game.map.mapDef.gameConfig.gasDamageScaleMult);
 
                 this.damage({
                     amount: damage * damageMulti,
@@ -1757,10 +1757,10 @@ export class Player extends BaseGameObject {
             this._animTicker -= dt;
 
             if (this._animTicker <= 0) {
-                this.animType = GameConfig.Anim.None;
-                this._animTicker = 0;
-                this.animSeq++;
-                this.setDirty();
+                if (this.animType === GameConfig.Anim.Cook) {
+                    this.weaponManager.throwThrowable();
+                }
+                this.cancelAnim();
             }
         }
 
@@ -2595,14 +2595,12 @@ export class Player extends BaseGameObject {
             this.weaponManager.throwThrowable(true);
         }
 
-        this.animType = GameConfig.Anim.None;
-        this.setDirty();
+        this.cancelAnim();
 
         this.shootStart = false;
         this.shootHold = false;
         this.cancelAction();
 
-        this.weaponManager.throwThrowable();
         this.weaponManager.setCurWeapIndex(GameConfig.WeaponSlot.Melee, true);
 
         if (this.weapons[GameConfig.WeaponSlot.Melee].type === "pan") {
@@ -2651,8 +2649,7 @@ export class Player extends BaseGameObject {
         if (this.weaponManager.cookingThrowable) {
             this.weaponManager.throwThrowable(true);
         }
-        this.animType = GameConfig.Anim.None;
-        this.animSeq++;
+        this.cancelAnim();
 
         this.healEffect = false;
         this.lastStandEffect = false;
@@ -2674,10 +2671,6 @@ export class Player extends BaseGameObject {
 
         if (this.team) {
             util.removeFrom(this.team.livingPlayers, this);
-        }
-
-        if (this.weaponManager.cookingThrowable) {
-            this.weaponManager.throwThrowable(true);
         }
 
         //
@@ -2914,6 +2907,7 @@ export class Player extends BaseGameObject {
         // drop loot
         //
 
+        this.weaponManager.setCurWeapIndex(GameConfig.WeaponSlot.Melee);
         for (let i = 0; i < GameConfig.WeaponSlot.Count; i++) {
             const weap = this.weapons[i];
             if (!weap.type) continue;
@@ -2936,7 +2930,6 @@ export class Player extends BaseGameObject {
                     break;
             }
         }
-        this.weaponManager.setCurWeapIndex(GameConfig.WeaponSlot.Melee);
 
         for (const item of Object.keys(this.invManager.items) as InventoryItem[]) {
             // const def = GameObjectDefs[item] as AmmoDef | HealDef;
@@ -4215,6 +4208,7 @@ export class Player extends BaseGameObject {
                 break;
             }
             case "gun":
+                if (GameConfig.WeaponType[dropMsg.weapIdx] !== "gun") break;
                 if (this.weaponManager.canDropFlare(dropMsg.weapIdx)) {
                     this.weaponManager.dropGun(dropMsg.weapIdx);
                 }
@@ -4590,7 +4584,7 @@ export class Player extends BaseGameObject {
     }
 
     decrementViewDistance() {
-        this.viewDistModifier += 1.5;
+        this.viewDistModifier += 1;
         this.viewDistModifier = math.min(this.viewDistModifier, 32);
         this.viewDistTicker = 2.5;
         this.zoomDirty = true;
