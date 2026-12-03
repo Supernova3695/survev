@@ -10650,54 +10650,6 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 scale: 1,
                 ori: 1,
             },
-            // {
-            //     type: randomObstacleType({
-            //         container_01: 1,
-            //         container_02: 1,
-            //         container_03: 1,
-            //         container_06: 0.08,
-            //         container_07: 0.3,
-            //     }),
-            //     pos: v2.create(11, 5.5),
-            //     scale: 1,
-            //     ori: 1,
-            // },
-            // {
-            //     type: randomObstacleType({
-            //         container_01: 1,
-            //         container_02: 1,
-            //         container_03: 1,
-            //         container_06: 0.08,
-            //         container_07: 0.3,
-            //     }),
-            //     pos: v2.create(11, -5.5),
-            //     scale: 1,
-            //     ori: 1,
-            // },
-            // {
-            //     type: randomObstacleType({
-            //         container_01: 1,
-            //         container_02: 1,
-            //         container_03: 1,
-            //         container_06: 0.08,
-            //         container_07: 0.3,
-            //     }),
-            //     pos: v2.create(-11, 5.5),
-            //     scale: 1,
-            //     ori: 3,
-            // },
-            // {
-            //     type: randomObstacleType({
-            //         container_01: 1,
-            //         container_02: 1,
-            //         container_03: 1,
-            //         container_06: 0.08,
-            //         container_07: 0.3,
-            //     }),
-            //     pos: v2.create(-11, -5.5),
-            //     scale: 1,
-            //     ori: 3,
-            // },
             {
                 type: randomObstacleType({
                     container_01: 1,
@@ -10863,6 +10815,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(24, -6),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: "barrel_01",
                 pos: v2.create(21, 20),
                 scale: 1,
@@ -10889,6 +10847,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             {
                 type: params.north_east_object || "crate_23f",
                 pos: v2.create(-24, 0),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.candle || "",
+                pos: v2.create(-24, 6),
                 scale: 1,
                 ori: 0,
             },
@@ -11606,7 +11570,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             {
                 type: params.candle || "",
-                pos: v2.create(-46, 40),
+                pos: v2.create(-47, 40),
                 scale: 1,
                 ori: 0,
             },
@@ -11824,6 +11788,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             {
                 type: "crate_01",
                 pos: v2.create(20.5, 36),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.candle || "",
+                pos: v2.create(25, 36),
                 scale: 1,
                 ori: 0,
             },
@@ -12262,7 +12232,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             {
                 type: params.candle || "",
-                pos: v2.create(46, -40),
+                pos: v2.create(47, -40),
                 scale: 1,
                 ori: 0,
             },
@@ -12519,6 +12489,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 scale: 1,
                 ori: 0,
             },
+            {
+                type: params.candle || "",
+                pos: v2.create(-25, -36),
+                scale: 1,
+                ori: 0,
+            },
             //north town area
             {
                 type: params.pillbox_complex || "pillbox_complex_01",
@@ -12719,6 +12695,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             {
                 type: "crate_03",
                 pos: v2.create(-8, 220),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.candle || "",
+                pos: v2.create(-8, 216),
                 scale: 1,
                 ori: 0,
             },
@@ -12974,6 +12956,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(8, -216),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: params.tree || "tree_08f",
                 pos: v2.create(8, -240),
                 scale: 1,
@@ -13098,6 +13086,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(218, 39),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: params.south_east_object,
                 pos: v2.create(223.5, 39),
                 scale: 1,
@@ -13199,6 +13193,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 3,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(195, 7),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: "sandbags_01",
                 pos: v2.create(190, 13),
                 scale: 1,
@@ -13208,7 +13208,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 type: "crate_01",
                 pos: v2.create(195, 12),
                 scale: 1,
-                ori: 1,
+                ori: 0,
             },
             {
                 type: randomObstacleType({
@@ -13679,6 +13679,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(-218, -39),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: params.south_west_object,
                 pos: v2.create(-223.5, -39),
                 scale: 1,
@@ -13780,6 +13786,12 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
+                type: params.candle || "",
+                pos: v2.create(-195, -7),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: "sandbags_01",
                 pos: v2.create(-190, -13),
                 scale: 1,
@@ -13789,7 +13801,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 type: "crate_01",
                 pos: v2.create(-195, -12),
                 scale: 1,
-                ori: 1,
+                ori: 0,
             },
             {
                 type: randomObstacleType({
