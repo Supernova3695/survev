@@ -950,7 +950,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         mapFilterType: "only_on",
         maps: [MapId.Faction, MapId.FactionPotato],
     },
-    quest_faction_fortress_kills: {
+    quest_lake_complex_kills: {
         type: "quest",
         event: "kill",
         target: 3,
@@ -958,7 +958,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         filters: [
             {
                 type: "building",
-                buildingType: ["faction_fortress_01", "faction_fortress_02", "faction_fortress_02sp"],
+                buildingType: ["lake_complex_01", "lake_complex_01x", "lake_complex_01sp", "lake_complex_01po"],
             },
         ],
         mapFilterType: "only_on",

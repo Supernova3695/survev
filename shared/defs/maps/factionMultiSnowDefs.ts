@@ -93,6 +93,7 @@ const mapDef: PartialMapDef = {
             playerSubmerge: 0x2b8ca4,
             playerGhillie: 0xbbbbbb,
         },
+        particles: { camera: "falling_snow_fast" },
     },
     gameMode: {
         maxPlayers: 100,

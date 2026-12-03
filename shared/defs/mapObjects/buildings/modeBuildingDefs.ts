@@ -9711,8 +9711,8 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
     groundTintGp?: number;
     groundTintPath?: number;
     concreteColor?: number;
-    fortress_bunker?: BuildingChildObjType;
-    pillbox_complex?: BuildingChildObjType;
+    fortressBunker?: BuildingChildObjType;
+    pillboxComplex?: BuildingChildObjType;
     warehouse1?: BuildingChildObjType;
     warehouse2?: BuildingChildObjType;
     bank?: BuildingChildObjType;
@@ -9723,14 +9723,14 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
     loot_tier_docks?: BuildingChildObjType;
     loot_tier_center_melee?: BuildingChildObjType;
     loot_tier_center_armor?: BuildingChildObjType;
-    north_statue?: BuildingChildObjType;
-    south_statue?: BuildingChildObjType;
-    east_statue?: BuildingChildObjType;
-    west_statue?: BuildingChildObjType;
-    north_west_object?: BuildingChildObjType;
-    north_east_object?: BuildingChildObjType;
-    south_west_object?: BuildingChildObjType;
-    south_east_object?: BuildingChildObjType;
+    northStatue?: BuildingChildObjType;
+    southStatue?: BuildingChildObjType;
+    eastStatue?: BuildingChildObjType;
+    westStatue?: BuildingChildObjType;
+    northWestObject?: BuildingChildObjType;
+    northEastObject?: BuildingChildObjType;
+    southWestObject?: BuildingChildObjType;
+    southEastObject?: BuildingChildObjType;
 }): BuildingDef {
     const baseDef: BuildingDef = {
         type: "building",
@@ -9838,7 +9838,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 bound: collider.createAabbExtents(v2.create(-96, 202), v2.create(7, 7)),
                 color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
-                offsetDist: 1,
+                offsetDist: 0.5,
             },
             {//south road
                 bound: collider.createAabbExtents(v2.create(15, -210), v2.create(70, 6)),
@@ -9886,7 +9886,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 bound: collider.createAabbExtents(v2.create(96, -202), v2.create(7, 7)),
                 color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
-                offsetDist: 1,
+                offsetDist: 0.5,
             },
             {//docks cross road
                 bound: collider.createAabbExtents(v2.create(0, 0), v2.create(195, 6)),
@@ -9922,30 +9922,30 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 bound: collider.createAabbExtents(v2.create(30, 85), v2.create(15, 15)),
                 color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
-                offsetDist: 1,
+                offsetDist: 0.5,
             },
             {//center bottom grass
                 bound: collider.createAabbExtents(v2.create(-30, -85), v2.create(15, 15)),
                 color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
-                offsetDist: 1,
+                offsetDist: 0.5,
             },
             {//center right grass
                 bound: collider.createAabbExtents(v2.create(85, -30), v2.create(15, 15)),
                 color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
-                offsetDist: 1,
+                offsetDist: 0.5,
             },
             {//center left grass
                 bound: collider.createAabbExtents(v2.create(-85, 30), v2.create(15, 15)),
                 color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
-                offsetDist: 1,
+                offsetDist: 0.5,
             },
             {//center concrete
                 bound: collider.createAabbExtents(v2.create(0, 0), v2.create(80, 80)),
                 color: params.concreteColor || 0x3a3a3a,
-                roughness: 0.005,
+                roughness: 0,
                 offsetDist: 1,
             },
         ],
@@ -9996,7 +9996,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.east_statue,
+                type: params.eastStatue,
                 pos: v2.create(175, 0),
                 scale: 2,
                 ori: 2,
@@ -10008,7 +10008,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.west_statue,
+                type: params.westStatue,
                 pos: v2.create(-175, 0),
                 scale: 2,
                 ori: 0,
@@ -10020,7 +10020,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: params.north_statue,
+                type: params.northStatue,
                 pos: v2.create(0, 175),
                 scale: 2,
                 ori: 3,
@@ -10032,7 +10032,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: params.south_statue,
+                type: params.southStatue,
                 pos: v2.create(0, -175),
                 scale: 2,
                 ori: 1,
@@ -10803,13 +10803,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.south_west_object || "crate_02f",
+                type: params.southWestObject || "crate_02f",
                 pos: v2.create(29, -2),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: params.south_east_object || "crate_22",
+                type: params.southEastObject || "crate_22",
                 pos: v2.create(24, 0),
                 scale: 1,
                 ori: 0,
@@ -10839,13 +10839,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.north_west_object || "crate_19f",
+                type: params.northWestObject || "crate_19f",
                 pos: v2.create(-29, 3),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: params.north_east_object || "crate_23f",
+                type: params.northEastObject || "crate_23f",
                 pos: v2.create(-24, 0),
                 scale: 1,
                 ori: 0,
@@ -10938,7 +10938,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: params.fortress_bunker,
+                type: params.fortressBunker,
                 pos: v2.create(39, 35.5),
                 scale: 1,
                 ori: 1,
@@ -11395,7 +11395,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.north_east_object,
+                type: params.northEastObject,
                 pos: v2.create(-38.5, 59),
                 scale: 1,
                 ori: 0,
@@ -11407,7 +11407,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.north_west_object,
+                type: params.northWestObject,
                 pos: v2.create(-33.5, 59),
                 scale: 1,
                 ori: 0,
@@ -12069,13 +12069,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.south_west_object,
+                type: params.southWestObject,
                 pos: v2.create(33.5, -59),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: params.south_east_object,
+                type: params.southEastObject,
                 pos: v2.create(33.5, -64),
                 scale: 1,
                 ori: 0,
@@ -12497,7 +12497,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             //north town area
             {
-                type: params.pillbox_complex || "pillbox_complex_01",
+                type: params.pillboxComplex || "pillbox_complex_01",
                 pos: v2.create(120, 215),
                 scale: 1,
                 ori: 2,
@@ -12572,13 +12572,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 2,
             },
             {
-                type: params.north_east_object,
+                type: params.northEastObject,
                 pos: v2.create(-25.5, 174),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: params.north_west_object,
+                type: params.northWestObject,
                 pos: v2.create(-20.5, 172),
                 scale: 1,
                 ori: 0,
@@ -12754,7 +12754,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             //south town area
             {
-                type: params.pillbox_complex || "pillbox_complex_01",
+                type: params.pillboxComplex || "pillbox_complex_01",
                 pos: v2.create(-120, -215),
                 scale: 1,
                 ori: 0,
@@ -12829,13 +12829,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.south_west_object,
+                type: params.southWestObject,
                 pos: v2.create(25.5, -174),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: params.south_east_object,
+                type: params.southEastObject,
                 pos: v2.create(20.5, -172),
                 scale: 1,
                 ori: 0,
@@ -13092,13 +13092,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.south_east_object,
+                type: params.southEastObject,
                 pos: v2.create(223.5, 39),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: params.north_east_object,
+                type: params.northEastObject,
                 pos: v2.create(223.5, 34),
                 scale: 1,
                 ori: 0,
@@ -13487,7 +13487,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: params.south_east_object,
+                type: params.southEastObject,
                 pos: v2.create(206, -35),
                 scale: 1,
                 ori: 0,
@@ -13685,13 +13685,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: params.south_west_object,
+                type: params.southWestObject,
                 pos: v2.create(-223.5, -39),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: params.north_west_object,
+                type: params.northWestObject,
                 pos: v2.create(-223.5, -34),
                 scale: 1,
                 ori: 0,
@@ -14080,7 +14080,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 1,
             },
             {
-                type: params.north_west_object,
+                type: params.northWestObject,
                 pos: v2.create(-206, 35),
                 scale: 1,
                 ori: 0,
@@ -16832,18 +16832,18 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     lake_complex_01: createLakeComplex({}, {
         groundTintLt: 0x576A33,
         candle: "",
-        fortress_bunker: "bunker_structure_11",
+        fortressBunker: "bunker_structure_11",
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
         loot_tier_docks: "loot_tier_guns",
-        south_statue: "statue_structure_red",
-        east_statue: "statue_structure_blue",
-        west_statue: "statue_structure_green",
-        north_statue: "statue_structure_orange",
-        north_west_object: "crate_19f",
-        north_east_object: "crate_23f",
-        south_west_object: "crate_02f",
-        south_east_object: "crate_22",
+        southStatue: "statue_structure_red",
+        eastStatue: "statue_structure_blue",
+        westStatue: "statue_structure_green",
+        northStatue: "statue_structure_orange",
+        northWestObject: "crate_19f",
+        northEastObject: "crate_23f",
+        southWestObject: "crate_02f",
+        southEastObject: "crate_22",
     }),
     faction_base_red: createFactionBase({ teamId: 1 },{
         faction_crate: "crate_02f",
@@ -17024,21 +17024,21 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintPath: 0x334a0e,
         groundTintGp: 0x253210,
         groundTintLt: 0x334a0e,
-        pillbox_complex: "pillbox_complex_01sp",
-        fortress_bunker: "bunker_structure_11",
+        pillboxComplex: "pillbox_complex_01sp",
+        fortressBunker: "bunker_structure_11",
         tree: "tree_08sp",
         candle: "",
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
         loot_tier_docks: "loot_tier_guns",
-        south_statue: "statue_structure_red",
-        east_statue: "statue_structure_blue",
-        west_statue: "statue_structure_green",
-        north_statue: "statue_structure_orange",
-        north_west_object: "crate_19f",
-        north_east_object: "crate_23f",
-        south_west_object: "crate_02f",
-        south_east_object: "crate_22",
+        southStatue: "statue_structure_red",
+        eastStatue: "statue_structure_blue",
+        westStatue: "statue_structure_green",
+        northStatue: "statue_structure_orange",
+        northWestObject: "crate_19f",
+        northEastObject: "crate_23f",
+        southWestObject: "crate_02f",
+        southEastObject: "crate_22",
     }),
     pillbox_complex_01sp: createPillboxComplex ({}, {
         groundTintLt: 0x334a0e,
@@ -17080,9 +17080,9 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintPath: 0x9e9e9e,
         groundTintGp: 0x9e9e9e,
         groundTintLt: 0xB6B6B6,
-        pillbox_complex: "pillbox_complex_01x",
+        pillboxComplex: "pillbox_complex_01x",
         bank: "bank_01x",
-        fortress_bunker: "bunker_structure_11",
+        fortressBunker: "bunker_structure_11",
         warehouse1: "warehouse_04x",
         warehouse2: "warehouse_02x",
         tree: "tree_10",
@@ -17090,14 +17090,14 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
         loot_tier_docks: "loot_tier_guns",
-        south_statue: "statue_structure_red",
-        east_statue: "statue_structure_blue",
-        west_statue: "statue_structure_green",
-        north_statue: "statue_structure_orange",
-        north_west_object: "crate_19fx",
-        north_east_object: "crate_23fx",
-        south_west_object: "crate_02f",
-        south_east_object: "crate_22",
+        southStatue: "statue_structure_red",
+        eastStatue: "statue_structure_blue",
+        westStatue: "statue_structure_green",
+        northStatue: "statue_structure_orange",
+        northWestObject: "crate_19fx",
+        northEastObject: "crate_23fx",
+        southWestObject: "crate_02f",
+        southEastObject: "crate_22",
     }),
     pillbox_01x: createPillbox({},{
         decoration_01: "candle_lit_01",
@@ -17144,18 +17144,18 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintLt: 0x576A33,
         loot_tier_center_armor: "loot_tier_helmet_03_potato",
         candle: "",
-        fortress_bunker: "bunker_structure_11",
+        fortressBunker: "bunker_structure_11",
         loot_tier_center: "loot_tier_surviv",
         loot_tier_center2: "loot_tier_guns",
         loot_tier_docks: "loot_tier_guns",
-        south_statue: "statue_structure_red",
-        east_statue: "statue_structure_blue",
-        west_statue: "statue_structure_green",
-        north_statue: "statue_structure_orange",
-        north_west_object: "crate_19f",
-        north_east_object: "crate_23f",
-        south_west_object: "crate_02f",
-        south_east_object: "crate_22",
+        southStatue: "statue_structure_red",
+        eastStatue: "statue_structure_blue",
+        westStatue: "statue_structure_green",
+        northStatue: "statue_structure_orange",
+        northWestObject: "crate_19f",
+        northEastObject: "crate_23f",
+        southWestObject: "crate_02f",
+        southEastObject: "crate_22",
     }),
 
     // Halloween
