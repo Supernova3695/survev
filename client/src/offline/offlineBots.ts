@@ -91,70 +91,65 @@ const SCOPES = ["1xscope", "2xscope", "4xscope", "8xscope", "15xscope"];
 const LEVEL_TABLE = {
     // --- reflexes & aim ------------------------------------------------------
     /** seconds before reacting to a newly spotted enemy */
-    reaction: [0.85, 0.72, 0.6, 0.5, 0.42, 0.34, 0.26, 0.19, 0.13, 0.08],
+    reaction: [0.85, 0.72, 0.6, 0.5, 0.42, 0.34, 0.26, 0.22, 0.16, 0.08],
     /** seconds between decisions */
-    thinkInterval: [0.45, 0.4, 0.35, 0.3, 0.26, 0.22, 0.18, 0.14, 0.11, 0.08],
+    thinkInterval: [0.45, 0.4, 0.35, 0.3, 0.26, 0.22, 0.18, 0.16, 0.12, 0.08],
     /** aim error radius (world units) at 10 units of distance */
-    aimError: [4.5, 3.7, 3.0, 2.45, 2.0, 1.6, 1.2, 0.85, 0.55, 0.3],
+    aimError: [4.5, 3.7, 3.0, 2.45, 2.0, 1.6, 1.2, 1.0, 0.7, 0.3],
     /** 0..1, how well the bot leads moving targets */
-    lead: [0, 0.1, 0.25, 0.4, 0.55, 0.65, 0.75, 0.85, 0.93, 1],
+    lead: [0, 0.1, 0.25, 0.4, 0.55, 0.65, 0.75, 0.8, 0.89, 1],
     /** max aim rotation speed (radians/sec) */
-    turnSpeed: [2.5, 3.5, 4.8, 6.2, 7.6, 9.2, 11.5, 14.5, 18, 24],
+    turnSpeed: [2.5, 3.5, 4.8, 6.2, 7.6, 9.2, 11.5, 13, 16.25, 24],
     /** extra random delay between taps with semi-auto guns */
-    tapDelay: [0.5, 0.4, 0.32, 0.25, 0.18, 0.13, 0.08, 0.05, 0.02, 0],
-    /**
-     * 0..1 chance of pacing shots at range so the gun's recoil resets between them
-     * (a shot after a full recoil reset has no spread at all)
-     */
-    pacing: [0, 0, 0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1],
-    /** 0..1 chance of standing still for the instant of a shot at range (moving adds spread) */
-    plantToShoot: [0, 0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1],
+    tapDelay: [0.5, 0.4, 0.32, 0.25, 0.18, 0.13, 0.08, 0.06, 0.03, 0],
+    /** 0..1 chance of standing still for the instant of a semi-auto shot at range (moving adds spread) */
+    plantToShoot: [0, 0, 0, 0, 0, 0.2, 0.4, 0.5, 0.7, 1],
     /** how far the bot notices enemies */
-    sight: [26, 30, 33, 36, 39, 42, 45, 48, 51, 54],
+    sight: [26, 30, 33, 36, 39, 42, 45, 46, 50, 54],
 
     // --- movement in fights --------------------------------------------------------
     /** 0..1 chance per check of noticing and sidestepping a bullet */
-    dodge: [0, 0, 0.1, 0.2, 0.28, 0.38, 0.5, 0.64, 0.8, 0.95],
+    dodge: [0, 0, 0.1, 0.2, 0.28, 0.38, 0.5, 0.57, 0.72, 0.95],
     /** 0..1 chance of noticing an enemy grenade and running */
-    grenadeSense: [0, 0.2, 0.35, 0.5, 0.6, 0.7, 0.8, 0.88, 0.95, 1],
+    grenadeSense: [0, 0.2, 0.35, 0.5, 0.6, 0.7, 0.8, 0.85, 0.92, 1],
     /** how hard the bot strafes while shooting (0..1) */
-    strafe: [0.3, 0.4, 0.5, 0.6, 0.68, 0.76, 0.84, 0.9, 0.95, 1],
+    strafe: [0.3, 0.4, 0.5, 0.6, 0.68, 0.76, 0.84, 0.87, 0.93, 1],
     /** multiplier on time between strafe direction changes (lower = jukier) */
-    strafePeriod: [1.7, 1.55, 1.4, 1.25, 1.12, 1.0, 0.92, 0.85, 0.8, 0.75],
+    strafePeriod: [1.7, 1.55, 1.4, 1.25, 1.12, 1.0, 0.92, 0.88, 0.82, 0.75],
     /** 0..1, how well the bot keeps its gun's ideal fighting distance */
-    spacing: [0, 0.1, 0.2, 0.32, 0.45, 0.55, 0.65, 0.75, 0.88, 1],
+    spacing: [0, 0.1, 0.2, 0.32, 0.45, 0.55, 0.65, 0.7, 0.82, 1],
     /** sideways zig-zag when rushing with melee */
-    meleeZig: [0, 0, 0.1, 0.15, 0.22, 0.28, 0.33, 0.38, 0.44, 0.5],
+    meleeZig: [0, 0, 0.1, 0.15, 0.22, 0.28, 0.33, 0.36, 0.42, 0.5],
 
     // --- targeting -----------------------------------------------------------------
     /** how strongly the bot prefers weakened enemies */
-    finisher: [0, 0.01, 0.02, 0.035, 0.05, 0.065, 0.08, 0.095, 0.11, 0.12],
+    finisher: [0, 0.01, 0.02, 0.035, 0.05, 0.065, 0.08, 0.09, 0.1, 0.12],
     /** how much the bot avoids wasting time on downed enemies when others are around */
     downedPenalty: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7],
 
     // --- survival --------------------------------------------------------------------
     /** health below which the bot heals when safe */
-    healAt: [30, 38, 45, 52, 58, 64, 70, 75, 80, 85],
+    healAt: [30, 38, 45, 52, 58, 64, 70, 72, 78, 85],
     /** health below which the bot disengages to heal (0 = fights to the death) */
-    retreatAt: [0, 0, 15, 20, 24, 27, 30, 32, 34, 35],
+    retreatAt: [0, 0, 15, 20, 24, 27, 30, 31, 33, 35],
     /** boost level the bot tops up to with soda/pills (0 = never uses boosts) */
-    boostTarget: [0, 0, 25, 35, 45, 55, 62, 70, 75, 80],
+    boostTarget: [0, 0, 25, 35, 45, 55, 62, 66, 72, 80],
     /** backs off below this health when outnumbered by one (0 = never) */
-    outnumberedAt: [0, 0, 0, 30, 35, 40, 44, 47, 50, 52],
+    outnumberedAt: [0, 0, 0, 30, 35, 40, 44, 46, 48, 52],
     /** backs off below this health when outnumbered by two or more (0 = never) */
-    swarmedAt: [0, 0, 0, 45, 50, 55, 59, 63, 66, 68],
+    swarmedAt: [0, 0, 0, 45, 50, 55, 59, 61, 64, 68],
 
     // --- looting -------------------------------------------------------------------------
     /** how far the bot looks for loot */
-    lootRange: [18, 20, 23, 26, 28, 30, 33, 36, 38, 40],
+    lootRange: [18, 20, 23, 26, 28, 30, 33, 34, 37, 40],
     /** how far the bot goes to break open crates */
-    crateRange: [8, 10, 12, 15, 17, 19, 21, 24, 26, 28],
+    crateRange: [8, 10, 12, 15, 17, 19, 21, 22, 25, 28],
 
     // --- teamwork ------------------------------------------------------------------------
     /** score bonus per teammate already shooting an enemy (focus fire) */
     focusFire: [0, 0, 1, 2, 3, 4, 5, 6, 7, 8],
     /** how far the bot goes to help a teammate's fight (0 = doesn't) */
-    assistRange: [0, 0, 25, 30, 35, 40, 44, 48, 52, 55],
+    assistRange: [0, 0, 25, 30, 35, 40, 44, 46, 50, 55],
 } as const;
 
 /** Abilities that switch on from a given level. */
@@ -603,7 +598,6 @@ class OfflineBot {
 
     retreating = false;
     /** this fight's shooting habits, re-rolled every decision from the level's chances */
-    pacesShots = false;
     plantsFeet = false;
     /** visible enemies minus nearby allies, > 0 means outnumbered */
     pressure = 0;
@@ -680,7 +674,6 @@ class OfflineBot {
         this.scanObstacles();
         this.pickTarget();
         this.comms.targets.set(p, this.target);
-        this.pacesShots = Math.random() < sk.pacing;
         this.plantsFeet = Math.random() < sk.plantToShoot;
         this.readCalls();
         this.pickAssist();
@@ -1286,26 +1279,17 @@ class OfflineBot {
 
                 const aimedWell = v2.dot(this.aimDir, aim) > Math.cos(0.25);
                 if (dist < range * 0.9 && this.reactionTimer <= 0 && aimedWell && !healing) {
-                    // at range, skilled bots wait for the recoil to reset so the shot has no spread
-                    const atRange = dist > 12 && !isShotgun;
-                    const recoilTime = weapDef.recoilTime;
-                    const recoilReady = !this.pacesShots || !atRange || !Number.isFinite(recoilTime)
-                        || recoilTime > 1 || p.recoilTicker >= recoilTime;
-                    if (recoilReady) {
-                        const tapping = weapDef.fireMode !== "auto" || (this.pacesShots && atRange);
-                        if (tapping) {
-                            // one press per shot; holding an auto gun would keep spraying
-                            if (this.tapTimer <= 0) {
-                                this.shoot = weapDef.fireMode !== "auto";
-                                this.shootStart = true;
-                                this.tapTimer = weapDef.fireDelay + util.random(0, sk.tapDelay);
-                            }
-                        } else {
-                            this.shoot = true;
+                    this.shoot = true;
+                    if (weapDef.fireMode !== "auto") {
+                        if (this.tapTimer <= 0) {
                             this.shootStart = true;
+                            this.tapTimer = weapDef.fireDelay + util.random(0, sk.tapDelay);
+                            // skilled bots stand still for the instant of a shot at range, since moving adds spread
+                            const atRange = dist > 12 && !isShotgun;
+                            if (this.plantsFeet && atRange && this.dodgeTimer <= 0) move = v2.create(0, 0);
                         }
-                        // ...and stand still for the instant of the shot, since moving adds spread
-                        if (this.plantsFeet && atRange && this.shootStart && this.dodgeTimer <= 0) move = v2.create(0, 0);
+                    } else {
+                        this.shootStart = true;
                     }
                 }
             } else {
