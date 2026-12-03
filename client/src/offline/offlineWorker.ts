@@ -5,7 +5,7 @@ import { Config } from "../../../server/src/config.ts";
 import type { Client } from "../../../server/src/game/client.ts";
 import { Game } from "../../../server/src/game/game.ts";
 import { ClientSocket } from "../../../server/src/game/socket.ts";
-import type { MapDefKey } from "../../../shared/defs/mapDefs.ts";
+import { type MapDefKey, MapDefs } from "../../../shared/defs/mapDefs.ts";
 import type { TeamMode } from "../../../shared/gameConfig.ts";
 import type { GameWsDisconnectReason } from "../../../shared/types/api.ts";
 import { OfflineBotManager } from "./offlineBots.ts";
@@ -59,6 +59,12 @@ self.onmessage = (e: MessageEvent<OfflineToWorker>) => {
         case "create": {
             if (game) return;
             const createStart = performance.now();
+            // let bot matches go past the map's normal player limit (e.g. 100 for 25v25v25v25).
+            // the worker has its own copy of the map defs, so this only affects this match
+            const mapDef = MapDefs[msg.mapName as MapDefKey];
+            if (mapDef && msg.botCount + 1 > mapDef.gameMode.maxPlayers) {
+                mapDef.gameMode.maxPlayers = msg.botCount + 1;
+            }
             game = new Game(`offline-${Date.now().toString(16)}`, {
                 teamMode: msg.teamMode as TeamMode,
                 mapName: msg.mapName as MapDefKey,
@@ -81,6 +87,9 @@ self.onmessage = (e: MessageEvent<OfflineToWorker>) => {
                 },
             });
 
+            // big lobbies (over 100 players) cost more than a 60 tps budget allows in a browser,
+            // so tick less often; the game uses real elapsed time per tick so speed stays the same
+            const tickRate = msg.botCount + 1 > 100 ? 30 : Config.gameTps;
             let lastTick = performance.now();
             intervals.push(
                 setInterval(() => {
@@ -94,7 +103,7 @@ self.onmessage = (e: MessageEvent<OfflineToWorker>) => {
                         socket.close();
                         shutdown();
                     }
-                }, 1000 / Config.gameTps),
+                }, 1000 / tickRate),
                 setInterval(() => game?.netSync(), 1000 / Config.netSyncTps),
             );
 
