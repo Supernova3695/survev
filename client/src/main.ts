@@ -35,6 +35,7 @@ import { Pass } from "./ui/pass.ts";
 import { ProfileUi } from "./ui/profileUi.ts";
 import { TeamMenu } from "./ui/teamMenu.ts";
 import { loadStaticDomImages } from "./ui/ui2.ts";
+import { makeOfflineUrl } from "./offline/workerConnection.ts";
 
 export class Application {
     nameInput = $("#player-name-input-solo");
@@ -42,6 +43,7 @@ export class Application {
     playMode0Btn = $("#btn-start-mode-0");
     playMode1Btn = $("#btn-start-mode-1");
     playMode2Btn = $("#btn-start-mode-2");
+    playOfflineBtn = $("#btn-start-offline");
     muteBtns = $(".btn-sound-toggle");
     aimLineBtn = $("#btn-game-aim-line");
     masterSliders = $<HTMLInputElement>(".sl-master-volume");
@@ -178,6 +180,14 @@ export class Application {
                 SDK.requestMidGameAd(() => {
                     this.tryQuickStartGame(2);
                 });
+            });
+            this.playOfflineBtn.on("click", () => {
+                if (this.quickPlayPendingModeIdx !== -1) return;
+                this.errorMessage = "";
+                this.quickPlayPendingModeIdx = 0;
+                this.setConfigFromDOM();
+                this.refreshUi();
+                this.startOfflineGame(0);
             });
 
             this.serverSelect.on("change", () => {
@@ -667,6 +677,12 @@ export class Application {
             this.setConfigFromDOM();
             this.refreshUi();
 
+            // No game servers configured for this build (e.g. a static-only deploy): play vs bots in the browser
+            if (Object.keys(GAME_REGIONS).length === 0) {
+                this.startOfflineGame(gameModeIdx);
+                return;
+            }
+
             // Wait some amount of time if we've recently attempted to
             // find a game to prevent spamming the server
             let delay = 0;
@@ -708,6 +724,12 @@ export class Application {
                 this.waitOnAccount(() => {
                     this.findGame(matchArgs, {
                         error: (err) => {
+                            // Servers unreachable or down: fall back to an offline match vs bots
+                            if (err === "find_game_failed") {
+                                console.warn("Game servers unreachable, starting offline match vs bots");
+                                this.startOfflineGame(gameModeIdx);
+                                return;
+                            }
                             this.onJoinGameError(err);
                         },
                         success: (data) => {
@@ -732,6 +754,18 @@ export class Application {
         }
     }
 
+    /** Starts a match against bots that runs entirely in this browser (see offline/offlineWorker.ts). */
+    startOfflineGame(gameModeIdx: number) {
+        const defaultTeamModes = [1, 2, 4];
+        const mode = this.siteInfo.info.modes?.[gameModeIdx];
+        const teamMode = mode?.teamMode ?? defaultTeamModes[gameModeIdx] ?? 1;
+        const mapName = mode?.mapName ?? "main";
+        this.joinGame({
+            urls: [makeOfflineUrl(teamMode, mapName)],
+            joinToken: `offline-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        });
+    }
+
     findGame(
         matchArgs: FindGameBody,
         cbs: {
@@ -740,9 +774,11 @@ export class Application {
             ban: (data: FindGameResponse & { type: "banned" }) => void;
         },
     ) {
+        let networkFailed = false;
         const findGameImpl = (iter: number, maxAttempts: number, token: string) => {
             if (iter >= maxAttempts) {
-                cbs.error("full");
+                // couldn't even reach the API server
+                cbs.error(networkFailed ? "find_game_failed" : "full");
                 return;
             }
             const retry = () => {
@@ -774,6 +810,7 @@ export class Application {
                     cbs.success(data.res);
                 }
             }).catch(() => {
+                networkFailed = true;
                 retry();
             });
         };

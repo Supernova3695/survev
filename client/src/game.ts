@@ -18,6 +18,7 @@ import { Editor } from "./debug/editor.ts";
 
 import { GameObjectDefs } from "../../shared/defs/register.ts";
 import { type Connection, ConnectionState, WebsocketConnection } from "../../shared/net/connection.ts";
+import { isOfflineUrl, WorkerConnection } from "./offline/workerConnection.ts";
 import { SpectateAction } from "../../shared/net/spectateMsg.ts";
 import type { GameWsDisconnectReason } from "../../shared/types/api.ts";
 import { device } from "./device.ts";
@@ -153,7 +154,9 @@ export class Game {
         this.connecting = true;
         this.connected = false;
         try {
-            this.m_connection = new WebsocketConnection(url);
+            this.m_connection = isOfflineUrl(url)
+                ? new WorkerConnection(url, joinToken)
+                : new WebsocketConnection(url);
             this.m_connection.onError = () => {
                 this.m_connection?.close();
             };

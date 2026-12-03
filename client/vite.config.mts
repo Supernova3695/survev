@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { defineConfig, loadEnv, PluginOption, type ServerOptions } from "vite";
 import { getConfig } from "../config.ts";
 import pkgJson from "../package.json" with { type: "json" };
@@ -8,6 +8,32 @@ import { atlasBuilderPlugin } from "./atlas-builder/vitePlugin.ts";
 import { codefendPlugin } from "./vite-plugins/codefendPlugin.ts";
 import { ejsPlugin } from "./vite-plugins/ejsPlugin.ts";
 import { svgoPlugin } from "./vite-plugins/svgoPlugin.ts";
+
+/**
+ * The offline mode worker (src/offline/offlineWorker.ts) bundles the server game code.
+ * Swap the node-only modules it pulls in for browser versions.
+ */
+function offlineServerShims(): PluginOption {
+    const norm = (p: string) => resolve(p).replaceAll("\\", "/").toLowerCase();
+    const serverConfig = norm(resolve(import.meta.dirname, "../server/src/config.ts"));
+    const offlineConfig = resolve(import.meta.dirname, "src/offline/offlineConfig.ts");
+    const nodeUtilShim = resolve(import.meta.dirname, "src/offline/nodeUtilShim.ts");
+
+    return {
+        name: "offline-server-shims",
+        enforce: "pre",
+        resolveId(source, importer) {
+            if (source === "node:util") return nodeUtilShim;
+            if (importer && source.endsWith("config.ts") && source.startsWith(".")) {
+                const importerPath = importer.split("?")[0];
+                if (norm(resolve(dirname(importerPath), source)) === serverConfig) {
+                    return offlineConfig;
+                }
+            }
+            return null;
+        },
+    };
+}
 
 export default defineConfig(({ mode }) => {
     const viteEnv = loadEnv(mode, process.cwd(), "VITE_");
@@ -30,6 +56,7 @@ export default defineConfig(({ mode }) => {
     process.env.VITE_SPELLSYNC_PUBLIC_TOKEN = Config.secrets.SPELLSYNC_PUBLIC_TOKEN;
 
     const plugins: PluginOption[] = [
+        offlineServerShims(),
         ejsPlugin(),
         ...atlasBuilderPlugin(mode === "production"),
         svgoPlugin(),
@@ -132,6 +159,10 @@ export default defineConfig(({ mode }) => {
             TURNSTILE_SITE_KEY: JSON.stringify(Config.secrets.TURNSTILE_SITE_KEY),
         },
         plugins,
+        worker: {
+            format: "es",
+            plugins: () => [offlineServerShims()],
+        },
         json: {
             stringify: true,
         },

@@ -36,6 +36,9 @@ export class SiteInfo {
             this.info = data || {};
             this.loaded = true;
             this.updatePageFromInfo();
+        }).catch((err) => {
+            // no API server reachable, offline mode (vs bots) still works
+            console.warn("Failed to load site info:", err);
         });
     }
 
