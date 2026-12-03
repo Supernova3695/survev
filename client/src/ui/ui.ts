@@ -1515,7 +1515,10 @@ export class UiManager {
                             html: t,
                         }),
                     );
-            const M = device.uiLayout != device.UiLayout.Sm || device.tablet ? 250 : 125;
+            const manyPanels = playerStats.length > 4;
+            const M = device.uiLayout != device.UiLayout.Sm || device.tablet
+                ? (manyPanels ? 195 : 250)
+                : (manyPanels ? 100 : 125);
             let P = 0;
             P -= ((playerStats.length - 1) * M) / 2;
             P -= (playerStats.length - 1) * 10;
@@ -1530,6 +1533,7 @@ export class UiManager {
                         class: e,
                     }))(E);
                 B.css("left", P);
+                if (manyPanels) B.css("width", M);
                 B.append(
                     $("<div/>", {
                         class: "ui-stats-info-player-name",
@@ -1578,52 +1582,35 @@ export class UiManager {
                         }
                     }
                 } else if (map.getMapDef().gameMode.multiFactionMode && gameOver) {
-                    switch (C) {
-                        case 1:
-                            B.append(
-                                $("<div/>", {
-                                    class: "ui-stats-info-player-badge ui-stats-info-player-red-leader",
-                                }),
-                            );
-                            break;
-                        case 2:
-                            B.append(
-                                $("<div/>", {
-                                    class: "ui-stats-info-player-badge ui-stats-info-player-blue-leader",
-                                }),
-                            );
-                            break;
-                        // case 3:
-                        //     B.append(
-                        //         $("<div/>", {
-                        //             class: "ui-stats-info-player-badge ui-stats-info-player-green-leader",
-                        //         }),
-                        //     );
-                        //     break;
-                        // case 4:
-                        //     B.append(
-                        //         $("<div/>", {
-                        //             class: "ui-stats-info-player-badge ui-stats-info-player-orange-leader",
-                        //         }),
-                        //     );
-                        //     break;
-                        case 3: {
-                            const ribbonClasses: Record<number, string> = {
-                                [GameConfig.FactionTeam.Red]: "ui-stats-info-player-red-ribbon",
-                                [GameConfig.FactionTeam.Blue]: "ui-stats-info-player-blue-ribbon",
-                                [GameConfig.FactionTeam.Green]: "ui-stats-info-player-green-ribbon",
-                                [GameConfig.FactionTeam.Orange]: "ui-stats-info-player-orange-ribbon",
-                            };
+                    // server sends [you, red, blue, green, orange commanders, kill leader]
+                    // or [you, kill leader] when a team never got a commander (see getGameoverPlayers)
+                    const leaderBadges = [
+                        "ui-stats-info-player-red-leader",
+                        "ui-stats-info-player-blue-leader",
+                        "ui-stats-info-player-green-leader",
+                        "ui-stats-info-player-orange-leader",
+                    ];
+                    const ribbonClasses: Record<number, string> = {
+                        [GameConfig.FactionTeam.Red]: "ui-stats-info-player-red-ribbon",
+                        [GameConfig.FactionTeam.Blue]: "ui-stats-info-player-blue-ribbon",
+                        [GameConfig.FactionTeam.Green]: "ui-stats-info-player-green-ribbon",
+                        [GameConfig.FactionTeam.Orange]: "ui-stats-info-player-orange-ribbon",
+                    };
+                    const hasCommanders = playerStats.length >= 5;
+                    const killLeaderIdx = hasCommanders ? 5 : 1;
 
-                            const R = ribbonClasses[playerInfo.teamId] ?? "ui-stats-info-player-red-ribbon";
-
-                            B.append(
-                                $("<div/>", {
-                                    //class: `ui-stats-info-player-badge ${R}`,
-                                    class: "ui-stats-info-player-badge ${R}",
-                                }),
-                            );
-                        }
+                    let badge: string | undefined;
+                    if (hasCommanders && C >= 1 && C <= 4) {
+                        badge = leaderBadges[C - 1];
+                    } else if (C === killLeaderIdx) {
+                        badge = ribbonClasses[playerInfo.teamId] ?? "ui-stats-info-player-red-ribbon";
+                    }
+                    if (badge) {
+                        B.append(
+                            $("<div/>", {
+                                class: `ui-stats-info-player-badge ${badge}`,
+                            }),
+                        );
                     }
                 }
                 this.statsInfoBox.append(B);
