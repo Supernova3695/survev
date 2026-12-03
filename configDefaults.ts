@@ -30,7 +30,8 @@ export function createDefaultConfig(isProduction: boolean): ConfigType {
         modes: [
             { mapName: "main", teamMode: TeamMode.Solo, enabled: true },
             { mapName: "main", teamMode: TeamMode.Duo, enabled: true },
-            { mapName: "main", teamMode: TeamMode.Squad, enabled: true },
+            // "Play Squad" button: 25v25v25v25 (4 factions made of squads of 4)
+            { mapName: "teams4", teamMode: TeamMode.Squad, enabled: true },
         ],
         clientTheme: "main",
         passType: "pass_survivr2",

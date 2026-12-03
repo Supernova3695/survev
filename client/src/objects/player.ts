@@ -1499,6 +1499,7 @@ export class Player implements AbstractObject {
                 : ["player-patch-01.img", "player-patch-02.img"];
 
             const teamIdx = (teamId - 1) % teamSprites.length;
+            const colorIdx = (teamId - 1) % GameConfig.teamColors.length;
             const sprite = teamSprites[teamIdx];
             const rot = math.oriToRad(3) + Math.PI * 0.5;
 
@@ -1510,7 +1511,7 @@ export class Player implements AbstractObject {
             if (map.potatoMode) {
                 this.patchSprite.tint = 0xffffff;
             } else {
-                const tint = GameConfig.teamColors[teamIdx];
+                const tint = GameConfig.teamColors[colorIdx];
                 this.patchSprite.tint = tint;
             }
         } else {
@@ -1604,9 +1605,15 @@ export class Player implements AbstractObject {
             }
             let helmetTint = helmetSkin.baseTint;
             if (map.factionMode) {
-                helmetTint = playerBarn.getPlayerInfo(this.__id).teamId == GameConfig.FactionTeam.Red
-                    ? helmetSkin.baseTintRed
-                    : helmetSkin.baseTintBlue;
+                const teamId = playerBarn.getPlayerInfo(this.__id).teamId;
+                if (teamId == GameConfig.FactionTeam.Red) {
+                    helmetTint = helmetSkin.baseTintRed;
+                } else if (teamId == GameConfig.FactionTeam.Blue) {
+                    helmetTint = helmetSkin.baseTintBlue;
+                } else {
+                    // extra teams in 4 team modes: tint helmets with the team color
+                    helmetTint = playerBarn.getTeamColor(teamId);
+                }
             }
             this.helmetSprite.tint = helmetTint;
             this.helmetSprite.visible = true;

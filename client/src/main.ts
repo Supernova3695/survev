@@ -26,7 +26,7 @@ import { PingTest } from "./pingTest.ts";
 import { proxy } from "./proxy.ts";
 import { ResourceManager } from "./resources.ts";
 import { SDK } from "./sdk/sdk.ts";
-import { SiteInfo } from "./siteInfo.ts";
+import { OFFLINE_MODES, SiteInfo } from "./siteInfo.ts";
 import { LoadoutMenu } from "./ui/loadoutMenu.ts";
 import { Localization } from "./ui/localization.ts";
 import Menu from "./ui/menu.ts";
@@ -756,10 +756,10 @@ export class Application {
 
     /** Starts a match against bots that runs entirely in this browser (see offline/offlineWorker.ts). */
     startOfflineGame(gameModeIdx: number) {
-        const defaultTeamModes = [1, 2, 4];
-        const mode = this.siteInfo.info.modes?.[gameModeIdx];
-        const teamMode = mode?.teamMode ?? defaultTeamModes[gameModeIdx] ?? 1;
-        const mapName = mode?.mapName ?? "main";
+        // site info may not have loaded (e.g. API server unreachable), fall back to the offline defaults
+        const mode = this.siteInfo.info.modes?.[gameModeIdx] ?? OFFLINE_MODES[gameModeIdx] ?? OFFLINE_MODES[0];
+        const teamMode = mode.teamMode;
+        const mapName = mode.mapName;
         this.joinGame({
             urls: [makeOfflineUrl(teamMode, mapName)],
             joinToken: `offline-${Date.now()}-${Math.random().toString(36).slice(2)}`,

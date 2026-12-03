@@ -58,10 +58,12 @@ self.onmessage = (e: MessageEvent<OfflineToWorker>) => {
     switch (msg.type) {
         case "create": {
             if (game) return;
+            const createStart = performance.now();
             game = new Game(`offline-${Date.now().toString(16)}`, {
                 teamMode: msg.teamMode as TeamMode,
                 mapName: msg.mapName as MapDefKey,
             });
+            console.log(`[offline] created ${msg.mapName} game in ${Math.round(performance.now() - createStart)}ms`);
             botCount = msg.botCount;
             bots = new OfflineBotManager(game);
 
@@ -101,7 +103,11 @@ self.onmessage = (e: MessageEvent<OfflineToWorker>) => {
             // add bots once the human has joined so everyone spawns together
             if (!playerJoined && socket.getUserData()) {
                 playerJoined = true;
+                const botsStart = performance.now();
                 bots?.addBots(botCount);
+                console.log(
+                    `[offline] added ${bots?.bots.length} bots in ${Math.round(performance.now() - botsStart)}ms`,
+                );
             }
             break;
         }

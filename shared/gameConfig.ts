@@ -106,6 +106,7 @@ export enum MapId {
     Birthday = 8,
     Beach = 9,
     FactionPotato = 10,
+    Teams4 = 11,
 }
 
 export enum Plane {
@@ -304,7 +305,8 @@ export const GameConfig = {
         fallOff: 1.25,
     },
     groupColors: [0xffff00, 0xff00ff, 0xffff, 0xff5400],
-    teamColors: [0xcc0000, 0x7eff],
+    // red, blue, green, yellow (the last two are only used by 4 team modes)
+    teamColors: [0xcc0000, 0x7eff, 0x2fb52f, 0xe6b800],
     bullet: {
         maxReflect: 3,
         reflectDistDecay: 1.5,

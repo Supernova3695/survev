@@ -892,12 +892,16 @@ export class UiManager {
             const localPlayerInfo = playerBarn.getPlayerInfo(localPlayer.__id);
             if (this.flairId != localPlayerInfo.teamId) {
                 this.flairId = localPlayerInfo.teamId;
-                // Assume red or blue for now
-                const flairColor = this.flairId == GameConfig.FactionTeam.Red ? "red" : "blue";
-                this.flairElems.css({
-                    display: "block",
-                    "background-image": `url(../img/gui/player-patch-${flairColor}.svg)`,
-                });
+                if (this.flairId == GameConfig.FactionTeam.Red || this.flairId == GameConfig.FactionTeam.Blue) {
+                    const flairColor = this.flairId == GameConfig.FactionTeam.Red ? "red" : "blue";
+                    this.flairElems.css({
+                        display: "block",
+                        "background-image": `url(../img/gui/player-patch-${flairColor}.svg)`,
+                    });
+                } else {
+                    // no patch art for the extra teams of 4 team modes; the team color shows on the player instead
+                    this.flairElems.css("display", "none");
+                }
             }
         }
 
@@ -1425,7 +1429,7 @@ export class UiManager {
                 teamMode,
                 teamRank,
                 teamKills,
-                map.getMapDef().gameMode.factionMode!,
+                !!map.getMapDef().gameMode.factionMode && (map.getMapDef().gameMode.factions ?? 2) === 2,
             );
             const I = $("<div/>")
                 .append(
@@ -1809,6 +1813,28 @@ export class UiManager {
     updatePlayersAlive(alive: number) {
         this.playersAlive.html(alive);
         this.playersAliveCounter = alive;
+
+        this.leaderboardAlive.css("display", "block");
+        this.leaderboardAliveFaction.css("display", "none");
+    }
+
+    /** Alive counts for modes with more than 2 factions, shown as one colored number per team. */
+    updatePlayersAliveTeams(counts: number[]) {
+        // 2 columns so 4 teams fit in the box as a 2x2 grid
+        const cells = counts
+            .map((count, i) => {
+                const color = `#${
+                    GameConfig.teamColors[i % GameConfig.teamColors.length].toString(16).padStart(6, "0")
+                }`;
+                return `<span style="color: ${color}; text-shadow: 0 0 2px #000;">${count}</span>`;
+            })
+            .join("");
+        const html =
+            `<span style="display: inline-grid; grid-template-columns: 1fr 1fr; column-gap: 6px; font-size: 18px; line-height: 20px; vertical-align: middle;">${cells}</span>`;
+        this.playersAlive.html(html);
+        this.playersAliveCounter = counts.reduce((a, b) => a + b, 0);
+        this.playersAliveRedCounter = 0;
+        this.playersAliveBlueCounter = 0;
 
         this.leaderboardAlive.css("display", "block");
         this.leaderboardAliveFaction.css("display", "none");

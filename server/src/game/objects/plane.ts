@@ -212,18 +212,14 @@ export class PlaneBarn {
     isOneTeamWinning(): boolean {
         if (this.sentHelp || this.game.gas.circleIdx == 0) return false;
 
-        const redConnectedPlayers = this.game.playerBarn.teams[0].livingPlayers.filter(
-            (p) => !p.disconnected,
-        );
-        const blueConnectedPlayers = this.game.playerBarn.teams[1].livingPlayers.filter(
-            (p) => !p.disconnected,
-        );
+        // compare the strongest and weakest of the teams still in the game (works for 2+ factions)
+        const aliveCounts = this.game.playerBarn.teams
+            .map((team) => team.livingPlayers.filter((p) => !p.disconnected).length)
+            .filter((count) => count > 0);
+        if (aliveCounts.length < 2) return false;
 
-        const redAliveCount = redConnectedPlayers.length;
-        const blueAliveCount = blueConnectedPlayers.length;
-
-        const maxAliveCount = math.max(redAliveCount, blueAliveCount);
-        const minAliveCount = math.min(redAliveCount, blueAliveCount);
+        const maxAliveCount = Math.max(...aliveCounts);
+        const minAliveCount = Math.min(...aliveCounts);
 
         const threshold = (maxAliveCount - minAliveCount) / (maxAliveCount + minAliveCount);
         const difference = maxAliveCount - minAliveCount;
@@ -231,15 +227,16 @@ export class PlaneBarn {
     }
 
     helpLosingTeam(): void {
-        if (!this.game.playerBarn.teams.length) return;
+        const aliveTeams = this.game.playerBarn.getAliveTeams();
+        if (aliveTeams.length < 2) return;
 
         // Special airdrop
-        const losingTeam = this.game.playerBarn.teams.reduce((losingTeam, team) =>
+        const losingTeam = aliveTeams.reduce((losingTeam, team) =>
             losingTeam.livingPlayers.length < team.livingPlayers.length
                 ? losingTeam
                 : team
         );
-        const winningTeam = this.game.playerBarn.teams.reduce((winningTeam, team) =>
+        const winningTeam = aliveTeams.reduce((winningTeam, team) =>
             winningTeam.livingPlayers.length > team.livingPlayers.length
                 ? winningTeam
                 : team

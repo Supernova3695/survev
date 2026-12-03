@@ -1,11 +1,18 @@
 import $ from "jquery";
 import { type MapDefKey, MapDefs } from "../../shared/defs/mapDefs.ts";
-import { GameConfig } from "../../shared/gameConfig.ts";
+import { GameConfig, TeamMode } from "../../shared/gameConfig.ts";
 import type { SiteInfoRes } from "../../shared/types/api.ts";
 import { api } from "./api.ts";
 import type { ConfigManager } from "./config.ts";
 import { device } from "./device.ts";
 import type { Localization } from "./ui/localization.ts";
+
+/** Game modes for builds without a game server (offline matches vs bots). Keep in sync with configDefaults.ts */
+export const OFFLINE_MODES: SiteInfoRes["modes"] = [
+    { mapName: "main", teamMode: TeamMode.Solo, enabled: true },
+    { mapName: "main", teamMode: TeamMode.Duo, enabled: true },
+    { mapName: "teams4", teamMode: TeamMode.Squad, enabled: true },
+];
 
 export class SiteInfo {
     info = {} as SiteInfoRes;
@@ -36,6 +43,13 @@ export class SiteInfo {
             const elm = `<option value='offline'>Offline (vs bots)</option>`;
             mainSelector.append(elm);
             teamSelector.append(elm);
+            this.info = {
+                modes: OFFLINE_MODES,
+                pops: {},
+                twitch: [],
+            } as unknown as SiteInfoRes;
+            this.loaded = true;
+            this.updatePageFromInfo();
             $("#btn-join-team, #btn-create-team").hide();
             return;
         }

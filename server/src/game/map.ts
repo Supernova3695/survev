@@ -192,6 +192,11 @@ export class GameMap {
     mapId: MapId;
 
     factionMode: boolean;
+    /**
+     * Classic 2 faction map split in half by a river (50v50).
+     * Modes with more factions (e.g. 25v25v25v25) use a normal map and spawn teams in the corners instead.
+     */
+    factionSplit: boolean;
     perkMode: boolean;
     turkeyMode: boolean;
     woodsMode: boolean;
@@ -291,6 +296,7 @@ export class GameMap {
             v2.create(this.width, this.height),
         );
         this.factionMode = !!this.mapDef.gameMode.factionMode;
+        this.factionSplit = this.factionMode && (this.mapDef.gameMode.factions ?? 2) === 2;
         this.perkMode = !!this.mapDef.gameMode.perkMode;
         this.turkeyMode = !!this.mapDef.gameMode.turkeyMode;
         this.woodsMode = !!this.mapDef.gameMode.woodsMode;
@@ -708,7 +714,7 @@ export class GameMap {
 
         for (let i = 0; i < widths.length; i++) {
             // in factions mode, we always assume the first width in widths is the main faction river
-            const isFactionRiver = this.factionMode;
+            const isFactionRiver = this.factionSplit;
 
             this.trySpawn(`river_${widths[i]}`, () => {
                 const riverPoints = riverCreator.create(widths[i], isFactionRiver);
@@ -863,7 +869,7 @@ export class GameMap {
         // generate faction bridges here
         // so we can abort and restart map gen if they fail to spawn
 
-        if (this.factionMode && this.normalRivers.length) {
+        if (this.factionSplit && this.normalRivers.length) {
             this.timerStart();
             const bridges = this.generateFactionBridges();
             this.timerEnd("Generating faction bridges");
@@ -1486,7 +1492,7 @@ export class GameMap {
 
         this.trySpawn(type, () => {
             let side: number;
-            if (this.factionMode && "teamId" in def && def.teamId) {
+            if (this.factionSplit && "teamId" in def && def.teamId) {
                 // this formula does the same thing but isn't readable: ((this.factionModeSplitOri ^ 1) + 2) - ((def.teamId - 1) * 2);
                 switch (this.factionModeSplitOri) {
                     case 0:
@@ -1575,7 +1581,7 @@ export class GameMap {
         };
 
         let getPos = (spawnAabb: AABB) => {
-            if (this.factionMode) {
+            if (this.factionSplit) {
                 // obstacles, buildings, and structures that need to spawn on either team's side
                 // doesn't matter which team, just as long as theyre grouped with the team specific buildings
                 const edgeObjects = [
@@ -2174,7 +2180,19 @@ export class GameMap {
                 spawnMax,
             );
 
-            if (this.factionMode && team) {
+            if (this.factionMode && team && !this.factionSplit) {
+                // 4+ teams: each team gets a corner, spawning in the outer part of its quadrant
+                const corner = (team.id - 1) % 4;
+                const right = corner === 1 || corner === 2;
+                const top = corner >= 2;
+                const size = v2.sub(spawnMax, spawnMin);
+                const cornerSize = v2.mul(size, 0.3);
+                const min = v2.create(
+                    right ? spawnMax.x - cornerSize.x : spawnMin.x,
+                    top ? spawnMax.y - cornerSize.y : spawnMin.y,
+                );
+                spawnAabb = collider.createAabb(min, v2.add(min, cornerSize));
+            } else if (this.factionMode && team) {
                 const rad = math.oriToRad(this.factionModeSplitOri ^ 1);
                 const vec = v2.create(Math.cos(rad), Math.sin(rad));
                 const idx = team.id - 1;
