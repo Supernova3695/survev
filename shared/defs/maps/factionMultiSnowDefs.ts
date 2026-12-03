@@ -673,14 +673,14 @@ const mapDef: PartialMapDef = {
         ],
         fixedSpawns: [
             {
-                warehouse_01f: 6,
+                warehouse_01fx: 6,
                 house_red_01x: 6,
                 house_red_02x: 6,
                 barn_01x: 5,
                 barn_02x: 1,
                 bank_01x: 1,
                 police_01x: 1,
-                teahouse_01x: 2,
+                teahouse_complex_01x: 2,
                 hut_01x: 8,
                 hut_02x: 1,
                 shack_03a: 5,

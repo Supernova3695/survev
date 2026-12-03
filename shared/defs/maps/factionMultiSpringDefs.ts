@@ -663,7 +663,7 @@ const mapDef: PartialMapDef = {
                 barn_02: 1,
                 bank_01: 1,
                 police_01: 1,
-                teahouse_01: 2,
+                teahouse_complex_01s: 2,
                 hut_01: 8,
                 hut_02: 1,
                 shack_03a: 5,

@@ -9920,25 +9920,25 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             {//center top grass
                 bound: collider.createAabbExtents(v2.create(30, 85), v2.create(15, 15)),
-                color: params.groundTintLt || 0x576A33,
+                color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
                 offsetDist: 1,
             },
             {//center bottom grass
                 bound: collider.createAabbExtents(v2.create(-30, -85), v2.create(15, 15)),
-                color: params.groundTintLt || 0x576A33,
+                color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
                 offsetDist: 1,
             },
             {//center right grass
                 bound: collider.createAabbExtents(v2.create(85, -30), v2.create(15, 15)),
-                color: params.groundTintLt || 0x576A33,
+                color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
                 offsetDist: 1,
             },
             {//center left grass
                 bound: collider.createAabbExtents(v2.create(-85, 30), v2.create(15, 15)),
-                color: params.groundTintLt || 0x576A33,
+                color: params.groundTintGp || 0x324319,
                 roughness: 0.05,
                 offsetDist: 1,
             },
@@ -10505,7 +10505,43 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             {
                 type: "crate_01",
-                pos: v2.create(10, 0),
+                pos: v2.create(5, 5.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "sandbags_01",
+                pos: v2.create(10, 4),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "sandbags_02",
+                pos: v2.create(15, 2),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "crate_03",
+                pos: v2.create(14, 6),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(10, -2.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_06",
+                pos: v2.create(10, -6.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "barrel_01",
+                pos: v2.create(5.5, -6),
                 scale: 1,
                 ori: 0,
             },
@@ -10517,7 +10553,37 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             },
             {
                 type: "crate_01",
-                pos: v2.create(-10, 0),
+                pos: v2.create(-5, -5.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "sandbags_01",
+                pos: v2.create(-10, -4),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "sandbags_02",
+                pos: v2.create(-15, -2),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "crate_03",
+                pos: v2.create(-14, -6),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(-10, 2.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_06",
+                pos: v2.create(-10, 6.5),
                 scale: 1,
                 ori: 0,
             },
@@ -10584,54 +10650,54 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 scale: 1,
                 ori: 1,
             },
-            {
-                type: randomObstacleType({
-                    container_01: 1,
-                    container_02: 1,
-                    container_03: 1,
-                    container_06: 0.08,
-                    container_07: 0.3,
-                }),
-                pos: v2.create(11, 5.5),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: randomObstacleType({
-                    container_01: 1,
-                    container_02: 1,
-                    container_03: 1,
-                    container_06: 0.08,
-                    container_07: 0.3,
-                }),
-                pos: v2.create(11, -5.5),
-                scale: 1,
-                ori: 1,
-            },
-            {
-                type: randomObstacleType({
-                    container_01: 1,
-                    container_02: 1,
-                    container_03: 1,
-                    container_06: 0.08,
-                    container_07: 0.3,
-                }),
-                pos: v2.create(-11, 5.5),
-                scale: 1,
-                ori: 3,
-            },
-            {
-                type: randomObstacleType({
-                    container_01: 1,
-                    container_02: 1,
-                    container_03: 1,
-                    container_06: 0.08,
-                    container_07: 0.3,
-                }),
-                pos: v2.create(-11, -5.5),
-                scale: 1,
-                ori: 3,
-            },
+            // {
+            //     type: randomObstacleType({
+            //         container_01: 1,
+            //         container_02: 1,
+            //         container_03: 1,
+            //         container_06: 0.08,
+            //         container_07: 0.3,
+            //     }),
+            //     pos: v2.create(11, 5.5),
+            //     scale: 1,
+            //     ori: 1,
+            // },
+            // {
+            //     type: randomObstacleType({
+            //         container_01: 1,
+            //         container_02: 1,
+            //         container_03: 1,
+            //         container_06: 0.08,
+            //         container_07: 0.3,
+            //     }),
+            //     pos: v2.create(11, -5.5),
+            //     scale: 1,
+            //     ori: 1,
+            // },
+            // {
+            //     type: randomObstacleType({
+            //         container_01: 1,
+            //         container_02: 1,
+            //         container_03: 1,
+            //         container_06: 0.08,
+            //         container_07: 0.3,
+            //     }),
+            //     pos: v2.create(-11, 5.5),
+            //     scale: 1,
+            //     ori: 3,
+            // },
+            // {
+            //     type: randomObstacleType({
+            //         container_01: 1,
+            //         container_02: 1,
+            //         container_03: 1,
+            //         container_06: 0.08,
+            //         container_07: 0.3,
+            //     }),
+            //     pos: v2.create(-11, -5.5),
+            //     scale: 1,
+            //     ori: 3,
+            // },
             {
                 type: randomObstacleType({
                     container_01: 1,
@@ -16676,6 +16742,58 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         ignoreMapSpawnReplacement: false,
     }),
 
+    // winter factions
+
+    warehouse_01fx: createWarehouse({
+        ceiling: {
+            imgs: [
+                {
+                    sprite: "map-building-warehouse-ceiling-01.img",
+                    scale: 1,
+                    alpha: 1,
+                    tint: 0xffffff,
+                },
+                {
+                    sprite: "map-snow-04.img",
+                    pos: v2.create(7.5, 5),
+                    scale: 0.9,
+                    alpha: 1,
+                    tint: 0xffffff,
+                    rot: 1,
+                },
+                {
+                    sprite: "map-snow-05.img",
+                    pos: v2.create(-8.5, 4),
+                    scale: 0.9,
+                    alpha: 1,
+                    tint: 0xffffff,
+                    rot: 2,
+                },
+                {
+                    sprite: "map-snow-06.img",
+                    pos: v2.create(22.25, 11.25),
+                    scale: 0.75,
+                    alpha: 1,
+                    tint: 0xffffff,
+                    rot: 0,
+                },
+                {
+                    sprite: "map-snow-06.img",
+                    pos: v2.create(-22.25, -11.25),
+                    scale: 0.75,
+                    alpha: 1,
+                    tint: 0xffffff,
+                    rot: 2,
+                },
+            ],
+        },
+    }, {
+        topLeftObs: "crate_01",
+        topRightObs: "crate_01",
+        botRightObs: "crate_01",
+        ignoreMapSpawnReplacement: false,
+    }),
+
     // Multi Faction
     faction_fortress_01: createFactionFortress({}, {
         fortress_bunker: "bunker_structure_11",
@@ -16882,6 +17000,11 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
             },
         ],
     },
+    teahouse_complex_01f: createTeaHouseComplex({ teamId: 4 }, {
+        grass_color: 0x404F21,
+        tree_small: "tree_08f",
+        tree_large: "tree_08f",
+    }),
 
     //Multi faction spring
 
@@ -18743,6 +18866,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         bonus_door: "house_door_02",
     }),
     barn_02x: createBarn({
+        teamId: 4,
         ceiling: {
             imgs: [
                 {
@@ -18791,6 +18915,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         bonus_door: "",
     }),
     bank_01x: createBank({
+        teamId: 1,
         ceiling: {
             imgs: [
                 {
@@ -18850,6 +18975,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         },
     }, {}),
     police_01x: createPoliceStation({
+        teamId: 2,
         ceiling: {
             imgs: [
                 {
@@ -19140,7 +19266,9 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
             },
         ],
     }),
-    teahouse_complex_01x: createTeaHouseComplex({}, {
+    teahouse_complex_01x: createTeaHouseComplex({
+        teamId: 4,
+    }, {
         grass_color: 0x9e9e9e,
         tea_house: "teahouse_01x",
         tree_small: "tree_10",
@@ -19450,7 +19578,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     }),
     logging_complex_02su: createLoggingComplex2({}, { groundTintDk: 0x4e7d13 }),
     logging_complex_03su: createLoggingComplex3({}, { groundTintDk: 0x4e7d13 }),
-    teahouse_complex_01su: createTeaHouseComplex({}, {
+    teahouse_complex_01su: createTeaHouseComplex({ teamId: 4 }, {
         grass_color: 0x629522,
         tree_small: "tree_08su",
         tree_large: "tree_08su",

@@ -11159,7 +11159,7 @@ export const BaseBuildingDefs: Record<string, BuildingDef> = {
         },
     }),
     teahouse_01: createTeahouse({ teamId: 4 }, {}),
-    teahouse_complex_01s: createTeaHouseComplex({}, {}),
+    teahouse_complex_01s: createTeaHouseComplex({ teamId: 4 }, {}),
     warehouse_01: createWarehouse({}, {
         topLeftObs: "crate_01",
         topRightObs: "crate_01",

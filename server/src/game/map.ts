@@ -1647,6 +1647,10 @@ export class GameMap {
                     "house_red_01",
                     "house_red_02",
                     "barn_01",
+                    "warehouse_01fx",
+                    "house_red_01x",
+                    "house_red_02x",
+                    "barn_01x",
                 ];
 
                 // obstacles, buildings, and structures that are specific to a team but can spawn anywhere on their side.
