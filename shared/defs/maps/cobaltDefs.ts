@@ -9,7 +9,7 @@ const mapDef: PartialMapDef = {
         name: "Cobalt",
         icon: "img/gui/cobalt.svg",
         buttonCss: "btn-mode-cobalt",
-        backgroundImg: "img/splashes/desert.webp",
+        backgroundImg: "img/splashes/cobalt.webp",
     },
     assets: {
         audio: [
@@ -52,6 +52,7 @@ const mapDef: PartialMapDef = {
                 },
             ],
         },
+        gasDamageScaleMult: 0.0125,
     },
     lootTable: {
         // disable outfits from spawning

@@ -675,7 +675,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         type: "quest",
         event: "airdrop_unlocked",
         target: 1,
-        xp: 40,
+        xp: 50,
         icon: {
             urls: ["img/gui/ping-team-airdrop.svg"],
         },
@@ -697,6 +697,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         ],
         mapFilterType: "only_on",
         maps: [MapId.Desert],
+        difficulty: QuestDifficulty.Hard,
     },
     quest_crates: {
         type: "quest",
@@ -823,8 +824,8 @@ export const QuestDefs: Record<string, QuestDef> = {
     quest_hardstone: {
         type: "quest",
         event: "destruction",
-        target: 2,
-        xp: 40,
+        target: 3,
+        xp: 50,
         icon: {
             urls: [
                 "img/map/map-stone-04.svg",
@@ -844,6 +845,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         ],
         mapFilterType: "only_on",
         maps: [MapId.Desert, MapId.Woods],
+        difficulty: QuestDifficulty.Hard,
     },
     quest_soviet_crate: {
         type: "quest",

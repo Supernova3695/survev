@@ -7071,6 +7071,10 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     //statue_underground_03: createStatueUnderground({}, { crate: "crate_02d" }),
     statue_underground_03: createStatueLargeUnderground({}, { crate: "crate_02d", case: "case_04" }),
 
+    warehouse_03d: createWarehouse3({}, {
+        specialLoot: "case_08d",
+    }),
+
     // Faction
 
     river_town_01: {
