@@ -10,7 +10,7 @@ const mapDef: PartialMapDef = {
         name: "Desert",
         icon: "img/loot/loot-weapon-flare-gun.svg",
         buttonCss: "btn-mode-desert",
-        backgroundImg: "img/main_splash_desert_01.png",
+        backgroundImg: "img/splashes/desert.webp",
     },
     assets: {
         audio: [
@@ -240,6 +240,7 @@ const mapDef: PartialMapDef = {
                         innerRad: 10,
                         outerRad: 20,
                         centerObj: "oasis_01",
+                        noRiverObjs: true,
                         riverMaskRad: 48,
                         spawnBound: {
                             pos: v2.create(0.5, 0.5),
@@ -317,7 +318,7 @@ const mapDef: PartialMapDef = {
         fixedSpawns: [
             {
                 warehouse_01: 2,
-                warehouse_03: 1,
+                warehouse_03d: 1,
                 house_red_01: 2,
                 house_red_02: 1,
                 barn_01: 1,

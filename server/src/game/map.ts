@@ -207,7 +207,12 @@ export class GameMap {
     seed!: number;
     msg!: net.MapMsg;
     terrain!: ReturnType<typeof generateTerrain>;
-    riverDescs!: MapRiverData[];
+    riverDescs!: Array<
+        MapRiverData & {
+            noRiverObjs: boolean;
+            aabb?: AABB;
+        }
+    >;
     riverMasks!: Array<Collider>;
     normalRivers!: Array<River & { looped: false }>;
     lakes!: Array<River & { looped: true }>;
@@ -713,6 +718,7 @@ export class GameMap {
                     width: widths[i],
                     points: riverPoints,
                     looped: false,
+                    noRiverObjs: false,
                 });
                 return true;
             });
@@ -1065,11 +1071,12 @@ export class GameMap {
                 stone_03: 0.9,
                 bush_04: 0.4,
             };
-            for (const river of this.terrain.rivers) {
+            for (let i = 0; i < this.terrain.rivers.length; i++) {
+                const river = this.terrain.rivers[i];
+                const desc = this.riverDescs[i];
+                if (desc.noRiverObjs) continue;
                 const riverArea = this.riverAreas.get(river)!.water / 1000;
 
-                // HACK: desert lake shouldn't spawn stones and bushes
-                if (river.looped && this.desertMode) continue;
                 for (const type in riverObjs) {
                     const amount = math.min(riverArea * riverObjs[type], 30);
 
@@ -1268,19 +1275,33 @@ export class GameMap {
                 }
             }
         } else {
-            const bounds = collider.transform(
-                mapHelpers.getBoundingCollider(type),
-                pos,
-                rot,
-                scale,
-            );
-            const colliders = this.grid.intersectCollider(bounds);
+            const obstacleBounds = [
+                collider.transform(
+                    mapHelpers.getBoundingCollider(type),
+                    pos,
+                    rot,
+                    scale,
+                ),
+            ];
 
-            for (let i = 0; i < colliders.length; i++) {
-                const coll = colliders[i];
-                if (coll.layer !== 0 || coll.type !== "obstacle") continue;
-                if (coldet.test(coll.collision, bounds)) {
-                    return false;
+            if (def.type === "obstacle" && def.mapObstacleBounds) {
+                for (let i = 0; i < def.mapObstacleBounds.length; i++) {
+                    const bound = collider.transform(def.mapObstacleBounds[i], pos, rot, scale);
+                    obstacleBounds.push(bound);
+                }
+            }
+            const aabb = collider.createBounding(obstacleBounds);
+
+            const gridColls = this.grid.intersectCollider(aabb);
+
+            for (let i = 0; i < obstacleBounds.length; i++) {
+                const bound = obstacleBounds[i];
+                for (let j = 0; j < gridColls.length; j++) {
+                    const gridColl = gridColls[j];
+                    if (gridColl.layer !== 0 || gridColl.type !== "obstacle") continue;
+                    if (coldet.test(gridColl.collision, bound)) {
+                        return false;
+                    }
                 }
             }
         }
@@ -1754,12 +1775,13 @@ export class GameMap {
             const def = MapObjectDefs.typeToDef(type);
 
             let width = selectedRiver.getWaterWidth(t);
-            if (def.type === "obstacle") {
-                let circle = def.collision.type === collider.Type.Circle
-                    ? def.collision
-                    : coldet.aabbToCircle(def.collision.min, def.collision.max);
-                width -= circle.rad + 1;
-            }
+
+            const bounds = mapHelpers.getBoundingCollider(type);
+            let circle = bounds.type === collider.Type.Circle
+                ? bounds
+                : coldet.aabbToCircle(bounds.min, bounds.max);
+            width -= circle.rad + 1;
+
             if (def.terrain?.riverShore) {
                 width += selectedRiver.shoreWidth / 4;
             }

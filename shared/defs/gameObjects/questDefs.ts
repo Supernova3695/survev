@@ -308,7 +308,7 @@ export const QuestDefs: Record<string, QuestDef> = {
     quest_damage_762mm_ltm: {
         type: "quest",
         event: "damage",
-        target: 350,
+        target: 700,
         xp: 30,
         icon: {
             urls: ["img/emotes/ammo-762mm.svg"],
@@ -344,16 +344,16 @@ export const QuestDefs: Record<string, QuestDef> = {
     quest_damage_556mm_ltm: {
         type: "quest",
         event: "damage",
-        target: 350,
+        target: 700,
         xp: 30,
         icon: {
-            urls: ["img/emotes/ammo-762mm.svg"],
+            urls: ["img/emotes/ammo-556mm.svg"],
         },
         filters: [
             {
                 type: "weapon",
                 weaponClass: "gun",
-                ammo: ["762mm"],
+                ammo: ["556mm"],
             },
         ],
         mapFilterType: "only_on",
@@ -643,7 +643,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         type: "quest",
         event: "airdrop_unlocked",
         target: 1,
-        xp: 40,
+        xp: 50,
         icon: {
             urls: ["img/gui/ping-team-airdrop.svg"],
         },
@@ -665,6 +665,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         ],
         mapFilterType: "only_on",
         maps: [MapId.Desert],
+        difficulty: QuestDifficulty.Hard,
     },
     quest_crates: {
         type: "quest",
@@ -791,8 +792,8 @@ export const QuestDefs: Record<string, QuestDef> = {
     quest_hardstone: {
         type: "quest",
         event: "destruction",
-        target: 2,
-        xp: 40,
+        target: 3,
+        xp: 50,
         icon: {
             urls: [
                 "img/map/map-stone-04.svg",
@@ -812,6 +813,7 @@ export const QuestDefs: Record<string, QuestDef> = {
         ],
         mapFilterType: "only_on",
         maps: [MapId.Desert, MapId.Woods],
+        difficulty: QuestDifficulty.Hard,
     },
     quest_soviet_crate: {
         type: "quest",

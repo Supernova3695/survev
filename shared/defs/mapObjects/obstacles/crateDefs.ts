@@ -281,6 +281,19 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         hitParticle: "blackChip",
         map: { display: false, color: 0x6b3500, scale: 0.85 },
     }),
+    case_08d: createCase({
+        health: 140,
+        img: { sprite: "map-case-crow-01.img" },
+        loot: [
+            tierLoot("tier_armor", 1, 1),
+            tierLoot("tier_medical", 1, 2),
+            tierLoot("tier_crow_case_melee", 1, 1),
+            tierLoot("tier_crow_case_skin", 1, 1),
+            autoLoot("flare_gun", 1),
+        ],
+        hitParticle: "blackChip",
+        map: { display: false, color: 0x6b3500, scale: 0.85 },
+    }),
     case_09: createCase({
         health: 140,
         img: {
@@ -295,6 +308,20 @@ export const CrateDefs: Record<string, ObstacleDef> = {
             autoLoot("chest02", 1),
             autoLoot("backpack02", 1),
             autoLoot("naginata_daemon", 1),
+        ],
+        hitParticle: "blackChip",
+    }),
+    case_10: createCase({
+        health: 140,
+        img: {
+            sprite: "map-case-cloud-01.img",
+            residue: "map-case-hatchet-res-01.img",
+        },
+        loot: [
+            autoLoot("backpack04_cloud", 1),
+            tierLoot("tier_perks", 1, 1),
+            tierLoot("tier_ammo", 2, 3),
+            tierLoot("tier_medical", 2, 2),
         ],
         hitParticle: "blackChip",
     }),
@@ -358,7 +385,8 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         loot: [
             tierLoot("tier_noir_outfit", 1, 1),
             tierLoot("tier_chest_04", 1, 1),
-            autoLoot("9mm", 300),
+            autoLoot("9mm", 150),
+            autoLoot("9mm", 150),
             autoLoot("smoke", 4),
             autoLoot("backpack02", 1),
         ],
@@ -666,7 +694,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         health: 200,
         loot: [
             tierLoot("tier_airdrop_rare", 1, 1),
-            tierLoot("tier_airdrop_armor", 1, 1),
+            autoLoot("backpack04_cloud", 1),
             tierLoot("tier_medical", 2, 2),
             tierLoot("tier_airdrop_scopes", 1, 1),
             tierLoot("tier_airdrop_outfits", 1, 1),
