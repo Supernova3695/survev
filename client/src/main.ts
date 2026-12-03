@@ -21,6 +21,7 @@ import { Game } from "./game.ts";
 import { helpers } from "./helpers.ts";
 import { InputHandler } from "./input.ts";
 import { InputBinds, InputBindUi } from "./inputBinds.ts";
+import { makeOfflineUrl } from "./offline/workerConnection.ts";
 import { PingTest } from "./pingTest.ts";
 import { proxy } from "./proxy.ts";
 import { ResourceManager } from "./resources.ts";
@@ -35,7 +36,6 @@ import { Pass } from "./ui/pass.ts";
 import { ProfileUi } from "./ui/profileUi.ts";
 import { TeamMenu } from "./ui/teamMenu.ts";
 import { loadStaticDomImages } from "./ui/ui2.ts";
-import { makeOfflineUrl } from "./offline/workerConnection.ts";
 
 export class Application {
     nameInput = $("#player-name-input-solo");

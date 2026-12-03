@@ -31,6 +31,15 @@ export class SiteInfo {
             teamSelector.append(elm);
         }
 
+        // Static-only build with no game servers: every match is played offline vs bots
+        if (Object.keys(GAME_REGIONS).length === 0) {
+            const elm = `<option value='offline'>Offline (vs bots)</option>`;
+            mainSelector.append(elm);
+            teamSelector.append(elm);
+            $("#btn-join-team, #btn-create-team").hide();
+            return;
+        }
+
         const siteInfoUrl = api.resolveUrl(`/api/site_info?language=${locale}`);
         fetch(siteInfoUrl).then(res => res.json()).then((data: SiteInfoRes) => {
             this.info = data || {};

@@ -3,24 +3,60 @@
 // build an InputMsg for them and feed it through player.handleInput, the same path
 // a human's inputs take, so they obey all the normal game rules.
 
+import type { Client } from "../../../server/src/game/client.ts";
+import type { Game } from "../../../server/src/game/game.ts";
+import type { Loot } from "../../../server/src/game/objects/loot.ts";
+import type { Player } from "../../../server/src/game/objects/player.ts";
+import { NoOpSocket } from "../../../server/src/game/socket.ts";
 import { MeleeDefs } from "../../../shared/defs/gameObjects/meleeDefs.ts";
 import { OutfitDefs } from "../../../shared/defs/gameObjects/outfitDefs.ts";
 import { UnlockDefs } from "../../../shared/defs/gameObjects/unlockDefs.ts";
 import { GameConfig } from "../../../shared/gameConfig.ts";
 import * as net from "../../../shared/net/net.ts";
 import { util } from "../../../shared/utils/util.ts";
-import { type Vec2, v2 } from "../../../shared/utils/v2.ts";
-import type { Client } from "../../../server/src/game/client.ts";
-import type { Game } from "../../../server/src/game/game.ts";
-import type { Loot } from "../../../server/src/game/objects/loot.ts";
-import type { Player } from "../../../server/src/game/objects/player.ts";
-import { NoOpSocket } from "../../../server/src/game/socket.ts";
+import { v2, type Vec2 } from "../../../shared/utils/v2.ts";
 
 const BOT_NAMES = [
-    "Ace", "Blaze", "Bolt", "Cobra", "Comet", "Dash", "Echo", "Falcon", "Frost", "Ghost",
-    "Hawk", "Jinx", "Kilo", "Lynx", "Mako", "Nova", "Onyx", "Pike", "Quill", "Raven",
-    "Rex", "Rogue", "Sable", "Scout", "Shade", "Slate", "Spike", "Storm", "Talon", "Viper",
-    "Volt", "Wolf", "Wren", "Zed", "Zephyr", "Jade", "Ember", "Flint", "Gale", "Ivy",
+    "Ace",
+    "Blaze",
+    "Bolt",
+    "Cobra",
+    "Comet",
+    "Dash",
+    "Echo",
+    "Falcon",
+    "Frost",
+    "Ghost",
+    "Hawk",
+    "Jinx",
+    "Kilo",
+    "Lynx",
+    "Mako",
+    "Nova",
+    "Onyx",
+    "Pike",
+    "Quill",
+    "Raven",
+    "Rex",
+    "Rogue",
+    "Sable",
+    "Scout",
+    "Shade",
+    "Slate",
+    "Spike",
+    "Storm",
+    "Talon",
+    "Viper",
+    "Volt",
+    "Wolf",
+    "Wren",
+    "Zed",
+    "Zephyr",
+    "Jade",
+    "Ember",
+    "Flint",
+    "Gale",
+    "Ivy",
 ];
 
 const outfits = Object.keys(OutfitDefs).filter((o) => UnlockDefs.unlock_default.unlocks.includes(o));

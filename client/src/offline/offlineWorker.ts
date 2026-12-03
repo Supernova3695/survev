@@ -1,13 +1,13 @@
 // Runs a full server-side Game inside a Web Worker so the game can be played
 // without any backend, against bots. Talks to the page through WorkerConnection.
 
-import type { MapDefKey } from "../../../shared/defs/mapDefs.ts";
-import type { TeamMode } from "../../../shared/gameConfig.ts";
-import type { GameWsDisconnectReason } from "../../../shared/types/api.ts";
 import { Config } from "../../../server/src/config.ts";
 import type { Client } from "../../../server/src/game/client.ts";
 import { Game } from "../../../server/src/game/game.ts";
 import { ClientSocket } from "../../../server/src/game/socket.ts";
+import type { MapDefKey } from "../../../shared/defs/mapDefs.ts";
+import type { TeamMode } from "../../../shared/gameConfig.ts";
+import type { GameWsDisconnectReason } from "../../../shared/types/api.ts";
 import { OfflineBotManager } from "./offlineBots.ts";
 import type { OfflineFromWorker, OfflineToWorker } from "./workerConnection.ts";
 
