@@ -1590,15 +1590,16 @@ export class Game {
                 if (msg.teamAliveCounts.length == 1) {
                     this.m_uiManager.updatePlayersAlive(msg.teamAliveCounts[0]);
                 } else if (msg.teamAliveCounts.length == 2) {
-                    this.m_uiManager.setFactionCounterMode(2);
                     this.m_uiManager.updatePlayersAliveRed(msg.teamAliveCounts[0]);
                     this.m_uiManager.updatePlayersAliveBlue(msg.teamAliveCounts[1]);
+                    // after the updates: they toggle counter visibility, this picks the right layout
+                    this.m_uiManager.setFactionCounterMode(2);
                 } else if (msg.teamAliveCounts.length == 4) {
-                    this.m_uiManager.setFactionCounterMode(4);
                     this.m_uiManager.updatePlayersAliveRed(msg.teamAliveCounts[0]);
                     this.m_uiManager.updatePlayersAliveBlue(msg.teamAliveCounts[1]);
                     this.m_uiManager.updatePlayersAliveGreen(msg.teamAliveCounts[2]);
                     this.m_uiManager.updatePlayersAliveOrange(msg.teamAliveCounts[3]);
+                    this.m_uiManager.setFactionCounterMode(4);
                 }
                 break;
             }
