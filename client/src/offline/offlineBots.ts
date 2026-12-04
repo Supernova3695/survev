@@ -91,55 +91,57 @@ const SCOPES = ["1xscope", "2xscope", "4xscope", "8xscope", "15xscope"];
 const LEVEL_TABLE = {
     // --- reflexes & aim ------------------------------------------------------
     /** seconds before reacting to a newly spotted enemy */
-    reaction: [1.2, 0.95, 0.75, 0.6, 0.48, 0.38, 0.3, 0.23, 0.17, 0.12],
+    reaction: [1.6, 1.25, 0.95, 0.72, 0.55, 0.42, 0.32, 0.23, 0.15, 0.09],
     /** seconds between decisions */
-    thinkInterval: [0.6, 0.5, 0.42, 0.34, 0.28, 0.22, 0.18, 0.14, 0.11, 0.08],
+    thinkInterval: [0.75, 0.6, 0.48, 0.38, 0.3, 0.23, 0.17, 0.13, 0.1, 0.07],
     /** aim error radius (world units) at 10 units of distance; each level ~20% tighter than the last */
-    aimError: [6.5, 5.0, 3.8, 2.9, 2.2, 1.65, 1.25, 0.95, 0.7, 0.5],
+    aimError: [9, 6.8, 5.0, 3.6, 2.6, 1.85, 1.3, 0.9, 0.6, 0.38],
     /** 0..1, how well the bot leads moving targets */
-    lead: [0, 0.08, 0.2, 0.33, 0.46, 0.6, 0.72, 0.83, 0.93, 1],
+    lead: [0, 0.05, 0.15, 0.28, 0.42, 0.57, 0.72, 0.85, 0.95, 1],
     /** max aim rotation speed (radians/sec); each level ~23% faster than the last */
-    turnSpeed: [2.2, 3.0, 4.0, 5.2, 6.7, 8.5, 10.8, 13.6, 17, 22],
+    turnSpeed: [1.6, 2.3, 3.2, 4.4, 6.0, 8.0, 10.8, 14.5, 19.5, 26],
     /** extra random delay between taps with semi-auto guns */
-    tapDelay: [0.7, 0.52, 0.38, 0.27, 0.19, 0.13, 0.08, 0.05, 0.02, 0],
+    tapDelay: [0.95, 0.7, 0.5, 0.35, 0.23, 0.14, 0.08, 0.04, 0.015, 0],
     /** 0..1 chance of standing still for the instant of a semi-auto shot at range (moving adds spread) */
-    plantToShoot: [0, 0, 0, 0, 0, 0.2, 0.4, 0.5, 0.7, 1],
+    plantToShoot: [0, 0, 0, 0, 0.05, 0.2, 0.4, 0.6, 0.8, 1],
     /** 0..1 chance per decision of standing still while firing an automatic at range (tighter spread) */
-    burstPlant: [0, 0, 0, 0, 0.05, 0.1, 0.18, 0.27, 0.38, 0.5],
+    burstPlant: [0, 0, 0, 0, 0.05, 0.12, 0.2, 0.3, 0.42, 0.55],
+    /** extra aim error (fraction) for a moment after getting hit: beginners panic, experts don't flinch */
+    panic: [1.2, 0.95, 0.72, 0.52, 0.36, 0.24, 0.14, 0.07, 0.02, 0],
     /** how far the bot notices enemies */
-    sight: [22, 26, 30, 34, 38, 42, 45, 48, 52, 56],
+    sight: [18, 23, 28, 33, 37, 41, 45, 49, 54, 60],
 
     // --- movement in fights --------------------------------------------------------
     /** 0..1 chance per check of noticing and sidestepping a bullet */
-    dodge: [0, 0, 0.05, 0.15, 0.25, 0.37, 0.5, 0.62, 0.78, 0.95],
+    dodge: [0, 0, 0, 0.08, 0.18, 0.32, 0.48, 0.64, 0.82, 1],
     /** 0..1 chance of noticing an enemy grenade and running */
-    grenadeSense: [0, 0.1, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.95, 1],
+    grenadeSense: [0, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.87, 0.96, 1],
     /** how hard the bot strafes while shooting (0..1) */
-    strafe: [0.15, 0.28, 0.4, 0.52, 0.63, 0.74, 0.83, 0.9, 0.96, 1],
+    strafe: [0, 0.12, 0.25, 0.4, 0.55, 0.68, 0.8, 0.9, 0.97, 1],
     /** multiplier on time between strafe direction changes (lower = jukier) */
-    strafePeriod: [2.0, 1.75, 1.5, 1.3, 1.15, 1.0, 0.9, 0.82, 0.75, 0.68],
+    strafePeriod: [2.4, 2.0, 1.7, 1.45, 1.25, 1.08, 0.94, 0.83, 0.73, 0.64],
     /** 0..1, how well the bot keeps its gun's ideal fighting distance */
-    spacing: [0, 0.1, 0.2, 0.32, 0.45, 0.55, 0.65, 0.7, 0.82, 1],
+    spacing: [0, 0.05, 0.15, 0.28, 0.42, 0.55, 0.67, 0.78, 0.9, 1],
     /** sideways zig-zag when rushing with melee */
     meleeZig: [0, 0, 0.05, 0.12, 0.2, 0.27, 0.33, 0.38, 0.44, 0.5],
     /** melee aim error (radians), drifting like the gun aim */
-    meleeAimError: [1.1, 0.88, 0.68, 0.52, 0.4, 0.31, 0.23, 0.16, 0.1, 0.06],
+    meleeAimError: [1.4, 1.05, 0.8, 0.6, 0.44, 0.32, 0.22, 0.14, 0.08, 0.04],
     /** how far past its real reach the bot starts swinging (~1.1 is ideal: the hit lands a moment later) */
-    meleeRangeJudge: [2.0, 1.82, 1.66, 1.52, 1.41, 1.32, 1.25, 1.19, 1.14, 1.1],
+    meleeRangeJudge: [2.3, 2.0, 1.78, 1.6, 1.46, 1.35, 1.26, 1.19, 1.13, 1.1],
     /** extra random wait (seconds) before swinging again once the weapon is ready */
-    swingDelay: [0.6, 0.48, 0.37, 0.28, 0.21, 0.15, 0.1, 0.06, 0.03, 0],
+    swingDelay: [0.8, 0.6, 0.45, 0.32, 0.22, 0.15, 0.09, 0.05, 0.02, 0],
     /** where a throw lands, off by this fraction of the throw distance */
-    throwError: [0.5, 0.42, 0.34, 0.27, 0.22, 0.18, 0.14, 0.11, 0.08, 0.06],
+    throwError: [0.6, 0.48, 0.38, 0.3, 0.23, 0.18, 0.13, 0.09, 0.06, 0.04],
     /** 0..1, how well the bot cooks grenades so they blow up as they land instead of rolling around */
     cookSkill: [0, 0, 0, 0, 0.3, 0.5, 0.65, 0.8, 0.9, 1],
     /** 0..1 chance per decision of throwing when there's a good grenade opportunity */
     throwChance: [0, 0, 0, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45],
     /** 0..1 chance per decision of ducking behind nearby cover to reload or heal mid-fight */
-    coverUse: [0, 0.1, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.95, 1],
+    coverUse: [0, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.87, 0.95, 1],
     /** 0..1, how readily the bot closes in on a hurt enemy when it's in better shape */
-    rush: [0, 0, 0.1, 0.2, 0.32, 0.45, 0.58, 0.7, 0.85, 1],
+    rush: [0, 0, 0.05, 0.15, 0.28, 0.42, 0.57, 0.72, 0.87, 1],
     /** 0..1 chance of stepping back out of reach while its own swing recovers */
-    meleeFootwork: [0, 0, 0, 0.05, 0.1, 0.18, 0.26, 0.34, 0.42, 0.5],
+    meleeFootwork: [0, 0, 0, 0.05, 0.12, 0.2, 0.3, 0.4, 0.5, 0.6],
 
     // --- targeting -----------------------------------------------------------------
     /** how strongly the bot prefers weakened enemies */
@@ -150,11 +152,11 @@ const LEVEL_TABLE = {
      * 0..1, how much the bot reads its opponents: their real armor and guns, picking the distance where its
      * own guns beat theirs, punishing reloads and heals, how many are in their squad, and grenades
      */
-    counterplay: [0, 0, 0.1, 0.22, 0.36, 0.5, 0.64, 0.78, 0.9, 1],
+    counterplay: [0, 0, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1],
 
     // --- survival --------------------------------------------------------------------
     /** health below which the bot heals when safe */
-    healAt: [30, 38, 45, 52, 58, 64, 70, 72, 78, 85],
+    healAt: [20, 28, 38, 48, 56, 63, 70, 74, 80, 86],
     /** health below which the bot disengages to heal (0 = fights to the death) */
     retreatAt: [0, 0, 15, 20, 24, 27, 30, 31, 33, 35],
     /** boost level the bot tops up to with soda/pills (0 = never uses boosts) */
@@ -172,7 +174,7 @@ const LEVEL_TABLE = {
 
     // --- teamwork ------------------------------------------------------------------------
     /** score bonus per teammate already shooting an enemy (focus fire) */
-    focusFire: [0, 0, 1, 2, 3, 4, 5, 6, 7, 8],
+    focusFire: [0, 0, 0, 1, 2, 3, 5, 6, 8, 10],
     /** how far the bot goes to help a teammate's fight (0 = doesn't) */
     assistRange: [0, 0, 25, 30, 35, 40, 44, 46, 50, 55],
 } as const;
@@ -499,7 +501,7 @@ const containerProfiles = new WeakMap<object, Map<string, Partial<Record<LootKin
  * What a container usually drops, worked out from the map's loot tables: the expected number of guns,
  * armor pieces, heals... (a crate is one random item, a chest three or four, a gun locker mostly guns).
  */
-export function containerProfile(
+function containerProfile(
     lootTable: Record<string, Array<{ name: string; count: number; weight: number }>>,
     type: string,
 ): Partial<Record<LootKind, number>> {
@@ -1178,6 +1180,8 @@ class OfflineBot {
     outsideZone = false;
     /** health last tick, to notice getting hit and re-think straight away */
     lastTickHealth = 100;
+    /** game time we last took a real hit (for panic) */
+    hurtAt = -Infinity;
     /** an airdrop we're going for (where it lands), and its crate once it's down */
     dropPos?: Vec2;
     dropCrate?: Obstacle;
@@ -1294,6 +1298,7 @@ class OfflineBot {
         // for the next decision; how soon depends on the level's reaction time
         const gotHit = p.health < this.lastTickHealth - 4;
         const lostTarget = !!this.target && this.target.dead;
+        if (gotHit) this.hurtAt = this.comms.time;
         if (gotHit || lostTarget) this.thinkTimer = Math.min(this.thinkTimer, this.skill.reaction * 0.5);
         this.lastTickHealth = p.health;
 
@@ -1410,7 +1415,9 @@ class OfflineBot {
 
         // aim error drifts instead of jittering every tick, like a human hand
         const dist = this.target ? v2.distance(p.pos, this.target.pos) : 10;
-        const err = sk.aimError * math.clamp(dist / 10, 0.5, 3) * (p.moveVel && v2.length(p.moveVel) > 1 ? 1.3 : 1);
+        const panicking = this.comms.time - this.hurtAt < 1.5 ? 1 + sk.panic : 1;
+        const err = sk.aimError * math.clamp(dist / 10, 0.5, 3) * (p.moveVel && v2.length(p.moveVel) > 1 ? 1.3 : 1)
+            * panicking;
         this.aimOffsetGoal = v2.mul(v2.randomUnit(), util.random(0, err));
         this.meleeAimGoal = util.random(-1, 1) * sk.meleeAimError;
 
@@ -1976,7 +1983,6 @@ class OfflineBot {
                 if (!this.skill.smartLoot) return freeSlot || dual ? 55 : 0;
                 // knows its guns: launchers and pea-shooters aren't worth a slot
                 const rating = gunRating(def as GunDef, this.aimErrRad());
-                if (((this.skill as any).oldLoot ?? "").includes("slot") && (freeSlot || dual)) return rating > 20 ? 55 + Math.min(rating / 10, 15) : 12;
                 if (freeSlot || dual) {
                     if (rating <= 20) return 12;
                     // how much it adds next to what we carry (a second AR adds less than a shotgun or a sniper)
@@ -2151,7 +2157,7 @@ class OfflineBot {
         // bots loot on their own: nobody (human or bot) keeps them on a leash
         // without a gun, one is worth walking further for (and in a fight, a nearby one worth the dash)
         const noGunNow = !this.hasUsableGun();
-        const gunRange = noGunNow && sk.smartLoot && !((sk as any).oldLoot ?? "").includes("range") ? sk.lootRange * 1.8 : sk.lootRange;
+        const gunRange = noGunNow && sk.smartLoot ? sk.lootRange * 1.8 : sk.lootRange;
         const range = gunsOnly ? (sk.smartLoot ? 22 : 15) : gunRange;
         let best: Loot | undefined;
         let bestScore = this.lootTarget ? this.scoreLoot(this.lootTarget) + 5 : 0;
@@ -2361,13 +2367,21 @@ class OfflineBot {
         const dist = v2.distance(this.player.pos, o.pos);
         // tougher containers take longer to open, but an opened airdrop is worth every swing
         const airdrop = isAirdropLoot(o) ? 45 : 0;
-        if (!this.skill.smartLoot || ((this.skill as any).oldLoot ?? "").includes("crate")) return (noGun ? 60 : 28) + airdrop - dist * 1.5 - o.health / 25;
-        // knows what's usually inside, and weighs it by what we need right now
-        const profile = containerProfile(this.game.map.mapDef.lootTable, o.type);
+        if (!this.skill.smartLoot) return (noGun ? 60 : 28) + airdrop - dist * 1.5 - o.health / 25;
+        // knows what's usually inside, and weighs it by what we need right now, compared with an ordinary
+        // crate (one random item): a gun locker when unarmed or a medicine cabinet when out of heals is worth
+        // a detour, but every container still counts (opening lots of them is how a bot gears up)
+        const lootTable = this.game.map.mapDef.lootTable;
         const need = this.lootNeeds(noGun);
-        let worth = 0;
-        for (const [kind, n] of Object.entries(profile) as Array<[LootKind, number]>) worth += n * need[kind];
-        return 10 + Math.min(worth, 80) + airdrop - dist * 1.5 - o.health / 25;
+        const worth = (type: string) => {
+            let w = 0;
+            for (const [kind, n] of Object.entries(containerProfile(lootTable, type)) as Array<[LootKind, number]>) {
+                w += n * need[kind];
+            }
+            return w;
+        };
+        const bonus = math.clamp((worth(o.type) - worth("crate_01")) * 0.5, -15, 35);
+        return (noGun ? 60 : 28) + bonus + airdrop - dist * 1.5 - o.health / 25;
     }
 
     /** How much we want each kind of loot right now (for weighing up containers). */
