@@ -201,6 +201,10 @@ const UNLOCK_LEVEL = {
     throwsGrenades: 4,
     /** pops smoke to cover a retreat or a revive */
     throwsSmoke: 5,
+    /** reloads and heals behind cover mid-fight instead of standing in the open */
+    coverReload: 3,
+    /** without a gun, facing someone who has one: drops the fist fight to dash for a gun on the ground */
+    avoidsGunsUnarmed: 2,
 } as const;
 
 export const MIN_BOT_LEVEL = 1;
@@ -222,6 +226,11 @@ function makeSkill(level: number): BotSkill {
         skill[key] = lvl >= UNLOCK_LEVEL[key];
     }
     return skill;
+}
+
+/** Has a loaded gun to hand (in a gun slot, so a weapon switch away). */
+function isArmed(pl: Player): boolean {
+    return GUN_SLOTS.some((slot) => !!gunDef(pl.weapons[slot].type) && pl.weapons[slot].ammo > 0);
 }
 
 function gunDef(type: string): GunDef | undefined {
@@ -485,10 +494,10 @@ function roleFor(pl: Player): SquadRole {
 }
 
 const NAV_CELL = 1.25;
-const NAV_HALF = 18;
+const NAV_HALF = 26;
 const NAV_SIZE = NAV_HALF * 2 + 1;
 const NAV_CELLS = NAV_SIZE * NAV_SIZE;
-const NAV_MAX_EXPANSIONS = 1400;
+const NAV_MAX_EXPANSIONS = 2600;
 /** extra path cost of walking through a breakable obstacle (we have to smash it first) */
 const NAV_BREAK_COST = 6;
 const NAV_DIRS = [
@@ -503,6 +512,10 @@ const NAV_DIRS = [
 ] as const;
 
 // shared scratch buffers: planning is synchronous so every bot can reuse them
+/** cells per side of a planner bucket, and buckets per side of the grid */
+const NAV_BUCKET = 4;
+const NAV_BUCKETS = Math.ceil(NAV_SIZE / NAV_BUCKET);
+const navBuckets: Obstacle[][] = Array.from({ length: NAV_BUCKETS * NAV_BUCKETS }, () => []);
 const navState = new Uint8Array(NAV_CELLS); // 0 unknown, 1 free, 2 blocked, 3 breakable, 4 water
 /** extra cost per step through water (players are 25% slower there) */
 const NAV_WATER_COST = 0.35;
@@ -961,6 +974,11 @@ class OfflineBot {
     pathTimer = 0;
     planCooldown = 0;
     directClear = true;
+    /**
+     * Something was in the way to the current goal, so we're following planned paths to it until the whole
+     * straight line to it is clear (a short look-ahead alone flip-flops: it can't see the building further on).
+     */
+    pathMode = false;
     directCheckTimer = 0;
     doorTimer = 0;
 
@@ -1024,6 +1042,8 @@ class OfflineBot {
     /** this fight's shooting habits, re-rolled every decision from the level's chances */
     plantsFeet = false;
     plantsBurst = false;
+    /** counterplay: how dangerous each visible enemy has looked lately (see threatBonus) */
+    threatMem = new Map<Player, number>();
     /** counterplay: the distance our guns beat the target's by the most (undefined: no clear edge) */
     rangeGoal?: number;
     /** counterplay: the target is reloading, healing or reviving, close in on them */
@@ -1031,6 +1051,9 @@ class OfflineBot {
     /** visible enemies minus nearby allies, > 0 means outnumbered */
     pressure = 0;
     coverPos?: Vec2;
+    /** cover close to us from the enemy we're shooting at: where we reload and heal */
+    fightCover?: Vec2;
+    fightCoverTimer = 0;
     coverTimer = 0;
     fleeDir?: Vec2;
     fleeTimer = 0;
@@ -1160,6 +1183,11 @@ class OfflineBot {
         this.pickSpecialShot();
         this.sendPings();
 
+        // unarmed against a gun: fists don't win that. If there's a gun on the ground that isn't past them,
+        // dash for it, unless they're close enough to punch first
+        const unarmedVsGun = sk.avoidsGunsUnarmed && !!this.target && !this.target.downed
+            && !this.hasUsableGun() && isArmed(this.target) && v2.distance(p.pos, this.target.pos) > 4;
+
         // find somewhere the enemy can't see us while we back off and heal
         this.coverTimer -= dt;
         if (this.retreating && this.target) {
@@ -1174,6 +1202,20 @@ class OfflineBot {
         } else {
             this.coverPos = undefined;
         }
+        // in a gunfight: keep track of the nearest cover from them, to reload and heal behind
+        this.fightCoverTimer -= dt;
+        if (this.target && !this.retreating && sk.coverReload && this.hasUsableGun()) {
+            const d = v2.distance(p.pos, this.target.pos);
+            if (d > 8 && (this.fightCoverTimer <= 0 || !this.fightCover)) {
+                this.fightCoverTimer = 1;
+                const c = this.findCover(this.target.pos);
+                this.fightCover = c && v2.distance(c, p.pos) <= 9 ? c : undefined;
+            } else if (d <= 8) {
+                this.fightCover = undefined;
+            }
+        } else {
+            this.fightCover = undefined;
+        }
 
         this.urgentLoot = false;
         // an enemy we can't see and isn't close doesn't stop us weighing up everything else
@@ -1181,15 +1223,19 @@ class OfflineBot {
             && this.hasUsableGun();
         // a downed teammate is always on our mind, fight or no fight (chooseIntent weighs the danger)
         this.pickReviveTarget();
-        if (!this.target || this.retreating || distracted) {
+        if (unarmedVsGun && this.target) {
+            this.pickLoot(true);
+            const loot = this.lootTarget;
+            this.urgentLoot = !!loot && this.armsUs(loot.type)
+                && v2.distance(loot.pos, this.target.pos) > v2.distance(loot.pos, p.pos);
+        } else if (!this.target || this.retreating || distracted) {
             if (!this.reviveTarget) this.pickLoot();
             this.pickExplore();
             this.pickAirdrop();
         } else if (!this.hasUsableGun() && v2.distance(p.pos, this.target.pos) > 7) {
             // unarmed in a fight: run for the nearest gun instead of punching
             this.pickLoot(true);
-            this.urgentLoot = !!this.lootTarget
-                && GameObjectDefs.typeToDefSafe(this.lootTarget.type)?.type === "gun";
+            this.urgentLoot = !!this.lootTarget && this.armsUs(this.lootTarget.type);
         } else {
             this.crateTarget = undefined;
         }
@@ -1281,9 +1327,8 @@ class OfflineBot {
         let bestScore = Infinity;
         let bestVisible = false;
         let visibleCount = 0;
-        // a bigger scope shows more of the map (and being indoors shows less), same as for a player
-        const base = p.scopeZoomRadius?.["1xscope"] || p.zoom || 1;
-        const sight = sk.sight * math.clamp((p.zoom || base) / base, 0.7, 1.6);
+        const seen = new Set<Player>();
+        const sight = this.viewRange();
         for (const other of this.game.playerBarn.livingPlayers) {
             if (!this.isHostile(other)) continue;
             if (!util.sameLayer(other.layer, p.layer) && !(other.layer & 2) && !(p.layer & 2)) continue;
@@ -1308,10 +1353,15 @@ class OfflineBot {
             if (!visible) score += 20;
             // smart bots finish off weak / downed enemies, but don't fixate on downed ones when others are around
             // (counterplay: weak means little health left once their armor is counted)
-            const weakness = math.lerp(sk.counterplay, 100 - other.health, 100 - Math.min(effectiveHp(other), 200) / 2);
+            const weakness = math.lerp(
+                sk.counterplay,
+                100 - other.health,
+                100 - Math.min(effectiveHp(other), 200) / 2,
+            );
             score -= sk.finisher * weakness;
             if (other.downed) score += sk.downedPenalty;
-            if (sk.counterplay > 0 && visible && !other.downed) score -= sk.counterplay * this.openness(other);
+            // counterplay: the most dangerous enemy we can drop quickly goes first
+            if (sk.counterplay > 0 && visible && !other.downed) score -= this.threatBonus(other, d, seen);
             if (other === this.target) score -= 5; // target stickiness
             if (score < bestScore) {
                 bestScore = score;
@@ -1319,6 +1369,8 @@ class OfflineBot {
                 bestVisible = visible;
             }
         }
+        // forget the threat read on enemies out of sight
+        for (const enemy of this.threatMem.keys()) if (!seen.has(enemy)) this.threatMem.delete(enemy);
         if (best !== this.target) {
             this.reactionTimer = sk.reaction * util.random(0.7, 1.3);
             if (best && !this.target) this.aimOffset = v2.mul(v2.randomUnit(), sk.aimError * 2);
@@ -1352,24 +1404,32 @@ class OfflineBot {
     }
 
     /**
-     * How exposed an enemy is right now, as a targeting bonus: stuck reloading, healing or picking someone up
-     * (standing still, not shooting back), or cut off from their squad.
+     * Counterplay: how urgently an enemy needs shooting, as a targeting bonus (in distance units). Rates the
+     * damage they'd do to us right now (their gun at this range through our armor, more if they're aiming at
+     * us and firing) against how fast we'd drop them (our gun through their armor and health): the classic
+     * "kill what hurts most and dies fastest" order. Smoothed over a few seconds so a glance away doesn't
+     * flip our target (every switch costs a reaction delay). Higher levels weigh it more.
      */
-    openness(enemy: Player): number {
-        const A = GameConfig.Action;
-        let open = 0;
-        if (enemy.actionType === A.Revive) open += 7; // stops the revive too
-        else if (enemy.actionType === A.UseItem) open += 5;
-        else if (enemy.actionType === A.Reload || enemy.actionType === A.ReloadAlt) open += 4;
-        let mates = 0;
-        let alone = true;
-        for (const other of this.game.playerBarn.livingPlayers) {
-            if (other === enemy || other.groupId !== enemy.groupId || other.downed) continue;
-            mates++;
-            if (v2.distance(other.pos, enemy.pos) < 15) alone = false;
+    threatBonus(enemy: Player, dist: number, seen: Set<Player>): number {
+        const p = this.player;
+        const cp = this.skill.counterplay;
+        const err = this.aimErrRad();
+        const facing = v2.dot(enemy.dir, v2.normalizeSafe(v2.sub(p.pos, enemy.pos), enemy.dir));
+        const aimed = facing > 0.95 ? 1 : facing > 0.8 ? 0.6 : 0.25;
+        const firing = enemy.shotSlowdownTimer > 0 ? 1.3 : 1;
+        const toUs = threatAt(enemy, dist, err) * damageTaken(p) * aimed * firing;
+        let ours = 0;
+        for (const slot of GUN_SLOTS) {
+            const def = gunDef(p.weapons[slot].type);
+            if (def && p.weapons[slot].ammo > 0) ours = Math.max(ours, gunDps(def, dist, err));
         }
-        if (mates > 0 && alone) open += 3;
-        return open;
+        const killRate = (ours * damageTaken(enemy)) / Math.max(enemy.health, 1);
+        const urgency = toUs * killRate;
+        const prev = this.threatMem.get(enemy) ?? urgency;
+        const smooth = math.lerp(0.35, prev, urgency);
+        this.threatMem.set(enemy, smooth);
+        seen.add(enemy);
+        return cp * 2 * math.clamp(smooth, 0, 8);
     }
 
     /**
@@ -1858,6 +1918,14 @@ class OfflineBot {
         });
     }
 
+    /** Would picking this up give us something to shoot with: a gun, or ammo for a gun we carry? */
+    armsUs(type: string): boolean {
+        const def = GameObjectDefs.typeToDefSafe(type);
+        if (def?.type === "gun") return true;
+        if (def?.type !== "ammo") return false;
+        return GUN_SLOTS.some((slot) => gunDef(this.player.weapons[slot].type)?.ammo === type);
+    }
+
     /** True if this loot is someone else's: they dropped it, earned it, or are about to pick it up. */
     isOthersLoot(loot: Loot) {
         const p = this.player;
@@ -1902,19 +1970,20 @@ class OfflineBot {
         }
 
         let range = gunsOnly ? 15 : sk.lootRange;
-        // don't wander off looting when the squad leader is getting far away
-        const leader = this.comms.leaderOf(p);
-        if (!gunsOnly && leader && leader !== p && v2.distance(leader.pos, p.pos) > 28) range = 10;
+        // don't wander off looting when the human we're following is getting far away
+        // (bots don't tail each other: an all-bot squad loots and explores on its own)
+        const leader = this.humanLeader();
+        if (!gunsOnly && leader && v2.distance(leader.pos, p.pos) > 28) range = 10;
         // ...and only go for things near the leader, so the squad moves as one
         // (tight with a human leader, looser in all-bot squads so they still gear up)
-        const anchor = !gunsOnly && leader && leader !== p && !leader.bot ? leader.pos : undefined;
+        const anchor = !gunsOnly && leader ? leader.pos : undefined;
         let best: Loot | undefined;
         let bestScore = this.lootTarget ? this.scoreLoot(this.lootTarget) + 5 : 0;
         const objs = this.game.grid.intersectCollider(collider.createCircle(p.pos, range));
         for (const o of objs) {
             if (o.__type !== ObjectType.Loot) continue;
             if (o.destroyed || !util.sameLayer(o.layer, p.layer) || this.ignored.has(o.__id)) continue;
-            if (gunsOnly && GameObjectDefs.typeToDefSafe(o.type)?.type !== "gun") continue;
+            if (gunsOnly && !this.armsUs(o.type)) continue;
             if (anchor && v2.distance(anchor, o.pos) > 22) continue;
             const score = this.scoreLoot(o);
             if (score <= bestScore) continue;
@@ -2001,9 +2070,8 @@ class OfflineBot {
             release();
         }
         if (!sk.smartLoot || this.lootTarget || this.crateTarget || this.target) return;
-        // squad members stay with their leader
-        const leader = comms.leaderOf(p);
-        if (leader && leader !== p) {
+        // squad members stay with a human leader (bots don't tail each other)
+        if (this.humanLeader()) {
             release();
             return;
         }
@@ -2172,7 +2240,9 @@ class OfflineBot {
 
         const gift = this.giftTo ? this.deliverGift() : undefined;
         const leader = this.comms.leaderOf(p);
-        const leaderFar = !!leader && leader !== p && v2.distance(leader.pos, p.pos) > (leader.bot ? 40 : 25);
+        // only a human is worth catching up with: bots each go their own way
+        const human = this.humanLeader();
+        const leaderFar = !!human && v2.distance(human.pos, p.pos) > 25;
         if (this.huntPos && (now > this.huntUntil || v2.distance(p.pos, this.huntPos) < 5)) this.huntPos = undefined;
         // hold the rally point until the caller shows up (or the call expires)
         if (
@@ -2218,7 +2288,17 @@ class OfflineBot {
             aimPoint = v2.add(aimPoint, this.aimOffset);
             aim = v2.normalizeSafe(v2.sub(aimPoint, p.pos), dir);
 
-            if (!this.targetVisible) {
+            // behind cover for the slow parts of a gunfight (reloads, heals): ducking out of sight breaks their
+            // aim, and we step back out once ready
+            const reloadingNow = p.actionType === GameConfig.Action.Reload
+                || p.actionType === GameConfig.Action.ReloadAlt;
+            const cover = this.fightCover;
+            const wantCover = !!cover && dist > 8 && !outsideZone && sk.coverReload
+                && (reloadingNow || healing || (!!weapDef && !usingGun));
+
+            if (wantCover && cover) {
+                move = v2.distance(p.pos, cover) > 0.8 ? this.moveTo(cover, dt) : v2.create(0, 0);
+            } else if (!this.targetVisible) {
                 // chase towards where we last saw them, finding a way around walls
                 let goal = this.lastSeenPos ?? this.comms.sightingOf(p.teamId, target)?.pos ?? target.pos;
                 const plan = this.plan;
@@ -2248,6 +2328,10 @@ class OfflineBot {
                     if (this.role === "entry") ideal = isShotgun ? 5 : Math.min(ideal, 10);
                     else if (this.role === "overwatch") ideal = Math.max(ideal, 24);
                 }
+                // a scoped long gun: hang back and fight from as far as the scope lets us see
+                if (!isShotgun && weapDef.fireMode === "single" && this.zoomMul() > 1.2) {
+                    ideal = Math.max(ideal, Math.min(range * 0.5, this.viewRange() * 0.45));
+                }
                 this.strafeTimer -= dt;
                 if (this.strafeTimer <= 0) {
                     this.strafeTimer = util.random(0.4, 1.4) * sk.strafePeriod;
@@ -2274,6 +2358,17 @@ class OfflineBot {
                     }
                 }
                 const approach = dist > ideal + 4 ? 1 : dist < ideal - 4 ? -0.8 : 0;
+                // keep a few steps from teammates: bunched up, one spray or grenade hits everyone
+                if (sk.flanks) {
+                    for (const mate of this.groupmates()) {
+                        if (mate.downed) continue;
+                        const off = v2.sub(p.pos, mate.pos);
+                        const gap = v2.length(off);
+                        if (gap < 4.5) {
+                            strafe = v2.add(strafe, v2.mul(v2.normalizeSafe(off, v2.perp(dir)), (4.5 - gap) / 4.5));
+                        }
+                    }
+                }
                 move = v2.add(strafe, v2.mul(dir, approach));
                 if (healing) move = v2.mul(move, 0.5);
 
@@ -2363,7 +2458,11 @@ class OfflineBot {
                 aim = blocker.aim;
                 move = blocker.move ?? blocker.aim;
             } else {
-                move = this.moveTo(v2.add(p.pos, v2.mul(toZone, 20)), dt);
+                // the nearest spot comfortably inside the next zone: shorter than heading for the centre, and
+                // we don't all pile into the middle
+                const fromCenter = v2.normalizeSafe(v2.sub(p.pos, gas.posNew), v2.neg(toZone));
+                const spot = v2.add(gas.posNew, v2.mul(fromCenter, gas.radNew * 0.6));
+                move = this.moveTo(spot, dt);
             }
         } else if (intent === "gift" && gift) {
             if (gift.goal) move = this.moveTo(gift.goal, dt);
@@ -2438,11 +2537,11 @@ class OfflineBot {
                     if (!game.map.isOnWater(ahead, p.layer)) break;
                 }
             }
-            // squads follow their leader (the human player if they're in the squad)
-            const leader = this.comms.leaderOf(p);
-            if (leader && leader !== p && v2.distance(leader.pos, p.pos) > 12) {
+            // squads follow a human player in the squad; bots don't tail each other
+            const leader = this.humanLeader();
+            if (leader && v2.distance(leader.pos, p.pos) > 12) {
                 move = this.moveTo(leader.pos, dt);
-            } else if (leader && leader !== p) {
+            } else if (leader) {
                 // close to the leader: mill around nearby, roughly where they're heading
                 const ahead = v2.add(leader.pos, v2.mul(leader.moveVel, 0.5));
                 const spot = v2.add(ahead, v2.mul(this.wanderDir, 6));
@@ -3452,7 +3551,7 @@ class OfflineBot {
         // loot and crates: as much as they're worth (an unarmed bot's gun, a medkit when hurt...)
         if (this.lootTarget) {
             // capped below following orders; the one exception is an unarmed bot going for a gun
-            const gun = !armed && GameObjectDefs.typeToDefSafe(this.lootTarget.type)?.type === "gun";
+            const gun = !armed && this.armsUs(this.lootTarget.type);
             consider("loot", gun ? 75 : math.clamp(20 + this.scoreLoot(this.lootTarget) * 0.5, 10, 60));
         }
         if (this.crateTarget) {
@@ -3544,6 +3643,27 @@ class OfflineBot {
             dir = v2.add(dir, v2.mul(away, mate ? 0.6 : 1));
         }
         return v2.normalizeSafe(dir, v2.create(0, 0));
+    }
+
+    /** How much more of the map our scope shows than a 1x (less indoors), like a player's screen. */
+    zoomMul(): number {
+        const p = this.player;
+        const base = p.scopeZoomRadius?.["1xscope"] || 28;
+        return math.clamp((p.zoom || base) / base, 0.6, 4);
+    }
+
+    /**
+     * How far away we notice and fight enemies: what our scope puts on screen, scaled by how alert this
+     * level is (a 1x shows about 28 units up/down and 50 sideways; an 8x more than twice that).
+     */
+    viewRange(): number {
+        return this.skill.sight * this.zoomMul();
+    }
+
+    /** The human player our squad follows, if there is one (and it isn't us). */
+    humanLeader(): Player | undefined {
+        const leader = this.comms.leaderOf(this.player);
+        return leader && leader !== this.player && !leader.bot ? leader : undefined;
     }
 
     nearestTeammate(): Player | undefined {
@@ -3710,12 +3830,27 @@ class OfflineBot {
         if (dist < 0.2) return v2.create(0, 0);
         const direct = v2.div(to, dist);
 
-        const goalMoved = !this.pathGoal || v2.distance(this.pathGoal, goal) > 3;
-        if (goalMoved) this.deadEndTime = 0;
+        // a moving goal (a teammate, an enemy) only counts as a new goal once it has moved a fair bit,
+        // relative to how far away it is: the old path still leads the right way
+        const goalShift = this.pathGoal ? v2.distance(this.pathGoal, goal) : Infinity;
+        const goalMoved = goalShift > Math.max(3, dist * 0.25);
+        if (goalMoved) {
+            this.deadEndTime = 0;
+            // a new destination: try the straight way first (unless it moved only a little and we were detouring)
+            if (goalShift > 12) this.pathMode = false;
+        }
         if (this.directCheckTimer <= 0 || goalMoved) {
             this.directCheckTimer = 0.25;
-            const probe = dist > 12 ? v2.add(p.pos, v2.mul(direct, 12)) : goal;
-            this.directClear = this.isPathClear(p.pos, probe) && !this.crossesWater(p.pos, probe);
+            if (this.pathMode) {
+                // detouring: only walk straight again once the way there is clear well past what made us detour
+                const far = dist > 30 ? v2.add(p.pos, v2.mul(direct, 30)) : goal;
+                this.directClear = this.isPathClear(p.pos, far) && !this.crossesWater(p.pos, far);
+                if (this.directClear) this.pathMode = false;
+            } else {
+                const probe = dist > 12 ? v2.add(p.pos, v2.mul(direct, 12)) : goal;
+                this.directClear = this.isPathClear(p.pos, probe) && !this.crossesWater(p.pos, probe);
+                if (!this.directClear) this.pathMode = true;
+            }
         }
         if (this.directClear) {
             this.path = undefined;
@@ -3727,7 +3862,10 @@ class OfflineBot {
         if ((!this.path || goalMoved || this.pathTimer <= 0) && this.planCooldown <= 0) {
             this.path = this.planPath(goal);
             this.pathGoal = v2.copy(goal);
-            this.pathTimer = 2;
+            // keep following the same plan instead of re-planning from wherever we are every couple of seconds
+            // (a fresh plan toward a far goal can pick a different exit each time and we'd dither between them);
+            // getting stuck or the goal moving re-plans sooner
+            this.pathTimer = 6;
             this.planCooldown = 0.4;
         }
 
@@ -3811,6 +3949,25 @@ class OfflineBot {
         heapKeys.length = 0;
 
         const rad = p.rad * 0.95;
+        // sort obstacles into coarse buckets of cells, so each cell only tests the few obstacles near it
+        // (testing every obstacle in range for every cell made a plan cost several ms)
+        for (const b of navBuckets) b.length = 0;
+        const cellMin = (v: number, o: number) =>
+            math.clamp(
+                Math.floor((v - o + NAV_HALF * NAV_CELL + NAV_CELL * 0.5) / NAV_CELL / NAV_BUCKET),
+                0,
+                NAV_BUCKETS - 1,
+            );
+        for (const o of obstacles) {
+            const box = collider.toAabb(o.collider);
+            const x0 = cellMin(box.min.x - rad, origin.x);
+            const x1 = cellMin(box.max.x + rad, origin.x);
+            const y0 = cellMin(box.min.y - rad, origin.y);
+            const y1 = cellMin(box.max.y + rad, origin.y);
+            for (let by = y0; by <= y1; by++) {
+                for (let bx = x0; bx <= x1; bx++) navBuckets[by * NAV_BUCKETS + bx].push(o);
+            }
+        }
         // mid fight there's no time to stop and smash things: route around them
         const canBreak = !this.target;
         const cellState = (idx: number) => {
@@ -3818,7 +3975,10 @@ class OfflineBot {
             if (st) return st;
             st = 1;
             const pos = this.cellPos(origin, idx);
-            for (const o of obstacles) {
+            const cx = idx % NAV_SIZE;
+            const cy = (idx - cx) / NAV_SIZE;
+            const bucket = navBuckets[Math.floor(cy / NAV_BUCKET) * NAV_BUCKETS + Math.floor(cx / NAV_BUCKET)];
+            for (const o of bucket) {
                 if (collider.intersectCircle(o.collider, pos, rad)) {
                     if (!canBreak || !isBreakable(o) || this.ignored.has(o.__id)) {
                         st = 2;
