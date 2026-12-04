@@ -142,6 +142,11 @@ const LEVEL_TABLE = {
     finisher: [0, 0.01, 0.02, 0.035, 0.05, 0.065, 0.08, 0.09, 0.1, 0.12],
     /** how much the bot avoids wasting time on downed enemies when others are around */
     downedPenalty: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7],
+    /**
+     * 0..1, how much the bot reads its opponents: their real armor and guns, picking the distance where its
+     * own guns beat theirs, punishing reloads and heals, how many are in their squad, and grenades
+     */
+    counterplay: [0, 0, 0.15, 0.3, 0.45, 0.6, 0.7, 0.8, 0.9, 1],
 
     // --- survival --------------------------------------------------------------------
     /** health below which the bot heals when safe */
@@ -171,7 +176,7 @@ const LEVEL_TABLE = {
 /** Abilities that switch on from a given level. */
 const UNLOCK_LEVEL = {
     /** picks up a downed teammate */
-    revives: 2,
+    revives: 1,
     /** sends pings and team emotes, answers teammates' "danger" pings */
     pings: 2,
     /** values loot by usefulness instead of just grabbing the closest item */
@@ -401,12 +406,68 @@ function gearTier(item: string): number {
     return item && m ? Number(m[1]) : 0;
 }
 
-/** Rough fighting strength of a player, for sizing up fights: health, armor, and whether they can shoot. */
-function playerPower(pl: Player): number {
+/**
+ * Share of incoming damage a player actually takes, worked out the way the game applies it: chest armor on
+ * body shots, the helmet fully on headshots and partly on body shots, damage perks on top.
+ */
+function damageTaken(pl: Player, explosion = false): number {
+    const reduction = (type: string) =>
+        (GameObjectDefs.typeToDefSafe(type) as { damageReduction?: number } | undefined)?.damageReduction ?? 0;
+    const chest = reduction(pl.chest);
+    const helmet = reduction(pl.helmet);
+    let perks = 1;
+    if (pl.hasPerk("steelskin")) perks *= 0.55;
+    if (pl.hasPerk("flak_jacket")) perks *= explosion ? 0.1 : 0.9;
+    if (explosion) return perks * (1 - chest) * (1 - helmet * 0.3);
+    // headshots: chance from the game config, typical gun multiplier of 2
+    const head = GameConfig.player.headshotChance;
+    const taken = (1 - head) * (1 - chest) * (1 - helmet * 0.3) + head * 2 * (1 - helmet);
+    return (perks * taken) / (1 - head + head * 2);
+}
+
+/** Health counting armor: how much raw damage it takes to knock this player down. */
+function effectiveHp(pl: Player): number {
+    return pl.health / Math.max(damageTaken(pl), 0.05);
+}
+
+/** Damage per second a player's best loaded gun deals at a distance (melee if they're on top of us). */
+function threatAt(pl: Player, dist: number, aimErr: number): number {
+    let best = 0;
+    for (const slot of GUN_SLOTS) {
+        const w = pl.weapons[slot];
+        const def = gunDef(w.type);
+        if (!def) continue;
+        const reserve = pl.invManager.isValid(def.ammo) ? pl.invManager.get(def.ammo) : 0;
+        if (w.ammo <= 0 && reserve <= 0 && !def.ammoInfinite) continue;
+        best = Math.max(best, gunDps(def, dist, aimErr));
+    }
+    if (dist < 3.5) best = Math.max(best, 30); // a melee hit lands every half second or so
+    return best;
+}
+
+/** Typical fighting strength of a gun-holding player (for scaling power, a decent AR's worth). */
+const REF_RATING = 55;
+
+/**
+ * Fighting strength of a player, for sizing up fights. `knowledge` (0..1, the bot's counterplay) blends a
+ * rough read (health, a bit for armor, armed or not) into a real one: effective health through their actual
+ * armor and perks, times how hard their guns hit.
+ */
+function playerPower(pl: Player, knowledge = 0): number {
     if (pl.downed) return 0.15;
     const armed = GUN_SLOTS.some((s) => gunDef(pl.weapons[s].type) && pl.weapons[s].ammo > 0);
     const armor = 1 + 0.12 * (gearTier(pl.helmet) + gearTier(pl.chest));
-    return (pl.health / 100) * armor * (armed ? 1 : 0.35);
+    const rough = (pl.health / 100) * armor * (armed ? 1 : 0.35);
+    if (knowledge <= 0) return rough;
+    let rating = 0;
+    for (const slot of GUN_SLOTS) {
+        const def = gunDef(pl.weapons[slot].type);
+        if (def && pl.weapons[slot].ammo > 0) rating = Math.max(rating, gunRating(def));
+    }
+    const guns = rating > 0 ? math.clamp(Math.sqrt(rating / REF_RATING), 0.6, 1.4) : 0.35;
+    // armor counted at its square root: the ratios this feeds were set with the rough read's scale
+    const real = (pl.health / 100) / Math.sqrt(damageTaken(pl)) * guns;
+    return math.lerp(knowledge, rough, real);
 }
 
 /** The squad role a loadout suits best. */
@@ -673,6 +734,8 @@ export class SquadComms {
     plans = new Map<number, SquadPlan>();
     /** loot containers bots are heading over to explore, so they spread out instead of converging */
     exploring = new Map<number, Player>();
+    /** downed teammate -> the bot that's on its way to pick them up, so only one goes */
+    revivers = new Map<Player, Player>();
     /** airdrops falling or on the ground (locked or opened), the best loot on the map */
     drops: Array<{ pos: Vec2; landed: boolean; since: number }> = [];
     private seenDrops = new WeakSet<object>();
@@ -745,6 +808,9 @@ export class SquadComms {
             }
             for (const [p] of this.targets) {
                 if (p.dead) this.targets.delete(p);
+            }
+            for (const [down, p] of this.revivers) {
+                if (!down.downed || down.dead || p.dead || p.downed) this.revivers.delete(down);
             }
             for (const [id, p] of this.exploring) {
                 if (p.dead) this.exploring.delete(id);
@@ -958,6 +1024,10 @@ class OfflineBot {
     /** this fight's shooting habits, re-rolled every decision from the level's chances */
     plantsFeet = false;
     plantsBurst = false;
+    /** counterplay: the distance our guns beat the target's by the most (undefined: no clear edge) */
+    rangeGoal?: number;
+    /** counterplay: the target is reloading, healing or reviving, close in on them */
+    punish = false;
     /** visible enemies minus nearby allies, > 0 means outnumbered */
     pressure = 0;
     coverPos?: Vec2;
@@ -1080,6 +1150,7 @@ class OfflineBot {
         }
         this.followPlan();
         this.pickAssist();
+        this.pickRange();
         this.pickWeapon();
         this.pickHeal();
         this.pickScope();
@@ -1108,8 +1179,9 @@ class OfflineBot {
         // an enemy we can't see and isn't close doesn't stop us weighing up everything else
         const distracted = !!this.target && !this.targetVisible && v2.distance(p.pos, this.target.pos) > 15
             && this.hasUsableGun();
+        // a downed teammate is always on our mind, fight or no fight (chooseIntent weighs the danger)
+        this.pickReviveTarget();
         if (!this.target || this.retreating || distracted) {
-            this.pickReviveTarget();
             if (!this.reviveTarget) this.pickLoot();
             this.pickExplore();
             this.pickAirdrop();
@@ -1235,8 +1307,11 @@ class OfflineBot {
             score -= this.comms.focusOn(p, other) * sk.focusFire;
             if (!visible) score += 20;
             // smart bots finish off weak / downed enemies, but don't fixate on downed ones when others are around
-            score -= sk.finisher * (100 - other.health);
+            // (counterplay: weak means little health left once their armor is counted)
+            const weakness = math.lerp(sk.counterplay, 100 - other.health, 100 - Math.min(effectiveHp(other), 200) / 2);
+            score -= sk.finisher * weakness;
             if (other.downed) score += sk.downedPenalty;
+            if (sk.counterplay > 0 && visible && !other.downed) score -= sk.counterplay * this.openness(other);
             if (other === this.target) score -= 5; // target stickiness
             if (score < bestScore) {
                 bestScore = score;
@@ -1266,11 +1341,86 @@ class OfflineBot {
         const outnumbered = (this.pressure >= 1 && p.health < sk.outnumberedAt)
             || (this.pressure >= 2 && p.health < sk.swarmedAt);
         // no point running from a fight we're clearly winning
-        const winning = !!best && best.health + 15 < p.health && this.pressure <= 0;
+        // (counterplay: health counted through armor and guns, theirs and ours)
+        const cp = sk.counterplay;
+        const strength = (pl: Player) => math.lerp(cp, pl.health, 100 * playerPower(pl, 1));
+        const winning = !!best && strength(best) + 15 < strength(p) && this.pressure <= 0;
         this.retreating = !!best && !p.downed && !winning && ((lowHp && canHeal) || outnumbered);
-        if (this.retreating && best && best.health < 25 && sk.finishesKills && this.pressure <= 0) {
+        if (this.retreating && best && strength(best) < 25 && sk.finishesKills && this.pressure <= 0) {
             this.retreating = false; // go for the kill
         }
+    }
+
+    /**
+     * How exposed an enemy is right now, as a targeting bonus: stuck reloading, healing or picking someone up
+     * (standing still, not shooting back), or cut off from their squad.
+     */
+    openness(enemy: Player): number {
+        const A = GameConfig.Action;
+        let open = 0;
+        if (enemy.actionType === A.Revive) open += 7; // stops the revive too
+        else if (enemy.actionType === A.UseItem) open += 5;
+        else if (enemy.actionType === A.Reload || enemy.actionType === A.ReloadAlt) open += 4;
+        let mates = 0;
+        let alone = true;
+        for (const other of this.game.playerBarn.livingPlayers) {
+            if (other === enemy || other.groupId !== enemy.groupId || other.downed) continue;
+            mates++;
+            if (v2.distance(other.pos, enemy.pos) < 15) alone = false;
+        }
+        if (mates > 0 && alone) open += 3;
+        return open;
+    }
+
+    /**
+     * Counterplay: works out from both loadouts and both players' armor at which distance we'd down them
+     * fastest compared to how fast they'd down us (a shotgun gets kited, a sniper gets rushed), and whether
+     * they're stuck in a reload or a heal and worth jumping on.
+     */
+    pickRange() {
+        const p = this.player;
+        const sk = this.skill;
+        const t = this.target;
+        this.rangeGoal = undefined;
+        this.punish = false;
+        if (sk.counterplay <= 0 || !t || t.dead || t.downed || !this.targetVisible) return;
+        const err = this.aimErrRad();
+        const inv = p.invManager;
+        const ours = GUN_SLOTS.map((s) => {
+            const def = gunDef(p.weapons[s].type);
+            if (!def) return undefined;
+            const reserve = inv.isValid(def.ammo) ? inv.get(def.ammo) : 0;
+            return p.weapons[s].ammo > 0 || reserve > 0 || def.ammoInfinite ? def : undefined;
+        });
+        const toUs = damageTaken(p);
+        const toThem = damageTaken(t);
+        // how much faster we down them than they down us, at a distance
+        const edge = (d: number) => {
+            let dps = 0;
+            for (const def of ours) if (def) dps = Math.max(dps, gunDps(def, d, err));
+            const ourRate = (dps * toThem) / Math.max(t.health, 1);
+            const theirRate = (threatAt(t, d, err) * toUs) / Math.max(p.health, 1);
+            return (ourRate + 0.02) / (theirRate + 0.02);
+        };
+        const dist = v2.distance(p.pos, t.pos);
+        const here = edge(dist);
+        let best = here;
+        let at: number | undefined;
+        for (const d of [5, 8, 11, 14, 18, 22, 27, 32]) {
+            const e = edge(d);
+            // only worth moving for a clear edge
+            if (e > best * 1.2) {
+                best = e;
+                at = d;
+            }
+        }
+        this.rangeGoal = at;
+        // they can't shoot back for a moment: close in, if we're fit to and not outnumbered
+        const A = GameConfig.Action;
+        const busy = t.actionType === A.Reload || t.actionType === A.ReloadAlt || t.actionType === A.UseItem
+            || t.actionType === A.Revive;
+        const empty = !!gunDef(t.weapons[t.curWeapIdx].type) && t.weapons[t.curWeapIdx].ammo <= 0;
+        this.punish = (busy || empty) && p.health > 45 && this.pressure <= 0 && Math.random() < sk.counterplay;
     }
 
     /** Typical aim error in radians (half the level's worst case). */
@@ -1544,22 +1694,43 @@ class OfflineBot {
         }
     }
 
+    /**
+     * Picks a downed teammate to pick up: the nearest one nobody else is already reviving or heading to
+     * (unless we're much closer than whoever claimed them). Bleeding-out teammates come first.
+     */
     pickReviveTarget() {
         const p = this.player;
+        const revivers = this.comms.revivers;
+        const prev = this.reviveTarget;
         this.reviveTarget = undefined;
+        if (prev && revivers.get(prev) === p) revivers.delete(prev);
         if (!this.skill.revives || !this.game.isTeamMode || p.downed) return;
+        const faction = this.game.map.factionMode;
+        const range = (faction ? 32 : 26) + this.skill.level * 3;
         let best: Player | undefined;
-        let bestDist = 25;
+        let bestScore = Infinity;
         for (const other of this.game.playerBarn.livingPlayers) {
-            if (other === p || !other.downed || other.teamId !== p.teamId) continue;
-            if (other.groupId !== p.groupId && !this.game.map.factionMode) continue;
+            if (other === p || !other.downed || other.dead || other.teamId !== p.teamId) continue;
+            if (other.groupId !== p.groupId && !faction) continue;
+            // someone (or they themselves) is already reviving them
+            if (other.revivedBy && other.revivedBy !== p) continue;
             const d = v2.distance(p.pos, other.pos);
-            if (d < bestDist) {
-                bestDist = d;
+            if (d > range) continue;
+            // another bot already on its way: leave it to them unless we're a lot closer
+            const claim = revivers.get(other);
+            if (claim && claim !== p && !claim.dead && !claim.downed && v2.distance(claim.pos, other.pos) < d + 5) {
+                continue;
+            }
+            // squadmates first in faction games, and whoever is bleeding out fastest
+            let score = d - (other.health < 40 ? 8 : 0) - (other.groupId === p.groupId ? 6 : 0);
+            if (other === prev) score -= 4; // don't dither between two
+            if (score < bestScore) {
+                bestScore = score;
                 best = other;
             }
         }
         this.reviveTarget = best;
+        if (best) revivers.set(best, p);
     }
 
     /** How much the bot wants a piece of loot (0 = not at all). */
@@ -2020,6 +2191,13 @@ class OfflineBot {
 
         if (intent === "crawl") {
             move = this.crawl();
+            // our own self-revive perk: pick ourselves up once nobody is about to finish us
+            if (
+                p.hasPerk("self_revive") && p.actionType === GameConfig.Action.None
+                && !(target && this.targetVisible && v2.distance(p.pos, target.pos) < 20)
+            ) {
+                this.inputs.push(Input.Revive);
+            }
             if (target && this.targetVisible) aim = v2.normalizeSafe(v2.sub(target.pos, p.pos), this.aimDir);
         } else if (intent === "grabGun") {
             move = this.goToLoot(dt);
@@ -2061,6 +2239,9 @@ class OfflineBot {
                 const range = bulletDef(weapDef)?.distance ?? 100;
                 const isShotgun = weapDef.bulletCount > 1;
                 let ideal = isShotgun ? 6 : math.lerp(sk.spacing, 14, weapDef.fireMode === "single" ? 24 : 16);
+                // counterplay: fight where our guns beat theirs, jump them while they can't shoot back
+                if (this.rangeGoal !== undefined) ideal = math.lerp(sk.counterplay, ideal, this.rangeGoal);
+                if (this.punish) ideal = Math.min(ideal, isShotgun ? 4 : 8);
                 const plan = this.plan;
                 if (plan?.strategy === "push") {
                     // the entry closes the distance, overwatch keeps it
@@ -2081,6 +2262,16 @@ class OfflineBot {
                 if (plan?.strategy === "push" && this.planSide) {
                     // flankers keep working around to their side while shooting
                     strafe = v2.add(strafe, v2.mul(v2.perp(dir), this.planSide * 0.6));
+                }
+                // counterplay: they've got a grenade out, don't bunch up with teammates for it
+                if (sk.counterplay > 0 && target.curWeapIdx === WeaponSlot.Throwable) {
+                    for (const mate of this.groupmates()) {
+                        const off = v2.sub(p.pos, mate.pos);
+                        const gap = v2.length(off);
+                        if (gap < 7 && !mate.downed) {
+                            strafe = v2.add(strafe, v2.mul(v2.normalizeSafe(off, v2.perp(dir)), sk.counterplay));
+                        }
+                    }
                 }
                 const approach = dist > ideal + 4 ? 1 : dist < ideal - 4 ? -0.8 : 0;
                 move = v2.add(strafe, v2.mul(dir, approach));
@@ -2190,11 +2381,15 @@ class OfflineBot {
                 move = v2.normalizeSafe(v2.sub(this.clearTarget.pos, p.pos), v2.create(1, 0));
             }
         } else if (intent === "revive" && this.reviveTarget) {
-            const to = v2.sub(this.reviveTarget.pos, p.pos);
-            if (v2.length(to) > 1.5) {
+            // revive range is 5: get well inside it, then stand still until they're up (moving away cancels)
+            const d = v2.distance(this.reviveTarget.pos, p.pos);
+            if (reviving) {
+                move = d > 3.5 ? this.moveTo(this.reviveTarget.pos, dt) : v2.create(0, 0);
+            } else if (d > 3) {
                 move = this.moveTo(this.reviveTarget.pos, dt);
-            } else if (!reviving) {
-                this.inputs.push(Input.Interact);
+            } else {
+                move = v2.create(0, 0);
+                if (p.actionType === GameConfig.Action.None) this.inputs.push(Input.Revive);
             }
         } else if (intent === "rally" && this.rallyPos) {
             move = v2.distance(p.pos, this.rallyPos) > 4 ? this.moveTo(this.rallyPos, dt) : v2.create(0, 0);
@@ -2317,7 +2512,7 @@ class OfflineBot {
         const up = squad.filter((m) => !m.downed);
         const downed = squad.filter((m) => m.downed);
         const center = centroid((up.length ? up : squad).map((m) => m.pos));
-        const ourPower = squad.reduce((sum, m) => sum + playerPower(m), 0);
+        const cp = this.skill.counterplay;
         const prev = comms.planOf(p.groupId);
 
         // enemies the squad knows about nearby, grouped by their squad; the closest squad is "the threat"
@@ -2371,7 +2566,19 @@ class OfflineBot {
 
         // 2) an enemy squad nearby: push, hold or wait for them to finish someone else's fight
         if (!choice && enemies) {
-            const theirPower = enemies.reduce((sum, e) => sum + playerPower(e), 0);
+            // counterplay: squadmates too far off to join in count for less, and the enemy squad's members we
+            // haven't seen yet are probably close by (squads move together)
+            const ourPower = squad.reduce((sum, m) => {
+                const far = v2.distance(m.pos, enemyPos) > 60 ? math.lerp(cp, 1, 0.4) : 1;
+                return sum + playerPower(m, cp) * far;
+            }, 0);
+            let theirPower = enemies.reduce((sum, e) => sum + playerPower(e, cp), 0);
+            if (cp > 0) {
+                for (const other of this.game.playerBarn.livingPlayers) {
+                    if (other.groupId !== enemies[0].groupId || other.downed || enemies.includes(other)) continue;
+                    theirPower += 0.6 * cp;
+                }
+            }
             const standing = enemies.filter((e) => !e.downed);
             const weakest = (standing.length ? standing : enemies).reduce((a, b) => a.health <= b.health ? a : b);
             const ratio = ourPower / Math.max(theirPower, 0.1);
@@ -2772,22 +2979,90 @@ class OfflineBot {
         const p = this.player;
         const sk = this.skill;
         if (sk.grenadeSense <= 0 || this.fleeTimer > 0) return;
+        const cp = sk.counterplay;
         for (const proj of this.game.projectileBarn.projectiles) {
             if (proj.dead || proj.playerId === p.__id || !util.sameLayer(proj.layer, p.layer)) continue;
             const thrower = this.game.objectRegister.getById(proj.playerId);
             if (thrower?.__type === ObjectType.Player && this.game.isTeamMode && thrower.teamId === p.teamId) continue;
             const def = GameObjectDefs.typeToDefSafe(proj.type) as { explosionType?: string } | undefined;
             const expl = def?.explosionType
-                ? (GameObjectDefs.typeToDefSafe(def.explosionType) as { rad?: { max: number } } | undefined)
+                ? (GameObjectDefs.typeToDefSafe(def.explosionType) as
+                    | { rad?: { max: number }; damage?: number }
+                    | undefined)
                 : undefined;
+            // counterplay: knows smoke is harmless
+            if (cp > 0 && expl && !expl.damage) continue;
             const rad = (expl?.rad?.max ?? 8) + 2;
-            const d = v2.distance(p.pos, proj.pos);
+            // counterplay: runs from where it'll be when it goes off, not where it is now
+            const blast = cp > 0 ? this.blastPos(proj) : proj.pos;
+            const d = v2.distance(p.pos, blast);
             if (d > rad) continue;
+            // ...and knows a wall between us and the blast stops it
+            if (cp > 0 && this.blastBlocked(blast, p.pos)) continue;
             if (Math.random() > sk.grenadeSense) continue;
-            this.fleeDir = v2.normalizeSafe(v2.sub(p.pos, proj.pos), v2.randomUnit());
+            let dir = v2.normalizeSafe(v2.sub(p.pos, blast), v2.randomUnit());
+            if (cp > 0 && Math.random() < cp) {
+                const spot = this.blastCover(blast, rad, proj.fuseTime);
+                if (spot) dir = v2.normalizeSafe(v2.sub(spot, p.pos), dir);
+            }
+            this.fleeDir = dir;
             this.fleeTimer = Math.min(proj.fuseTime + 0.3, 2);
             return;
         }
+    }
+
+    /** Where a thrown grenade will be when its fuse runs out (its flight and roll, ignoring bounces). */
+    blastPos(proj: { pos: Vec2; vel: Vec2; posZ: number; velZ: number; fuseTime: number }): Vec2 {
+        let pos = proj.pos;
+        let vel = proj.vel;
+        let z = proj.posZ;
+        let vz = proj.velZ;
+        const step = 0.05;
+        for (let t = 0; t < Math.min(proj.fuseTime, 5); t += step) {
+            if (z <= 0) vel = v2.mul(vel, 1 / (1 + step * 2.3)); // rolling: same drag as the game
+            pos = v2.add(pos, v2.mul(vel, step));
+            vz -= 10.5 * step;
+            z = math.clamp(z + vz * step, 0, GameConfig.projectile.maxHeight);
+            if (z <= 0 && v2.length(vel) < 0.2) break;
+        }
+        return pos;
+    }
+
+    /** True if something solid and tall enough to stop an explosion is between the two points. */
+    blastBlocked(a: Vec2, b: Vec2) {
+        const layer = this.player.layer;
+        for (const o of this.game.grid.intersectLineSegment(a, b)) {
+            if (o.__type !== ObjectType.Obstacle) continue;
+            if (o.dead || !o.collidable || !util.sameLayer(o.layer, layer) || o.height <= 0.5) continue;
+            if (collider.intersectSegment(o.collider, a, b)) return true;
+        }
+        return false;
+    }
+
+    /** The nearest spot we can get to before a grenade blows: out of its reach, or behind a wall from it. */
+    blastCover(blast: Vec2, rad: number, fuse: number): Vec2 | undefined {
+        const p = this.player;
+        const reach = Math.max(fuse, 0.3) * 9;
+        const away = v2.normalizeSafe(v2.sub(p.pos, blast), v2.create(1, 0));
+        let best: Vec2 | undefined;
+        let bestScore = Infinity;
+        for (let i = 0; i < 16; i++) {
+            const ang = (i / 16) * Math.PI * 2;
+            const dir = v2.create(Math.cos(ang), Math.sin(ang));
+            // running past the grenade is a gamble
+            if (v2.dot(dir, away) < -0.3) continue;
+            for (let r = 2; r <= Math.min(reach, 14); r += 2) {
+                const c = v2.add(p.pos, v2.mul(dir, r));
+                if (!this.isPathClear(p.pos, c) || this.game.gas.isInGas(c)) break;
+                if (v2.distance(c, blast) < rad && !this.blastBlocked(blast, c)) continue;
+                if (r < bestScore) {
+                    bestScore = r;
+                    best = c;
+                }
+                break;
+            }
+        }
+        return best;
     }
 
     /**
@@ -3141,7 +3416,16 @@ class OfflineBot {
         // the gas: urgent when it's on us, pressing when it's about to close
         consider("zone", inGas ? 92 : this.zoneUrgent() ? 75 : 60);
         // a downed teammate, unless it means walking into enemy fire
-        consider("revive", 75 - (target && this.targetVisible && dist < 20 ? 35 : 0));
+        // a downed teammate: drop almost everything for them (it's a whole extra gun on our side), but deal with an
+        // enemy that's right there first, since they'd shoot us both mid-revive (smoke covers us, see pickThrow)
+        if (this.reviveTarget) {
+            const down = this.reviveTarget;
+            const threat = target && this.targetVisible
+                && Math.min(dist, v2.distance(down.pos, target.pos)) < (target.downed ? 0 : 22);
+            const close = v2.distance(p.pos, down.pos) < 8;
+            // already kneeling next to them / nearly there: finish it unless they're on top of us
+            consider("revive", threat ? (close && dist > 12 ? 78 : 40) : inGas ? 88 : 82);
+        }
         consider("clear", 65);
         // a teammate asked us for heals or ammo: quick to do and it keeps them alive (beats rallying and plans)
         // (not in the middle of a close fight though)
@@ -3252,6 +3536,8 @@ class OfflineBot {
                 mate = o;
             }
         }
+        // being picked up: crawling out of range would cancel it
+        if (p.revivedBy && p.revivedBy !== p) return v2.create(0, 0);
         let dir = mate && mateDist > 2 ? v2.normalize(v2.sub(mate.pos, p.pos)) : v2.create(0, 0);
         if (this.target) {
             const away = v2.normalizeSafe(v2.sub(p.pos, this.target.pos), v2.create(0, 0));
