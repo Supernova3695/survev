@@ -846,6 +846,27 @@ export class SquadComms {
     }
 }
 
+/** The things a bot can be doing, one at a time; chooseIntent weighs them. */
+type Intent =
+    | "crawl"
+    | "grabGun"
+    | "fight"
+    | "chase"
+    | "retreat"
+    | "zone"
+    | "gift"
+    | "support"
+    | "clear"
+    | "revive"
+    | "rally"
+    | "regroup"
+    | "airdrop"
+    | "plan"
+    | "hunt"
+    | "loot"
+    | "crate"
+    | "wander";
+
 class OfflineBot {
     skill: BotSkill;
 
@@ -911,6 +932,12 @@ class OfflineBot {
         until: number;
     };
     nextThrowAt = 0;
+    /** what the bot is doing right now (see chooseIntent) */
+    intent?: Intent;
+    outsideZone = false;
+    leaderFar = false;
+    /** health last tick, to notice getting hit and re-think straight away */
+    lastTickHealth = 100;
     /** an airdrop we're going for (where it lands), and its crate once it's down */
     dropPos?: Vec2;
     dropCrate?: Obstacle;
@@ -1010,6 +1037,13 @@ class OfflineBot {
         const p = this.player;
         if (p.dead || p.disconnected) return;
 
+        // something just happened (we got hit, our target died): think again soon instead of waiting
+        // for the next decision; how soon depends on the level's reaction time
+        const gotHit = p.health < this.lastTickHealth - 4;
+        const lostTarget = !!this.target && this.target.dead;
+        if (gotHit || lostTarget) this.thinkTimer = Math.min(this.thinkTimer, this.skill.reaction * 0.5);
+        this.lastTickHealth = p.health;
+
         this.thinkTimer -= dt;
         if (this.thinkTimer <= 0) {
             this.thinkTimer = this.skill.thinkInterval * util.random(0.8, 1.2);
@@ -1071,7 +1105,10 @@ class OfflineBot {
         }
 
         this.urgentLoot = false;
-        if (!this.target || this.retreating) {
+        // an enemy we can't see and isn't close doesn't stop us weighing up everything else
+        const distracted = !!this.target && !this.targetVisible && v2.distance(p.pos, this.target.pos) > 15
+            && this.hasUsableGun();
+        if (!this.target || this.retreating || distracted) {
             this.pickReviveTarget();
             if (!this.reviveTarget) this.pickLoot();
             this.pickExplore();
@@ -1093,6 +1130,9 @@ class OfflineBot {
         const err = sk.aimError * math.clamp(dist / 10, 0.5, 3) * (p.moveVel && v2.length(p.moveVel) > 1 ? 1.3 : 1);
         this.aimOffsetGoal = v2.mul(v2.randomUnit(), util.random(0, err));
         this.meleeAimGoal = util.random(-1, 1) * sk.meleeAimError;
+
+        // with everything weighed up, decide what to do until the next think
+        this.chooseIntent();
     }
 
     updateStuck(dt: number) {
@@ -1972,12 +2012,18 @@ class OfflineBot {
         }
         if (this.supportPlayer && (now > this.supportUntil || this.supportPlayer.dead)) this.supportPlayer = undefined;
 
-        if (p.downed) {
+        // what we're doing right now: decided by priority in think(), re-decided at once if it no longer applies
+        this.outsideZone = outsideZone;
+        this.leaderFar = leaderFar;
+        let intent = this.intent;
+        if (!this.intentValid(intent)) intent = this.chooseIntent();
+
+        if (intent === "crawl") {
             move = this.crawl();
             if (target && this.targetVisible) aim = v2.normalizeSafe(v2.sub(target.pos, p.pos), this.aimDir);
-        } else if (this.urgentLoot && this.lootTarget && !this.lootTarget.destroyed) {
+        } else if (intent === "grabGun") {
             move = this.goToLoot(dt);
-        } else if (target && !this.retreating) {
+        } else if (target && (intent === "fight" || intent === "chase")) {
             const toTarget = v2.sub(target.pos, p.pos);
             const dist = v2.length(toTarget);
             const dir = v2.normalizeSafe(toTarget, v2.create(1, 0));
@@ -2096,7 +2142,7 @@ class OfflineBot {
 
             // don't fight from inside the gas if we can avoid it
             if (outsideZone) move = v2.add(v2.mul(move, 0.5), toZone);
-        } else if (this.retreating && target) {
+        } else if (intent === "retreat" && target) {
             // break line of sight (cover if there is any, otherwise run, towards teammates/zone), heal once hidden
             const away = v2.normalizeSafe(v2.sub(p.pos, target.pos), toZone);
             const mate = this.nearestTeammate();
@@ -2119,15 +2165,22 @@ class OfflineBot {
                 this.shootStart = this.tapTimer <= 0;
                 if (this.shootStart) this.tapTimer = 0.15;
             }
-        } else if (outsideZone) {
-            move = this.moveTo(v2.add(p.pos, v2.mul(toZone, 20)), dt);
-        } else if (gift) {
+        } else if (intent === "zone") {
+            // the way into the zone runs through something breakable: smash it rather than walk into it
+            const blocker = this.clearTarget && !this.clearTarget.dead ? this.smash(this.clearTarget) : undefined;
+            if (blocker) {
+                aim = blocker.aim;
+                move = blocker.move ?? blocker.aim;
+            } else {
+                move = this.moveTo(v2.add(p.pos, v2.mul(toZone, 20)), dt);
+            }
+        } else if (intent === "gift" && gift) {
             if (gift.goal) move = this.moveTo(gift.goal, dt);
             aim = gift.aim;
-        } else if (this.supportPlayer && v2.distance(p.pos, this.supportPlayer.pos) > 6) {
+        } else if (intent === "support" && this.supportPlayer) {
             // a teammate called for help
             move = this.moveTo(this.supportPlayer.pos, dt);
-        } else if (this.clearTarget && !this.clearTarget.dead) {
+        } else if (intent === "clear" && this.clearTarget) {
             // smash through whatever is blocking the way
             const hit = this.smash(this.clearTarget);
             if (hit) {
@@ -2136,32 +2189,32 @@ class OfflineBot {
             } else {
                 move = v2.normalizeSafe(v2.sub(this.clearTarget.pos, p.pos), v2.create(1, 0));
             }
-        } else if (this.reviveTarget && !this.reviveTarget.dead && this.reviveTarget.downed) {
+        } else if (intent === "revive" && this.reviveTarget) {
             const to = v2.sub(this.reviveTarget.pos, p.pos);
             if (v2.length(to) > 1.5) {
                 move = this.moveTo(this.reviveTarget.pos, dt);
             } else if (!reviving) {
                 this.inputs.push(Input.Interact);
             }
-        } else if (this.rallyPos) {
+        } else if (intent === "rally" && this.rallyPos) {
             move = v2.distance(p.pos, this.rallyPos) > 4 ? this.moveTo(this.rallyPos, dt) : v2.create(0, 0);
-        } else if (leaderFar) {
+        } else if (intent === "regroup" && leader) {
             // fell behind the squad: catch up first
-            move = this.moveTo(leader!.pos, dt);
-        } else if (this.dropPos) {
+            move = this.moveTo(leader.pos, dt);
+        } else if (intent === "airdrop" && this.dropPos) {
             // an airdrop: the best loot on the map
             const drop = this.goToDrop(dt);
             move = drop.move;
             if (drop.aim) aim = drop.aim;
-        } else if (this.planGoal) {
+        } else if (intent === "plan" && this.planGoal) {
             // our part of the squad plan: rotating, flanking, forming up, waiting in ambush
             move = this.moveTo(this.planGoal, dt);
-        } else if (this.huntPos && this.hasUsableGun()) {
+        } else if (intent === "hunt" && this.huntPos) {
             // go where a teammate spotted an enemy
             move = this.moveTo(this.huntPos, dt);
-        } else if (this.lootTarget && !this.lootTarget.destroyed) {
+        } else if (intent === "loot" && this.lootTarget) {
             move = this.goToLoot(dt);
-        } else if (this.crateTarget && !this.crateTarget.dead) {
+        } else if (intent === "crate" && this.crateTarget) {
             this.crateTimer += dt;
             const hit = this.smash(this.crateTarget);
             const stand = this.crateStand ?? this.crateTarget.pos;
@@ -2209,6 +2262,12 @@ class OfflineBot {
             } else {
                 move = this.moveTo(v2.add(p.pos, v2.mul(this.wanderDir, 15)), dt);
             }
+        }
+
+        // busy with something more important (the zone, a revive, a pickup) but an enemy is in view: keep shooting
+        if (target && this.targetVisible && intent !== "fight" && intent !== "retreat" && intent !== "crawl") {
+            const coverAim = this.coverFire(target, healing || reviving);
+            if (coverAim) aim = coverAim;
         }
 
         if (reviving) move = v2.create(0, 0);
@@ -2535,7 +2594,8 @@ class OfflineBot {
                     break;
                 case "medical":
                 case "ammo": {
-                    if (call.handledBy || v2.distance(p.pos, call.from.pos) > 60) break;
+                    // a human squadmate asking is worth a longer walk than a bot
+                    if (call.handledBy || v2.distance(p.pos, call.from.pos) > (call.from.bot ? 60 : 100)) break;
                     const item = this.giftFor(call.type, call.from);
                     if (item) {
                         call.handledBy = p;
@@ -2991,6 +3051,173 @@ class OfflineBot {
             };
         }
         return { move: this.moveTo(stand, dt) };
+    }
+
+    // ------------------------------------------------------------------
+    // Priorities: every option gets a score from the situation; the best one wins
+    // ------------------------------------------------------------------
+
+    /** Whether an intent can still be carried out right now. */
+    intentValid(intent: Intent | undefined): intent is Intent {
+        const p = this.player;
+        const target = this.target && !this.target.dead ? this.target : undefined;
+        switch (intent) {
+            case undefined:
+                return false;
+            case "crawl":
+                return p.downed;
+            case "grabGun":
+                return !p.downed && this.urgentLoot && !!this.lootTarget && !this.lootTarget.destroyed;
+            case "fight":
+                return !p.downed && !!target && !this.retreating && this.targetVisible;
+            case "chase":
+                return !p.downed && !!target && !this.retreating && !this.targetVisible;
+            case "retreat":
+                return !p.downed && !!target && this.retreating;
+            case "zone":
+                return !p.downed && this.outsideZone;
+            case "gift":
+                return !p.downed && !!this.giftTo;
+            case "support":
+                return !p.downed && !!this.supportPlayer && v2.distance(p.pos, this.supportPlayer.pos) > 6;
+            case "clear":
+                return !p.downed && !!this.clearTarget && !this.clearTarget.dead;
+            case "revive":
+                return !p.downed && !!this.reviveTarget && !this.reviveTarget.dead && this.reviveTarget.downed;
+            case "rally":
+                return !p.downed && !!this.rallyPos;
+            case "regroup":
+                return !p.downed && this.leaderFar;
+            case "airdrop":
+                return !p.downed && !!this.dropPos;
+            case "plan":
+                return !p.downed && !!this.planGoal;
+            case "hunt":
+                return !p.downed && !!this.huntPos && this.hasUsableGun();
+            case "loot":
+                return !p.downed && !!this.lootTarget && !this.lootTarget.destroyed;
+            case "crate":
+                return !p.downed && !!this.crateTarget && !this.crateTarget.dead;
+            case "wander":
+                return !p.downed;
+        }
+    }
+
+    /**
+     * Weighs everything the bot could be doing and picks the most pressing. Scores depend on the situation
+     * (health, ammo, gas, what the enemy is doing), and the current choice gets a small bonus so the bot
+     * doesn't flip back and forth between two near-equal options.
+     */
+    chooseIntent(): Intent {
+        const p = this.player;
+        const sk = this.skill;
+        const scores = new Map<Intent, number>();
+        const consider = (intent: Intent, score: number) => {
+            if (this.intentValid(intent)) scores.set(intent, score);
+        };
+        if (p.downed) {
+            this.intent = "crawl";
+            return "crawl";
+        }
+        const target = this.target && !this.target.dead ? this.target : undefined;
+        const dist = target ? v2.distance(p.pos, target.pos) : Infinity;
+        const inGas = this.game.gas.isInGas(p.pos);
+        const armed = this.hasUsableGun();
+
+        consider("grabGun", 90);
+        consider("retreat", 85);
+        // an enemy in view: fight, more urgently the closer they are (in the gas only if they're on top of us)
+        consider("fight", 70 + (dist < 15 ? 15 : 0) + (inGas && dist < 12 ? 10 : 0));
+        if (target) {
+            // an enemy we can't see: worth chasing when we're in good shape, or they're nearly dead / close
+            let chase = 40;
+            if (this.plan?.strategy === "push" && this.plan.target === target) chase += 20;
+            if (target.health < 40 || target.downed) chase += 10;
+            if (dist < 12) chase += 15;
+            if (p.health < 50) chase -= 15;
+            if (!armed) chase -= 20;
+            consider("chase", chase);
+        }
+        // the gas: urgent when it's on us, pressing when it's about to close
+        consider("zone", inGas ? 92 : this.zoneUrgent() ? 75 : 60);
+        // a downed teammate, unless it means walking into enemy fire
+        consider("revive", 75 - (target && this.targetVisible && dist < 20 ? 35 : 0));
+        consider("clear", 65);
+        // a teammate asked us for heals or ammo: quick to do and it keeps them alive (beats rallying and plans)
+        // (not in the middle of a close fight though)
+        consider("gift", this.targetVisible && dist < 20 ? 60 : 90);
+        // a teammate called for help: beats rallying / plans even when we're already committed to those
+        consider("support", 60);
+        // a human's "coming" ping, or a human leader getting away from us, is an order: it beats loot and crates
+        const leader = this.comms.leaderOf(p);
+        // (spaced further apart than the stick-with-it bonus, so their order holds: gift > rally > regroup > loot)
+        consider("regroup", leader && !leader.bot ? 70 : 48);
+        // getting there is the order; once there, waiting for them is something anything useful can interrupt
+        consider("rally", this.rallyPos && v2.distance(p.pos, this.rallyPos) > 4 ? 80 : 30);
+        // airdrops: the worse our guns, the more we want one
+        const best = Math.max(
+            0,
+            ...GUN_SLOTS.map((s) => {
+                const def = gunDef(p.weapons[s].type);
+                return def ? gunRating(def) : 0;
+            }),
+        );
+        consider("airdrop", 46 + (best < 60 ? 10 : 0));
+        consider("plan", this.plan?.strategy === "push" ? 55 : 44);
+        consider("hunt", p.health > 40 ? 35 : 15);
+        // loot and crates: as much as they're worth (an unarmed bot's gun, a medkit when hurt...)
+        if (this.lootTarget) {
+            // capped below following orders; the one exception is an unarmed bot going for a gun
+            const gun = !armed && GameObjectDefs.typeToDefSafe(this.lootTarget.type)?.type === "gun";
+            consider("loot", gun ? 75 : math.clamp(20 + this.scoreLoot(this.lootTarget) * 0.5, 10, 60));
+        }
+        if (this.crateTarget) {
+            consider("crate", math.clamp(15 + this.scoreCrate(this.crateTarget, !armed) * 0.5, 8, 60));
+        }
+        consider("wander", 1);
+
+        // stick with what we're doing unless something is clearly better
+        const cur = this.intent;
+        // (small: it only settles near-ties, lower levels a little more stubborn)
+        if (cur && scores.has(cur)) scores.set(cur, scores.get(cur)! + (sk.level >= 6 ? 6 : 9));
+
+        let pick: Intent = "wander";
+        let bestScore = -Infinity;
+        for (const [intent, score] of scores) {
+            if (score > bestScore) {
+                bestScore = score;
+                pick = intent;
+            }
+        }
+        this.intent = pick;
+        return pick;
+    }
+
+    /**
+     * Shoots at a visible enemy while doing something else (running for the zone, picking up a gun...).
+     * Returns where to aim, or undefined if we can't shoot right now.
+     */
+    coverFire(target: Player, busy: boolean): Vec2 | undefined {
+        const p = this.player;
+        const sk = this.skill;
+        const w = p.weapons[p.curWeapIdx];
+        const def = gunDef(w.type);
+        if (!def || w.ammo <= 0 || busy || this.throwPlan || this.specialShot) return undefined;
+        const dist = v2.distance(p.pos, target.pos);
+        if (dist > (bulletDef(def)?.distance ?? 100) * 0.9) return undefined;
+        const speed = bulletDef(def)?.speed ?? 100;
+        const aimPoint = v2.add(v2.add(target.pos, v2.mul(target.moveVel, (dist / speed) * sk.lead)), this.aimOffset);
+        const aim = v2.normalizeSafe(v2.sub(aimPoint, p.pos), this.aimDir);
+        if (this.reactionTimer <= 0 && v2.dot(this.aimDir, aim) > Math.cos(0.25)) {
+            this.shoot = true;
+            if (def.fireMode === "auto") {
+                this.shootStart = true;
+            } else if (this.tapTimer <= 0) {
+                this.shootStart = true;
+                this.tapTimer = def.fireDelay + util.random(0, sk.tapDelay);
+            }
+        }
+        return aim;
     }
 
     /** Should we start heading into the next safe zone already? */
