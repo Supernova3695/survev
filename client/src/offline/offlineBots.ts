@@ -938,7 +938,6 @@ type Intent =
     | "clear"
     | "revive"
     | "rally"
-    | "regroup"
     | "airdrop"
     | "plan"
     | "hunt"
@@ -1019,7 +1018,6 @@ class OfflineBot {
     /** what the bot is doing right now (see chooseIntent) */
     intent?: Intent;
     outsideZone = false;
-    leaderFar = false;
     /** health last tick, to notice getting hit and re-think straight away */
     lastTickHealth = 100;
     /** an airdrop we're going for (where it lands), and its crate once it's down */
@@ -1077,6 +1075,8 @@ class OfflineBot {
     plan?: SquadPlan;
     role: SquadRole = "flank";
     planSide = 0;
+    /** entry: the flankers are set (or the target is looking away), go in */
+    pushGo = true;
     /** where the plan wants us when we're not busy fighting */
     planGoal?: Vec2;
     nextPlanAt = 0;
@@ -1164,7 +1164,10 @@ class OfflineBot {
         this.scanObstacles();
         this.pickTarget();
         this.comms.targets.set(p, this.target);
-        this.plantsFeet = Math.random() < sk.plantToShoot;
+        // overwatch's whole job is accurate fire from range: it stands still to shoot far more often
+        const watching = this.role === "overwatch" && !!this.plan
+            && (this.plan.strategy === "push" || this.plan.strategy === "engage");
+        this.plantsFeet = Math.random() < (watching ? Math.min(1, sk.plantToShoot + 0.4) : sk.plantToShoot);
         this.plantsBurst = Math.random() < sk.burstPlant;
         this.readCalls();
         if (sk.tactics && this.comms.plannerOf(p) === p && this.comms.time >= this.nextPlanAt) {
@@ -1969,14 +1972,8 @@ class OfflineBot {
             this.lootTarget = undefined;
         }
 
-        let range = gunsOnly ? 15 : sk.lootRange;
-        // don't wander off looting when the human we're following is getting far away
-        // (bots don't tail each other: an all-bot squad loots and explores on its own)
-        const leader = this.humanLeader();
-        if (!gunsOnly && leader && v2.distance(leader.pos, p.pos) > 28) range = 10;
-        // ...and only go for things near the leader, so the squad moves as one
-        // (tight with a human leader, looser in all-bot squads so they still gear up)
-        const anchor = !gunsOnly && leader ? leader.pos : undefined;
+        // bots loot on their own: nobody (human or bot) keeps them on a leash
+        const range = gunsOnly ? 15 : sk.lootRange;
         let best: Loot | undefined;
         let bestScore = this.lootTarget ? this.scoreLoot(this.lootTarget) + 5 : 0;
         const objs = this.game.grid.intersectCollider(collider.createCircle(p.pos, range));
@@ -1984,7 +1981,6 @@ class OfflineBot {
             if (o.__type !== ObjectType.Loot) continue;
             if (o.destroyed || !util.sameLayer(o.layer, p.layer) || this.ignored.has(o.__id)) continue;
             if (gunsOnly && !this.armsUs(o.type)) continue;
-            if (anchor && v2.distance(anchor, o.pos) > 22) continue;
             const score = this.scoreLoot(o);
             if (score <= bestScore) continue;
             if (this.isOthersLoot(o) || this.zoneUnsafe(o.pos)) continue;
@@ -2020,7 +2016,6 @@ class OfflineBot {
             if (o.__type !== ObjectType.Obstacle || o === this.crateTarget) continue;
             if (!util.sameLayer(o.layer, p.layer) || this.ignored.has(o.__id)) continue;
             if (v2.distance(p.pos, o.pos) > crateRange || !isLootContainer(o)) continue;
-            if (anchor && v2.distance(anchor, o.pos) > 22) continue;
             const score = this.scoreCrate(o, noGun);
             if (score <= bestCrateScore || this.isOthersCrate(o) || this.zoneUnsafe(o.pos)) continue;
             bestCrateScore = score;
@@ -2070,11 +2065,6 @@ class OfflineBot {
             release();
         }
         if (!sk.smartLoot || this.lootTarget || this.crateTarget || this.target) return;
-        // squad members stay with a human leader (bots don't tail each other)
-        if (this.humanLeader()) {
-            release();
-            return;
-        }
         if (now < this.exploreRetry) return;
         this.exploreRetry = now + 2;
 
@@ -2240,9 +2230,6 @@ class OfflineBot {
 
         const gift = this.giftTo ? this.deliverGift() : undefined;
         const leader = this.comms.leaderOf(p);
-        // only a human is worth catching up with: bots each go their own way
-        const human = this.humanLeader();
-        const leaderFar = !!human && v2.distance(human.pos, p.pos) > 25;
         if (this.huntPos && (now > this.huntUntil || v2.distance(p.pos, this.huntPos) < 5)) this.huntPos = undefined;
         // hold the rally point until the caller shows up (or the call expires)
         if (
@@ -2255,7 +2242,6 @@ class OfflineBot {
 
         // what we're doing right now: decided by priority in think(), re-decided at once if it no longer applies
         this.outsideZone = outsideZone;
-        this.leaderFar = leaderFar;
         let intent = this.intent;
         if (!this.intentValid(intent)) intent = this.chooseIntent();
 
@@ -2309,7 +2295,8 @@ class OfflineBot {
                     // holding: don't go chasing them away from the squad
                     goal = this.planGoal ?? plan.anchor.pos;
                 } else if (
-                    plan?.strategy === "push" && plan.target === target && this.planGoal && this.role !== "entry"
+                    (plan?.strategy === "push" || plan?.strategy === "engage")
+                    && plan.target === target && this.planGoal && this.role !== "entry"
                 ) {
                     // pushing: come at them from our side of the pinch
                     goal = this.planGoal;
@@ -2324,8 +2311,13 @@ class OfflineBot {
                 if (this.punish) ideal = Math.min(ideal, isShotgun ? 4 : 8);
                 const plan = this.plan;
                 if (plan?.strategy === "push") {
-                    // the entry closes the distance, overwatch keeps it
-                    if (this.role === "entry") ideal = isShotgun ? 5 : Math.min(ideal, 10);
+                    // the entry closes the distance (once the flankers are set), overwatch keeps it
+                    if (this.role === "entry") {
+                        ideal = !this.pushGo ? Math.max(ideal, 16) : isShotgun ? 5 : Math.min(ideal, 10);
+                    } else if (this.role === "overwatch") ideal = Math.max(ideal, 24);
+                } else if (plan?.strategy === "engage") {
+                    // trading shots: same shape, less committed
+                    if (this.role === "entry") ideal = isShotgun ? 6 : Math.min(ideal, 13);
                     else if (this.role === "overwatch") ideal = Math.max(ideal, 24);
                 }
                 // a scoped long gun: hang back and fight from as far as the scope lets us see
@@ -2343,9 +2335,10 @@ class OfflineBot {
                     const flank = ((p.__id % 3) - 1) * 0.8;
                     strafe = v2.add(strafe, v2.mul(v2.perp(dir), flank));
                 }
-                if (plan?.strategy === "push" && this.planSide) {
+                if ((plan?.strategy === "push" || plan?.strategy === "engage") && this.planSide) {
                     // flankers keep working around to their side while shooting
-                    strafe = v2.add(strafe, v2.mul(v2.perp(dir), this.planSide * 0.6));
+                    const swing = plan.strategy === "push" ? 0.6 : 0.4;
+                    strafe = v2.add(strafe, v2.mul(v2.perp(dir), this.planSide * swing));
                 }
                 // counterplay: they've got a grenade out, don't bunch up with teammates for it
                 if (sk.counterplay > 0 && target.curWeapIdx === WeaponSlot.Throwable) {
@@ -2370,6 +2363,15 @@ class OfflineBot {
                     }
                 }
                 move = v2.add(strafe, v2.mul(dir, approach));
+                // flankers keep moving to their spot off to the side while they shoot, so the target gets hit
+                // from two directions and can't face both (strafing in place never gets them round)
+                if (
+                    this.role === "flank" && this.planGoal
+                    && (plan?.strategy === "push" || plan?.strategy === "engage")
+                    && v2.distance(p.pos, this.planGoal) > 4
+                ) {
+                    move = v2.add(v2.mul(this.moveTo(this.planGoal, dt), 1.2), v2.mul(strafe, 0.3));
+                }
                 if (healing) move = v2.mul(move, 0.5);
 
                 const aimedWell = v2.dot(this.aimDir, aim) > Math.cos(0.25);
@@ -2492,9 +2494,6 @@ class OfflineBot {
             }
         } else if (intent === "rally" && this.rallyPos) {
             move = v2.distance(p.pos, this.rallyPos) > 4 ? this.moveTo(this.rallyPos, dt) : v2.create(0, 0);
-        } else if (intent === "regroup" && leader) {
-            // fell behind the squad: catch up first
-            move = this.moveTo(leader.pos, dt);
         } else if (intent === "airdrop" && this.dropPos) {
             // an airdrop: the best loot on the map
             const drop = this.goToDrop(dt);
@@ -2537,16 +2536,8 @@ class OfflineBot {
                     if (!game.map.isOnWater(ahead, p.layer)) break;
                 }
             }
-            // squads follow a human player in the squad; bots don't tail each other
-            const leader = this.humanLeader();
-            if (leader && v2.distance(leader.pos, p.pos) > 12) {
-                move = this.moveTo(leader.pos, dt);
-            } else if (leader) {
-                // close to the leader: mill around nearby, roughly where they're heading
-                const ahead = v2.add(leader.pos, v2.mul(leader.moveVel, 0.5));
-                const spot = v2.add(ahead, v2.mul(this.wanderDir, 6));
-                move = v2.distance(spot, p.pos) > 2 ? this.moveTo(spot, dt) : v2.create(0, 0);
-            } else if (this.exploreTarget && !this.exploreTarget.dead) {
+            // nobody follows anyone: bots explore on their own
+            if (this.exploreTarget && !this.exploreTarget.dead) {
                 move = this.moveTo(this.exploreTarget.pos, dt);
                 // can't get there from here
                 if (this.deadEndTime > 1.5) {
@@ -2639,9 +2630,8 @@ class OfflineBot {
 
         type Choice = Pick<SquadPlan, "strategy" | "pos" | "target" | "anchor" | "threat">;
         let choice: Choice | undefined;
-        // whoever the squad gathers around when holding: a human teammate if there is one
-        const leader = comms.leaderOf(p);
-        const holdAnchor = leader && !leader.downed ? leader : p;
+        // the squad holds around the planner (a bot), not around a human it would have to follow
+        const holdAnchor = p;
 
         // 1) a teammate is down and the enemy is close: one of us picks them up (see pickReviveTarget)
         //    while everyone else turns on whoever is threatening the revive
@@ -2726,16 +2716,7 @@ class OfflineBot {
             return;
         }
 
-        // roles by loadout; flankers alternate sides
-        const roles = new Map<Player, SquadRole>();
-        const sides = new Map<Player, number>();
-        let side = 1;
-        for (const m of up) {
-            if (!m.bot) continue;
-            const role = roleFor(m);
-            roles.set(m, role);
-            sides.set(m, role === "flank" ? (side = -side) : 0);
-        }
+        const { roles, sides } = this.assignRoles(up.filter((m) => m.bot), prev);
 
         const changed = !prev || prev.strategy !== choice.strategy || prev.target !== choice.target;
         comms.plans.set(p.groupId, {
@@ -2753,6 +2734,70 @@ class OfflineBot {
             else if (choice.strategy === "rotate") comms.ping(p, "ping_coming", choice.pos, 10);
             else if (choice.strategy === "hold" && !choice.anchor?.downed) comms.ping(p, "ping_help", choice.pos, 8);
         }
+    }
+
+    /**
+     * Hands out roles across the squad (not each bot on its own, which can leave a squad all flankers or all
+     * entries): the best close-range fighter, tougher the better, goes in first; the best long gun, if it
+     * really is a long gun, keeps watch from range; everyone else flanks, alternating sides. Whoever already
+     * has a role keeps it unless someone else is clearly better suited, so roles don't flip every replan.
+     */
+    assignRoles(bots: Player[], prev: SquadPlan | undefined) {
+        const roles = new Map<Player, SquadRole>();
+        const sides = new Map<Player, number>();
+
+        const err = this.aimErrRad();
+        const dpsAt = (m: Player, d: number) => {
+            let best = 0;
+            for (const slot of GUN_SLOTS) {
+                const def = gunDef(m.weapons[slot].type);
+                if (!def) continue;
+                const reserve = m.invManager.isValid(def.ammo) ? m.invManager.get(def.ammo) : 0;
+                if (m.weapons[slot].ammo > 0 || reserve > 0) best = Math.max(best, gunDps(def, d, err));
+            }
+            return best;
+        };
+        const kept = (m: Player, role: SquadRole) => (prev?.roles.get(m) === role ? 1.2 : 1);
+        const pickBest = (pool: Player[], score: (m: Player) => number) => {
+            let best: Player | undefined;
+            let bestScore = 0;
+            for (const m of pool) {
+                const sc = score(m);
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    best = m;
+                }
+            }
+            return best;
+        };
+        let pool = [...bots];
+        // entry: hits hardest up close and can soak the first shots
+        const entry = pickBest(pool, (m) => (dpsAt(m, 6) + 1) * Math.sqrt(effectiveHp(m) / 100) * kept(m, "entry"));
+        if (entry) {
+            roles.set(entry, "entry");
+            sides.set(entry, 0);
+            pool = pool.filter((m) => m !== entry);
+        }
+        // overwatch: a gun that's better at range than up close
+        const watch = pickBest(pool, (m) => {
+            const far = dpsAt(m, 30);
+            const ratio = far / Math.max(dpsAt(m, 6), 1);
+            return ratio >= 0.85 ? far * ratio * kept(m, "overwatch") : 0;
+        });
+        if (watch) {
+            roles.set(watch, "overwatch");
+            sides.set(watch, 0);
+            pool = pool.filter((m) => m !== watch);
+        }
+        // flankers: split left and right, keeping last plan's sides where we can
+        let side = 1;
+        for (const m of pool) {
+            const was = prev?.roles.get(m) === "flank" ? prev.sides.get(m) : undefined;
+            const s2 = was ?? (side = -side);
+            roles.set(m, "flank");
+            sides.set(m, s2);
+        }
+        return { roles, sides };
     }
 
     /** True if that enemy squad is busy with a third party rather than with us. */
@@ -2796,6 +2841,7 @@ class OfflineBot {
             this.role = "entry";
             this.planSide = 0;
         }
+        this.pushGo = this.entryReady(plan);
         const armed = this.hasUsableGun();
 
         switch (plan.strategy) {
@@ -2839,6 +2885,21 @@ class OfflineBot {
         }
     }
 
+    /**
+     * Entry only: whether to go in now. Waits a moment at mid range for the flankers to get around the side,
+     * unless the target is looking elsewhere (busy with a teammate: that's the opening) or nobody flanks.
+     */
+    entryReady(plan: SquadPlan): boolean {
+        if (this.role !== "entry" || plan.strategy !== "push") return true;
+        const flankers = [...plan.roles.values()].some((r) => r !== "entry");
+        if (!flankers || this.comms.time - plan.since > 3.5) return true;
+        const t = plan.target;
+        if (!t || t.dead || t.downed) return true;
+        const p = this.player;
+        const facing = v2.dot(t.dir, v2.normalizeSafe(v2.sub(p.pos, t.pos), t.dir));
+        return facing < 0.5;
+    }
+
     /** Where our role takes us when pushing an enemy at `tpos`. */
     approachPos(tpos: Vec2, plan: SquadPlan): Vec2 {
         const p = this.player;
@@ -2852,6 +2913,8 @@ class OfflineBot {
                 // swing around the side so they get shot from two directions
                 return v2.add(tpos, v2.mul(v2.rotate(back, (this.planSide || 1) * 1.2), 14));
             default:
+                // entry: straight at them once the flankers are set, till then wait at mid range
+                if (!this.pushGo) return v2.add(tpos, v2.mul(v2.normalizeSafe(v2.sub(p.pos, tpos), back), 18));
                 return plan.target ? v2.copy(tpos) : plan.pos;
         }
     }
@@ -3189,7 +3252,10 @@ class OfflineBot {
         // smoke: caught in the open while backing off, or picking a teammate up under fire
         if (sk.throwsSmoke && has("smoke") && this.targetVisible && dist > 7 && dist < 30) {
             const exposed = (this.retreating && !this.coverPos) || !!this.reviveTarget;
-            if (exposed && Math.random() < 0.6) {
+            // the entry covers the run in with smoke
+            const entering = this.role === "entry" && this.plan?.strategy === "push" && this.pushGo
+                && !this.retreating && dist > 12;
+            if ((exposed && Math.random() < 0.6) || (entering && Math.random() < 0.15)) {
                 // between us and them, a bit closer to us
                 const at = v2.add(p.pos, v2.mul(v2.normalizeSafe(v2.sub(target.pos, p.pos)), Math.min(dist * 0.4, 8)));
                 this.startThrow("smoke", at, 0);
@@ -3363,9 +3429,6 @@ class OfflineBot {
         const sk = this.skill;
         this.dropPos = undefined;
         if (!sk.smartLoot || p.downed || (this.target && this.targetVisible)) return;
-        // squads keep to their human leader
-        const leader = this.comms.leaderOf(p);
-        if (leader && leader !== p && !leader.bot) return;
         const range = 40 + sk.level * 12;
         let best: { pos: Vec2; landed: boolean } | undefined;
         let bestDist = range;
@@ -3460,8 +3523,6 @@ class OfflineBot {
                 return !p.downed && !!this.reviveTarget && !this.reviveTarget.dead && this.reviveTarget.downed;
             case "rally":
                 return !p.downed && !!this.rallyPos;
-            case "regroup":
-                return !p.downed && this.leaderFar;
             case "airdrop":
                 return !p.downed && !!this.dropPos;
             case "plan":
@@ -3531,11 +3592,7 @@ class OfflineBot {
         consider("gift", this.targetVisible && dist < 20 ? 60 : 90);
         // a teammate called for help: beats rallying / plans even when we're already committed to those
         consider("support", 60);
-        // a human's "coming" ping, or a human leader getting away from us, is an order: it beats loot and crates
-        const leader = this.comms.leaderOf(p);
-        // (spaced further apart than the stick-with-it bonus, so their order holds: gift > rally > regroup > loot)
-        consider("regroup", leader && !leader.bot ? 70 : 48);
-        // getting there is the order; once there, waiting for them is something anything useful can interrupt
+        // a human's "coming" ping is an order: getting there is the order; once there, waiting for them is something anything useful can interrupt
         consider("rally", this.rallyPos && v2.distance(p.pos, this.rallyPos) > 4 ? 80 : 30);
         // airdrops: the worse our guns, the more we want one
         const best = Math.max(
@@ -3658,12 +3715,6 @@ class OfflineBot {
      */
     viewRange(): number {
         return this.skill.sight * this.zoomMul();
-    }
-
-    /** The human player our squad follows, if there is one (and it isn't us). */
-    humanLeader(): Player | undefined {
-        const leader = this.comms.leaderOf(this.player);
-        return leader && leader !== this.player && !leader.bot ? leader : undefined;
     }
 
     nearestTeammate(): Player | undefined {
