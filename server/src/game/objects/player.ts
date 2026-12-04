@@ -472,13 +472,14 @@ export class PlayerBarn {
         return this.teams.filter((team) => team.livingPlayers.length > 0);
     }
 
+    /**
+     * The team with the fewest living players; ties are broken at random so the
+     * first player to join (e.g. the human in an offline bot match) doesn't always end up on red.
+     */
     getSmallestTeam() {
-        return this.teams.reduce((smallest, current) => {
-            if (current.livingPlayers.length < smallest.livingPlayers.length) {
-                return current;
-            }
-            return smallest;
-        }, this.teams[0]);
+        const min = Math.min(...this.teams.map((t) => t.livingPlayers.length));
+        const smallest = this.teams.filter((t) => t.livingPlayers.length === min);
+        return smallest[Math.floor(Math.random() * smallest.length)];
     }
 
     addTeam(teamId: number) {
@@ -985,7 +986,7 @@ export class Player extends BaseGameObject {
 
         if (roleDef.defaultItems) {
             // for non faction modes where teamId > 2, just cycles between blue and red teamId
-            const clampedTeamId = ((this.teamId - 1) % 4) + 1; //code used to have % 2 but it broke multifactions so i changed it
+            const clampedTeamId = ((this.teamId - 1) % 4) + 1; // code used to have % 2 but it broke multifactions so i changed it
 
             // give backpack before heals/ammos
             if (roleDef.defaultItems.backpack) {
@@ -1016,7 +1017,7 @@ export class Player extends BaseGameObject {
 
             const roleHelmet = roleDef.defaultItems.helmet instanceof Function
                 ? roleDef.defaultItems.helmet(clampedTeamId)
-                : roleDef.defaultItems.helmet; 
+                : roleDef.defaultItems.helmet;
 
             if (roleHelmet) {
                 // armor
@@ -4579,13 +4580,13 @@ export class Player extends BaseGameObject {
                 this.game.playerBarn.addEmote("emote_bugle_inspiration_red", player.__id);
             }
             if (player.teamId == GameConfig.FactionTeam.Blue && player.__id != this.__id) {
-                this.game.playerBarn.addEmote("emote_bugle_inspiration_blue", player.__id,);
+                this.game.playerBarn.addEmote("emote_bugle_inspiration_blue", player.__id);
             }
             if (player.teamId == GameConfig.FactionTeam.Green && player.__id != this.__id) {
                 this.game.playerBarn.addEmote("emote_bugle_inspiration_green", player.__id);
             }
             if (player.teamId == GameConfig.FactionTeam.Orange && player.__id != this.__id) {
-                this.game.playerBarn.addEmote("emote_bugle_inspiration_orange", player.__id,);
+                this.game.playerBarn.addEmote("emote_bugle_inspiration_orange", player.__id);
             }
         }
     }

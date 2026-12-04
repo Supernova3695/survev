@@ -91,51 +91,55 @@ const SCOPES = ["1xscope", "2xscope", "4xscope", "8xscope", "15xscope"];
 const LEVEL_TABLE = {
     // --- reflexes & aim ------------------------------------------------------
     /** seconds before reacting to a newly spotted enemy */
-    reaction: [0.85, 0.72, 0.61, 0.51, 0.43, 0.36, 0.3, 0.24, 0.19, 0.15],
+    reaction: [1.2, 0.95, 0.75, 0.6, 0.48, 0.38, 0.3, 0.23, 0.17, 0.12],
     /** seconds between decisions */
-    thinkInterval: [0.45, 0.4, 0.35, 0.3, 0.26, 0.22, 0.18, 0.16, 0.12, 0.08],
+    thinkInterval: [0.6, 0.5, 0.42, 0.34, 0.28, 0.22, 0.18, 0.14, 0.11, 0.08],
     /** aim error radius (world units) at 10 units of distance; each level ~20% tighter than the last */
-    aimError: [4.5, 3.7, 3.0, 2.45, 2.0, 1.6, 1.28, 1.02, 0.8, 0.62],
+    aimError: [6.5, 5.0, 3.8, 2.9, 2.2, 1.65, 1.25, 0.95, 0.7, 0.5],
     /** 0..1, how well the bot leads moving targets */
-    lead: [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.7, 0.8, 0.9, 1],
+    lead: [0, 0.08, 0.2, 0.33, 0.46, 0.6, 0.72, 0.83, 0.93, 1],
     /** max aim rotation speed (radians/sec); each level ~23% faster than the last */
-    turnSpeed: [3, 3.7, 4.6, 5.7, 7.0, 8.7, 10.7, 13.2, 16.3, 20],
+    turnSpeed: [2.2, 3.0, 4.0, 5.2, 6.7, 8.5, 10.8, 13.6, 17, 22],
     /** extra random delay between taps with semi-auto guns */
-    tapDelay: [0.5, 0.4, 0.32, 0.25, 0.18, 0.13, 0.08, 0.06, 0.03, 0],
+    tapDelay: [0.7, 0.52, 0.38, 0.27, 0.19, 0.13, 0.08, 0.05, 0.02, 0],
     /** 0..1 chance of standing still for the instant of a semi-auto shot at range (moving adds spread) */
     plantToShoot: [0, 0, 0, 0, 0, 0.2, 0.4, 0.5, 0.7, 1],
     /** 0..1 chance per decision of standing still while firing an automatic at range (tighter spread) */
     burstPlant: [0, 0, 0, 0, 0.05, 0.1, 0.18, 0.27, 0.38, 0.5],
     /** how far the bot notices enemies */
-    sight: [26, 30, 33, 36, 39, 42, 45, 46, 50, 54],
+    sight: [22, 26, 30, 34, 38, 42, 45, 48, 52, 56],
 
     // --- movement in fights --------------------------------------------------------
     /** 0..1 chance per check of noticing and sidestepping a bullet */
-    dodge: [0, 0, 0.1, 0.2, 0.28, 0.38, 0.5, 0.57, 0.72, 0.95],
+    dodge: [0, 0, 0.05, 0.15, 0.25, 0.37, 0.5, 0.62, 0.78, 0.95],
     /** 0..1 chance of noticing an enemy grenade and running */
-    grenadeSense: [0, 0.2, 0.35, 0.5, 0.6, 0.7, 0.8, 0.85, 0.92, 1],
+    grenadeSense: [0, 0.1, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.95, 1],
     /** how hard the bot strafes while shooting (0..1) */
-    strafe: [0.3, 0.4, 0.5, 0.6, 0.68, 0.76, 0.84, 0.87, 0.93, 1],
+    strafe: [0.15, 0.28, 0.4, 0.52, 0.63, 0.74, 0.83, 0.9, 0.96, 1],
     /** multiplier on time between strafe direction changes (lower = jukier) */
-    strafePeriod: [1.7, 1.55, 1.4, 1.25, 1.12, 1.0, 0.92, 0.88, 0.82, 0.75],
+    strafePeriod: [2.0, 1.75, 1.5, 1.3, 1.15, 1.0, 0.9, 0.82, 0.75, 0.68],
     /** 0..1, how well the bot keeps its gun's ideal fighting distance */
     spacing: [0, 0.1, 0.2, 0.32, 0.45, 0.55, 0.65, 0.7, 0.82, 1],
     /** sideways zig-zag when rushing with melee */
-    meleeZig: [0, 0, 0.1, 0.15, 0.22, 0.28, 0.33, 0.36, 0.42, 0.5],
+    meleeZig: [0, 0, 0.05, 0.12, 0.2, 0.27, 0.33, 0.38, 0.44, 0.5],
     /** melee aim error (radians), drifting like the gun aim */
-    meleeAimError: [0.9, 0.74, 0.6, 0.49, 0.4, 0.32, 0.25, 0.19, 0.13, 0.08],
+    meleeAimError: [1.1, 0.88, 0.68, 0.52, 0.4, 0.31, 0.23, 0.16, 0.1, 0.06],
     /** how far past its real reach the bot starts swinging (~1.1 is ideal: the hit lands a moment later) */
-    meleeRangeJudge: [1.8, 1.68, 1.57, 1.47, 1.39, 1.32, 1.26, 1.2, 1.15, 1.12],
+    meleeRangeJudge: [2.0, 1.82, 1.66, 1.52, 1.41, 1.32, 1.25, 1.19, 1.14, 1.1],
     /** extra random wait (seconds) before swinging again once the weapon is ready */
-    swingDelay: [0.45, 0.38, 0.32, 0.26, 0.21, 0.16, 0.12, 0.08, 0.04, 0],
+    swingDelay: [0.6, 0.48, 0.37, 0.28, 0.21, 0.15, 0.1, 0.06, 0.03, 0],
     /** where a throw lands, off by this fraction of the throw distance */
-    throwError: [0.4, 0.34, 0.29, 0.25, 0.21, 0.18, 0.15, 0.12, 0.1, 0.08],
+    throwError: [0.5, 0.42, 0.34, 0.27, 0.22, 0.18, 0.14, 0.11, 0.08, 0.06],
     /** 0..1, how well the bot cooks grenades so they blow up as they land instead of rolling around */
     cookSkill: [0, 0, 0, 0, 0.3, 0.5, 0.65, 0.8, 0.9, 1],
     /** 0..1 chance per decision of throwing when there's a good grenade opportunity */
     throwChance: [0, 0, 0, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45],
+    /** 0..1 chance per decision of ducking behind nearby cover to reload or heal mid-fight */
+    coverUse: [0, 0.1, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.95, 1],
+    /** 0..1, how readily the bot closes in on a hurt enemy when it's in better shape */
+    rush: [0, 0, 0.1, 0.2, 0.32, 0.45, 0.58, 0.7, 0.85, 1],
     /** 0..1 chance of stepping back out of reach while its own swing recovers */
-    meleeFootwork: [0, 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4],
+    meleeFootwork: [0, 0, 0, 0.05, 0.1, 0.18, 0.26, 0.34, 0.42, 0.5],
 
     // --- targeting -----------------------------------------------------------------
     /** how strongly the bot prefers weakened enemies */
@@ -146,7 +150,7 @@ const LEVEL_TABLE = {
      * 0..1, how much the bot reads its opponents: their real armor and guns, picking the distance where its
      * own guns beat theirs, punishing reloads and heals, how many are in their squad, and grenades
      */
-    counterplay: [0, 0, 0.15, 0.3, 0.45, 0.6, 0.7, 0.8, 0.9, 1],
+    counterplay: [0, 0, 0.1, 0.22, 0.36, 0.5, 0.64, 0.78, 0.9, 1],
 
     // --- survival --------------------------------------------------------------------
     /** health below which the bot heals when safe */
@@ -201,8 +205,6 @@ const UNLOCK_LEVEL = {
     throwsGrenades: 4,
     /** pops smoke to cover a retreat or a revive */
     throwsSmoke: 5,
-    /** reloads and heals behind cover mid-fight instead of standing in the open */
-    coverReload: 3,
     /** without a gun, facing someone who has one: drops the fist fight to dash for a gun on the ground */
     avoidsGunsUnarmed: 2,
 } as const;
@@ -248,6 +250,105 @@ function bulletDef(gun: GunDef): BulletDef | undefined {
  * error, in radians) still lands on a player-sized target.
  */
 export function gunDps(def: GunDef, dist: number, aimErr = 0.1, moving = true): number {
+    return rawGunDps(def, dist, aimErr, moving) * gunCalibration(def);
+}
+
+/**
+ * How often each gun won in bot-vs-bot 1v1s (percent; ~3200 fights at level 7, random gun pairs, same armor,
+ * 10-45 units apart on the real map). The stats-only estimate gets most guns right, but misses what bots
+ * actually manage with them: bolt-action snipers are much worse than their numbers say (a missed shot is a
+ * second and a half of nothing), and a few guns hit harder than their bullet stats suggest.
+ */
+const GUN_FIELD_WIN: Record<string, number> = {
+    aek972: 88,
+    scarssr: 86,
+    m1014: 79,
+    an94: 79,
+    m249: 78,
+    spas16: 75,
+    m4a1: 74,
+    garand: 73,
+    l86: 66,
+    barrett: 65,
+    m39: 63,
+    scorpion: 63,
+    svd: 63,
+    pkp: 63,
+    imbel: 61,
+    bar: 60,
+    grozas: 60,
+    qbb97: 60,
+    mk12: 60,
+    ash12: 59,
+    vss: 59,
+    scar: 58,
+    famas: 57,
+    ump9: 56,
+    sw500: 54,
+    dp28: 53,
+    ak47: 49,
+    deagle: 49,
+    spas12: 48,
+    mp5: 46,
+    groza: 45,
+    saiga: 44,
+    hk416: 39,
+    vector: 38,
+    awc: 38,
+    usas: 37,
+    mac10: 33,
+    m93r: 28,
+    mp220: 28,
+    m870: 28,
+    scout_elite: 26,
+    sv98: 25,
+    blr: 21,
+    m9: 19,
+    glock: 18,
+    mosin: 12,
+    m1100: 11,
+    ot38: 9,
+};
+
+let gunCalib: Map<GunDef, number> | undefined;
+
+/**
+ * Multiplier that brings a gun's stats-only estimate in line with how it actually did in bot fights: the
+ * estimate is fitted to the measured win rates across all guns, and each gun is scaled to where its win
+ * rate puts it. Guns that weren't measured (event guns, dual pistols) keep their stats-only estimate.
+ */
+function gunCalibration(gun: GunDef): number {
+    if (!gunCalib) {
+        gunCalib = new Map();
+        const rows: Array<{ def: GunDef; raw: number; wr: number }> = [];
+        for (const [t, wr] of Object.entries(GUN_FIELD_WIN)) {
+            const def = gunDef(t);
+            if (!def) continue;
+            let raw = 0;
+            for (const [d, w] of FIGHT_RANGES) raw += w * rawGunDps(def, d, 0.0625);
+            rows.push({ def, raw, wr });
+        }
+        // least squares: raw ~ a + b * winRate
+        const n = rows.length;
+        const mx = rows.reduce((a, r) => a + r.wr, 0) / n;
+        const my = rows.reduce((a, r) => a + r.raw, 0) / n;
+        const b = rows.reduce((a, r) => a + (r.wr - mx) * (r.raw - my), 0)
+            / Math.max(rows.reduce((a, r) => a + (r.wr - mx) ** 2, 0), 1e-6);
+        const a = my - b * mx;
+        for (const r of rows) {
+            const target = Math.max(a + b * r.wr, 5);
+            const k = math.clamp(target / Math.max(r.raw, 1), 0.3, 8);
+            gunCalib.set(r.def, k);
+            // dual pistols: same correction as the single one
+            const dual = r.def.dualWieldType ? gunDef(r.def.dualWieldType) : undefined;
+            if (dual) gunCalib.set(dual, k);
+        }
+    }
+    return gunCalib.get(gun) ?? 1;
+}
+
+/** gunDps from the gun's stats alone (see gunDps). */
+function rawGunDps(def: GunDef, dist: number, aimErr = 0.1, moving = true): number {
     const bullet = bulletDef(def);
     // launchers and novelty guns: bots can't make good use of them
     if (!bullet || def.projType || def.isLauncher || bullet.damage <= 0) return 0;
@@ -377,6 +478,63 @@ function isBreakable(o: Obstacle): boolean {
 }
 
 /** Breakable obstacles that drop loot when destroyed. */
+/** What a loot drop counts as, for weighing up containers. */
+type LootKind = "guns" | "ammo" | "scopes" | "armor" | "packs" | "medical" | "throwables" | "other";
+
+const ITEM_KIND: Record<string, LootKind> = {
+    gun: "guns",
+    ammo: "ammo",
+    scope: "scopes",
+    helmet: "armor",
+    chest: "armor",
+    backpack: "packs",
+    heal: "medical",
+    boost: "medical",
+    throwable: "throwables",
+};
+
+const containerProfiles = new WeakMap<object, Map<string, Partial<Record<LootKind, number>>>>();
+
+/**
+ * What a container usually drops, worked out from the map's loot tables: the expected number of guns,
+ * armor pieces, heals... (a crate is one random item, a chest three or four, a gun locker mostly guns).
+ */
+export function containerProfile(
+    lootTable: Record<string, Array<{ name: string; count: number; weight: number }>>,
+    type: string,
+): Partial<Record<LootKind, number>> {
+    let cache = containerProfiles.get(lootTable);
+    if (!cache) {
+        cache = new Map();
+        containerProfiles.set(lootTable, cache);
+    }
+    const hit = cache.get(type);
+    if (hit) return hit;
+    const out: Partial<Record<LootKind, number>> = {};
+    const add = (kind: LootKind, n: number) => (out[kind] = (out[kind] ?? 0) + n);
+    // spreads `n` expected drops from a tier over what that tier holds
+    const spread = (tier: string, n: number, depth: number) => {
+        const rows = lootTable[tier];
+        if (!rows || depth > 4) return;
+        const total = rows.reduce((a, r) => a + r.weight, 0);
+        if (total <= 0) return;
+        for (const r of rows) {
+            const share = (n * r.weight) / total;
+            if (lootTable[r.name]) spread(r.name, share * Math.max(r.count, 1), depth + 1);
+            else if (r.name) add(ITEM_KIND[GameObjectDefs.typeToDefSafe(r.name)?.type ?? ""] ?? "other", share);
+        }
+    };
+    const def = MapObjectDefs.typeToDefSafe(type) as
+        | { loot?: Array<{ tier?: string; min?: number; max?: number; type?: string; count?: number }> }
+        | undefined;
+    for (const l of def?.loot ?? []) {
+        if (l.tier) spread(l.tier, ((l.min ?? 1) + (l.max ?? 1)) / 2, 0);
+        else if (l.type) add(ITEM_KIND[GameObjectDefs.typeToDefSafe(l.type)?.type ?? ""] ?? "other", l.count ?? 1);
+    }
+    cache.set(type, out);
+    return out;
+}
+
 function isLootContainer(o: Obstacle): boolean {
     if (!isBreakable(o) && !isAirdropLoot(o)) return false;
     return (obstacleDef(o)?.loot.length ?? 0) > 0;
@@ -1052,6 +1210,8 @@ class OfflineBot {
     /** cover close to us from the enemy we're shooting at: where we reload and heal */
     fightCover?: Vec2;
     fightCoverTimer = 0;
+    /** this decision's roll of the level's coverUse chance */
+    usesCover = false;
     coverTimer = 0;
     fleeDir?: Vec2;
     fleeTimer = 0;
@@ -1207,7 +1367,9 @@ class OfflineBot {
         }
         // in a gunfight: keep track of the nearest cover from them, to reload and heal behind
         this.fightCoverTimer -= dt;
-        if (this.target && !this.retreating && sk.coverReload && this.hasUsableGun()) {
+        // (rolled each decision: lower levels often just stand there reloading)
+        this.usesCover = Math.random() < sk.coverUse;
+        if (this.target && !this.retreating && this.usesCover && this.hasUsableGun()) {
             const d = v2.distance(p.pos, this.target.pos);
             if (d > 8 && (this.fightCoverTimer <= 0 || !this.fightCover)) {
                 this.fightCoverTimer = 1;
@@ -1814,7 +1976,21 @@ class OfflineBot {
                 if (!this.skill.smartLoot) return freeSlot || dual ? 55 : 0;
                 // knows its guns: launchers and pea-shooters aren't worth a slot
                 const rating = gunRating(def as GunDef, this.aimErrRad());
-                if (freeSlot || dual) return rating > 20 ? 55 + Math.min(rating / 10, 15) : 12;
+                if (((this.skill as any).oldLoot ?? "").includes("slot") && (freeSlot || dual)) return rating > 20 ? 55 + Math.min(rating / 10, 15) : 12;
+                if (freeSlot || dual) {
+                    if (rating <= 20) return 12;
+                    // how much it adds next to what we carry (a second AR adds less than a shotgun or a sniper)
+                    const mine = GUN_SLOTS.map((s) => {
+                        const d = gunDef(p.weapons[s].type);
+                        return d ? { def: d, ammo: p.weapons[s].ammo } : undefined;
+                    });
+                    const cur = this.loadoutValue(mine);
+                    const next = [...mine];
+                    const free = next.findIndex((g) => !g);
+                    if (free >= 0) next[free] = { def: def as GunDef, ammo: 0 };
+                    const gain = ((this.loadoutValue(next) - cur) / Math.max(cur, 1)) * 100;
+                    return 48 + math.clamp(gain / 3, 0, 22);
+                }
                 // both slots full: only worth it if it's a clear upgrade over one of them
                 const swap = this.swapFor(loot.type);
                 return swap ? Math.min(35 + swap.gain / 2, 75) : 0;
@@ -1973,7 +2149,10 @@ class OfflineBot {
         }
 
         // bots loot on their own: nobody (human or bot) keeps them on a leash
-        const range = gunsOnly ? 15 : sk.lootRange;
+        // without a gun, one is worth walking further for (and in a fight, a nearby one worth the dash)
+        const noGunNow = !this.hasUsableGun();
+        const gunRange = noGunNow && sk.smartLoot && !((sk as any).oldLoot ?? "").includes("range") ? sk.lootRange * 1.8 : sk.lootRange;
+        const range = gunsOnly ? (sk.smartLoot ? 22 : 15) : gunRange;
         let best: Loot | undefined;
         let bestScore = this.lootTarget ? this.scoreLoot(this.lootTarget) + 5 : 0;
         const objs = this.game.grid.intersectCollider(collider.createCircle(p.pos, range));
@@ -1981,6 +2160,10 @@ class OfflineBot {
             if (o.__type !== ObjectType.Loot) continue;
             if (o.destroyed || !util.sameLayer(o.layer, p.layer) || this.ignored.has(o.__id)) continue;
             if (gunsOnly && !this.armsUs(o.type)) continue;
+            if (
+                !gunsOnly && range > sk.lootRange && !this.armsUs(o.type)
+                && v2.distance(p.pos, o.pos) > sk.lootRange
+            ) continue;
             const score = this.scoreLoot(o);
             if (score <= bestScore) continue;
             if (this.isOthersLoot(o) || this.zoneUnsafe(o.pos)) continue;
@@ -2178,7 +2361,32 @@ class OfflineBot {
         const dist = v2.distance(this.player.pos, o.pos);
         // tougher containers take longer to open, but an opened airdrop is worth every swing
         const airdrop = isAirdropLoot(o) ? 45 : 0;
-        return (noGun ? 60 : 28) + airdrop - dist * 1.5 - o.health / 25;
+        if (!this.skill.smartLoot || ((this.skill as any).oldLoot ?? "").includes("crate")) return (noGun ? 60 : 28) + airdrop - dist * 1.5 - o.health / 25;
+        // knows what's usually inside, and weighs it by what we need right now
+        const profile = containerProfile(this.game.map.mapDef.lootTable, o.type);
+        const need = this.lootNeeds(noGun);
+        let worth = 0;
+        for (const [kind, n] of Object.entries(profile) as Array<[LootKind, number]>) worth += n * need[kind];
+        return 10 + Math.min(worth, 80) + airdrop - dist * 1.5 - o.health / 25;
+    }
+
+    /** How much we want each kind of loot right now (for weighing up containers). */
+    lootNeeds(noGun: boolean): Record<LootKind, number> {
+        const p = this.player;
+        const inv = p.invManager;
+        const freeSlot = GUN_SLOTS.some((s) => !gunDef(p.weapons[s].type));
+        const armorTier = p.getGearLevel(p.helmet) + p.getGearLevel(p.chest);
+        const heals = inv.get("healthkit") * 3 + inv.get("bandage") / 2 + inv.get("soda") / 2 + inv.get("painkiller");
+        return {
+            guns: noGun ? 100 : freeSlot ? 40 : 15,
+            armor: armorTier >= 6 ? 4 : armorTier >= 4 ? 15 : 28,
+            packs: p.getGearLevel(p.backpack) >= 3 ? 3 : 18,
+            medical: heals < 4 ? 26 : heals < 10 ? 14 : 5,
+            scopes: 10,
+            throwables: this.skill.throwsGrenades ? 10 : 3,
+            ammo: noGun ? 3 : 12,
+            other: 2,
+        };
     }
 
     scoreLoot(loot: Loot) {
@@ -2279,7 +2487,7 @@ class OfflineBot {
             const reloadingNow = p.actionType === GameConfig.Action.Reload
                 || p.actionType === GameConfig.Action.ReloadAlt;
             const cover = this.fightCover;
-            const wantCover = !!cover && dist > 8 && !outsideZone && sk.coverReload
+            const wantCover = !!cover && dist > 8 && !outsideZone && this.usesCover
                 && (reloadingNow || healing || (!!weapDef && !usingGun));
 
             if (wantCover && cover) {
@@ -2309,6 +2517,10 @@ class OfflineBot {
                 // counterplay: fight where our guns beat theirs, jump them while they can't shoot back
                 if (this.rangeGoal !== undefined) ideal = math.lerp(sk.counterplay, ideal, this.rangeGoal);
                 if (this.punish) ideal = Math.min(ideal, isShotgun ? 4 : 8);
+                // rushing: close in on a hurt enemy while we're clearly in better shape
+                if (sk.rush > 0 && target.health < 50 && p.health > target.health + 25 && this.pressure <= 0) {
+                    ideal = math.lerp(sk.rush, ideal, Math.min(ideal, isShotgun ? 4 : 8));
+                }
                 const plan = this.plan;
                 if (plan?.strategy === "push") {
                     // the entry closes the distance (once the flankers are set), overwatch keeps it
@@ -3567,7 +3779,8 @@ class OfflineBot {
             // an enemy we can't see: worth chasing when we're in good shape, or they're nearly dead / close
             let chase = 40;
             if (this.plan?.strategy === "push" && this.plan.target === target) chase += 20;
-            if (target.health < 40 || target.downed) chase += 10;
+            // a hurt or downed enemy: aggressive (higher level) bots go after them
+            if (target.health < 40 || target.downed) chase += 5 + 10 * sk.rush;
             if (dist < 12) chase += 15;
             if (p.health < 50) chase -= 15;
             if (!armed) chase -= 20;
