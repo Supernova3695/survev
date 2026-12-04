@@ -1998,6 +1998,11 @@ export class UiManager {
         $("#ui-map-counter-multi-faction").css("display", "inline-block");
     }
 
+    /** game.css only shows the green/orange counters when the faction box has the "mode-4-faction" class */
+    setFactionCounterMode(factionCount: number) {
+        this.leaderboardAliveFaction.toggleClass("mode-4-faction", factionCount >= 4);
+    }
+
     updateKillLeader(
         playerId: number,
         playerName: string,

@@ -139,11 +139,6 @@ const mapDef: PartialMapDef = {
                 },
                 {
                     circleIdx: 2,
-                    wait: 12,
-                    options: { type: GameConfig.Plane.Airdrop },
-                },
-                {
-                    circleIdx: 2,
                     wait: 30,
                     options: {
                         type: GameConfig.Plane.Airstrike,

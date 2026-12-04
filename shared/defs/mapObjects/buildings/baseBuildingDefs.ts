@@ -9602,7 +9602,10 @@ export function createWarehouse4(
                 ori: 0,
             },
             {
-                type: "crate_01",
+                type: randomObstacleType({ 
+                    crate_01: 1, 
+                    "": 1,
+                }),
                 pos: v2.create(18.75, -8.75),
                 scale: 1,
                 ori: 0,
@@ -9610,7 +9613,10 @@ export function createWarehouse4(
                 ignoreMapSpawnReplacement: true,
             },
             {
-                type: "crate_01",
+                type: randomObstacleType({ 
+                    crate_01: 1, 
+                    "": 1,
+                }),
                 pos: v2.create(-18.75, -8.75),
                 scale: 1,
                 ori: 0,
@@ -9624,7 +9630,10 @@ export function createWarehouse4(
                 ori: 1,
             },
             {
-                type: "crate_04",
+                type: randomObstacleType({ 
+                    crate_04: 2, 
+                    "": 1,
+                }),
                 pos: v2.create(13.5, -3.5),
                 scale: 1,
                 ori: 1,
@@ -9644,7 +9653,10 @@ export function createWarehouse4(
                 ori: 1,
             },
             {
-                type: "crate_04",
+                type: randomObstacleType({ 
+                    crate_04: 2, 
+                    "": 1,
+                }),
                 pos: v2.create(-13.5, -3.5),
                 scale: 1,
                 ori: 1,
@@ -9682,7 +9694,10 @@ export function createWarehouse4(
                 ignoreMapSpawnReplacement: true,
             },
             {
-                type: "crate_01",
+                type: randomObstacleType({ 
+                    crate_01: 1, 
+                    "": 1,
+                }),
                 pos: v2.create(1, -9),
                 scale: 1,
                 ori: 0,
@@ -9690,7 +9705,10 @@ export function createWarehouse4(
                 ignoreMapSpawnReplacement: true,
             },
             {
-                type: "crate_01",
+                type: randomObstacleType({ 
+                    crate_01: 1, 
+                    "": 1,
+                }),
                 pos: v2.create(4, -4),
                 scale: 1,
                 ori: 0,
