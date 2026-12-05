@@ -1517,8 +1517,13 @@ export class Player implements AbstractObject {
             const playerInfo = playerBarn.getPlayerInfo(this.__id);
             const teamId = playerInfo.teamId;
 
-            const teamSprites = ["player-patch-01.img", "player-patch-02.img", "player-patch-01.img", "player-patch-02.img"];
-            //red. blue, green, orange
+            const teamSprites = [
+                "player-patch-01.img",
+                "player-patch-02.img",
+                "player-patch-01.img",
+                "player-patch-02.img",
+            ];
+            // red. blue, green, orange
             const teamIdx = (teamId - 1) % teamSprites.length;
             const sprite = teamSprites[teamIdx];
             const rot = math.oriToRad(3) + Math.PI * 0.5;
@@ -2691,6 +2696,32 @@ export class PlayerBarn {
 
     playerStatus: Record<number, ClientPlayerStatus> = {};
     anonPlayerNames = false;
+
+    /** players we've seen die this match (from kill messages), for "team eliminated" killfeed lines */
+    killedIds = new Set<number>();
+    eliminatedTeams = new Set<number>();
+    eliminatedGroups = new Set<number>();
+
+    /**
+     * Record a death and report the team and/or group (squad) it just wiped out, if any.
+     * Each team / group is only ever reported once.
+     */
+    recordKill(playerId: number): { teamId?: number; groupId?: number } {
+        this.killedIds.add(playerId);
+        const info = this.playerInfo[playerId];
+        if (!info) return {};
+        const allDead = (ids: number[] | undefined) => !!ids?.length && ids.every((id) => this.killedIds.has(id));
+        const res: { teamId?: number; groupId?: number } = {};
+        if (!this.eliminatedTeams.has(info.teamId) && allDead(this.teamInfo[info.teamId]?.playerIds)) {
+            this.eliminatedTeams.add(info.teamId);
+            res.teamId = info.teamId;
+        }
+        if (!this.eliminatedGroups.has(info.groupId) && allDead(this.groupInfo[info.groupId]?.playerIds)) {
+            this.eliminatedGroups.add(info.groupId);
+            res.groupId = info.groupId;
+        }
+        return res;
+    }
 
     m_update(
         dt: number,

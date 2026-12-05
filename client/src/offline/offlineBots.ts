@@ -8,9 +8,11 @@
 
 import type { Client } from "../../../server/src/game/client.ts";
 import type { Game } from "../../../server/src/game/game.ts";
+import type { Building } from "../../../server/src/game/objects/building.ts";
 import type { Loot } from "../../../server/src/game/objects/loot.ts";
 import type { Obstacle } from "../../../server/src/game/objects/obstacle.ts";
 import type { Player } from "../../../server/src/game/objects/player.ts";
+import type { Structure } from "../../../server/src/game/objects/structure.ts";
 import { NoOpSocket } from "../../../server/src/game/socket.ts";
 import type { BulletDef } from "../../../shared/defs/gameObjects/bulletDefs.ts";
 import type { GunDef } from "../../../shared/defs/gameObjects/gunDefs.ts";
@@ -19,10 +21,12 @@ import { MeleeDefs } from "../../../shared/defs/gameObjects/meleeDefs.ts";
 import { OutfitDefs } from "../../../shared/defs/gameObjects/outfitDefs.ts";
 import { UnlockDefs } from "../../../shared/defs/gameObjects/unlockDefs.ts";
 import type { ObstacleDef } from "../../../shared/defs/mapObjects/obstacles/obstacleDefs.ts";
+import { Puzzles } from "../../../shared/defs/puzzles.ts";
 import { GameObjectDefs, MapObjectDefs } from "../../../shared/defs/register.ts";
 import { GameConfig, GasMode } from "../../../shared/gameConfig.ts";
 import * as net from "../../../shared/net/net.ts";
 import { ObjectType } from "../../../shared/net/objectSerializeFns.ts";
+import { coldet } from "../../../shared/utils/coldet.ts";
 import { collider } from "../../../shared/utils/collider.ts";
 import { math } from "../../../shared/utils/math.ts";
 import { util } from "../../../shared/utils/util.ts";
@@ -94,23 +98,23 @@ const SCOPES = ["1xscope", "2xscope", "4xscope", "8xscope", "15xscope"];
 const LEVEL_TABLE = {
     // --- reflexes & aim ------------------------------------------------------
     /** seconds before reacting to a newly spotted enemy */
-    reaction: [2.1, 1.6, 1.15, 0.82, 0.56, 0.4, 0.28, 0.19, 0.12, 0.07],
+    reaction: [2.1, 1.6, 1.15, 0.82, 0.62, 0.46, 0.33, 0.22, 0.12, 0.07],
     /** seconds between decisions */
-    thinkInterval: [0.95, 0.72, 0.56, 0.42, 0.3, 0.22, 0.16, 0.12, 0.09, 0.06],
+    thinkInterval: [0.95, 0.72, 0.56, 0.42, 0.32, 0.24, 0.18, 0.13, 0.09, 0.06],
     /** aim error radius (world units) at 10 units of distance; each level ~20% tighter than the last */
-    aimError: [13, 9.2, 6.4, 4.4, 2.8, 1.85, 1.2, 0.78, 0.48, 0.28],
+    aimError: [13, 9.2, 6.4, 4.4, 3.1, 2.1, 1.4, 0.9, 0.48, 0.28],
     /** 0..1, how well the bot leads moving targets */
-    lead: [0, 0.05, 0.15, 0.28, 0.42, 0.57, 0.72, 0.85, 0.95, 1],
+    lead: [0, 0.05, 0.15, 0.28, 0.38, 0.52, 0.66, 0.8, 0.95, 1],
     /** max aim rotation speed (radians/sec); each level ~23% faster than the last */
-    turnSpeed: [1.1, 1.7, 2.5, 3.7, 5.8, 8.2, 11.5, 16, 22, 30],
+    turnSpeed: [1.1, 1.7, 2.5, 3.7, 5.3, 7.4, 10.3, 14.4, 22, 30],
     /** extra random delay between taps with semi-auto guns */
-    tapDelay: [1.2, 0.85, 0.6, 0.4, 0.23, 0.14, 0.08, 0.04, 0.015, 0],
+    tapDelay: [1.2, 0.85, 0.6, 0.4, 0.26, 0.17, 0.1, 0.05, 0.015, 0],
     /** 0..1 chance of standing still for the instant of a semi-auto shot at range (moving adds spread) */
     plantToShoot: [0, 0, 0, 0, 0.05, 0.2, 0.4, 0.6, 0.8, 1],
     /** 0..1 chance per decision of standing still while firing an automatic at range (tighter spread) */
     burstPlant: [0, 0, 0, 0, 0.05, 0.12, 0.22, 0.34, 0.5, 0.65],
     /** extra aim error (fraction) for a moment after getting hit: beginners panic, experts don't flinch */
-    panic: [1.5, 1.2, 0.9, 0.6, 0.36, 0.24, 0.14, 0.07, 0.02, 0],
+    panic: [1.5, 1.2, 0.9, 0.6, 0.42, 0.3, 0.19, 0.1, 0.02, 0],
     /** 0..1 chance per decision of freezing up in a fight and not shooting until the next decision */
     hesitation: [0.35, 0.25, 0.15, 0.08, 0.03, 0, 0, 0, 0, 0],
     /**
@@ -119,15 +123,15 @@ const LEVEL_TABLE = {
      */
     adapt: [0, 0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.82, 0.92, 1],
     /** how far the bot notices enemies */
-    sight: [14, 19, 24, 29, 35, 40, 45, 50, 56, 62],
+    sight: [14, 19, 24, 29, 34, 38, 43, 48, 56, 62],
 
     // --- movement in fights --------------------------------------------------------
     /** 0..1 chance per check of noticing and sidestepping a bullet */
-    dodge: [0, 0, 0, 0.06, 0.16, 0.3, 0.48, 0.68, 0.88, 1],
+    dodge: [0, 0, 0, 0.06, 0.13, 0.25, 0.41, 0.6, 0.88, 1],
     /** 0..1 chance of noticing an enemy grenade and running */
-    grenadeSense: [0, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.87, 0.96, 1],
+    grenadeSense: [0, 0.05, 0.15, 0.3, 0.4, 0.54, 0.68, 0.82, 0.96, 1],
     /** how hard the bot strafes while shooting (0..1) */
-    strafe: [0, 0.12, 0.25, 0.4, 0.55, 0.68, 0.8, 0.9, 0.97, 1],
+    strafe: [0, 0.12, 0.25, 0.4, 0.5, 0.62, 0.74, 0.85, 0.97, 1],
     /** multiplier on time between strafe direction changes (lower = jukier) */
     strafePeriod: [2.5, 2.05, 1.72, 1.46, 1.25, 1.07, 0.92, 0.8, 0.68, 0.58],
     /** 0..1, how well the bot keeps its gun's ideal fighting distance */
@@ -147,7 +151,7 @@ const LEVEL_TABLE = {
     /** 0..1 chance per decision of throwing when there's a good grenade opportunity */
     throwChance: [0, 0, 0, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45],
     /** 0..1 chance per decision of ducking behind nearby cover to reload or heal mid-fight */
-    coverUse: [0, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.87, 0.95, 1],
+    coverUse: [0, 0.05, 0.15, 0.3, 0.4, 0.53, 0.67, 0.8, 0.95, 1],
     /** 0..1, how readily the bot closes in on a hurt enemy when it's in better shape */
     rush: [0, 0, 0.05, 0.15, 0.28, 0.42, 0.57, 0.72, 0.87, 1],
     /** 0..1 chance of stepping back out of reach while its own swing recovers */
@@ -162,7 +166,7 @@ const LEVEL_TABLE = {
      * 0..1, how much the bot reads its opponents: their real armor and guns, picking the distance where its
      * own guns beat theirs, punishing reloads and heals, how many are in their squad, and grenades
      */
-    counterplay: [0, 0, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1],
+    counterplay: [0, 0, 0.05, 0.15, 0.25, 0.4, 0.54, 0.7, 0.9, 1],
 
     // --- survival --------------------------------------------------------------------
     /** health below which the bot heals when safe */
@@ -550,7 +554,7 @@ function containerProfile(
     return out;
 }
 
-function isLootContainer(o: Obstacle): boolean {
+export function isLootContainer(o: Obstacle): boolean {
     if (!isBreakable(o) && !isAirdropLoot(o)) return false;
     return (obstacleDef(o)?.loot.length ?? 0) > 0;
 }
@@ -906,6 +910,34 @@ const PING_TO_CALL: Record<string, CallType> = {
  * Everything squads share: pings and team emotes (from humans and bots alike), where
  * teammates have seen enemies, and who each bot is shooting at.
  */
+/** Ids given up on for a while: each repeat failure waits longer before trying again. */
+class IgnoreList {
+    private until = new Map<number, number>();
+    private fails = new Map<number, number>();
+    constructor(private clock: () => number) {}
+    add(id: number) {
+        const n = (this.fails.get(id) ?? 0) + 1;
+        this.fails.set(id, n);
+        this.until.set(id, this.clock() + 25 * 2 ** (n - 1));
+    }
+    has(id: number) {
+        const t = this.until.get(id);
+        if (t === undefined) return false;
+        if (t > this.clock()) return true;
+        this.until.delete(id);
+        return false;
+    }
+}
+
+/** A flight of stairs: walk from `top` (surface) along `dir` through `box` to reach `bottom` (underground). */
+interface Stairway {
+    top: Vec2;
+    bottom: Vec2;
+    dir: Vec2;
+    box: { min: Vec2; max: Vec2 };
+    structure: Structure;
+}
+
 export class SquadComms {
     time = 0;
     /** what every bot is currently fighting, for focus fire */
@@ -920,6 +952,39 @@ export class SquadComms {
     plans = new Map<number, SquadPlan>();
     /** loot containers bots are heading over to explore, so they spread out instead of converging */
     exploring = new Map<number, Player>();
+    /** building -> the bot sweeping it (looting it out room by room), so bots spread over more buildings */
+    sweeps = new Map<Building, Player>();
+    private _stairs?: Stairway[];
+    /** every flight of stairs between the surface and the cellars/bunkers below */
+    stairways(game: Game) {
+        if (!this._stairs) {
+            this._stairs = [];
+            for (const st of game.map.structures) {
+                for (const s of st.stairs) {
+                    if (s.lootOnly) continue;
+                    const half = v2.mul(v2.sub(s.collision.max, s.collision.min), 0.5);
+                    const len = Math.abs(s.downDir.x) * half.x + Math.abs(s.downDir.y) * half.y + 1.4;
+                    this._stairs.push({
+                        top: v2.sub(s.center, v2.mul(s.downDir, len)),
+                        bottom: v2.add(s.center, v2.mul(s.downDir, len)),
+                        dir: s.downDir,
+                        box: s.collision,
+                        structure: st,
+                    });
+                }
+            }
+        }
+        return this._stairs;
+    }
+    private _locks?: Building[];
+    /** buildings with a vault/cell behind a door opened by a switch puzzle or a button (club, bathhouse, police) */
+    lockBuildings(game: Game) {
+        this._locks ??= game.map.buildings.filter((b) =>
+            b.hasPuzzle
+            || b.childObjects.some((o) => o.__type === ObjectType.Obstacle && !!o.button?.useType)
+        );
+        return this._locks;
+    }
     /** recent gunshots: shooter -> where and when they last fired */
     gunfire = new Map<Player, { pos: Vec2; time: number }>();
     /** most players alive at once this game (for how far into the game we are) */
@@ -1131,6 +1196,9 @@ type Intent =
     | "crate"
     | "wander";
 
+/** what we do up on the surface: from a cellar we head out the stairs first */
+const SURFACE_INTENTS = new Set<Intent>(["zone", "gift", "support", "rally", "airdrop", "plan", "hunt"]);
+
 class OfflineBot {
     skill: BotSkill;
 
@@ -1140,8 +1208,15 @@ class OfflineBot {
     lootTarget?: Loot;
     crateTarget?: Obstacle;
     crateTimer = 0;
+    /** a building whose switches/buttons we're working to get at its locked-up containers */
+    lockBld?: Building;
+    /** the stairs we're taking to get to the other floor */
+    stairway?: Stairway;
+    stairUsedAt = 0;
     /** free spot next to the crate we're breaking, where a swing reaches it */
     crateStand?: Vec2;
+    /** the building we're looting out: every container broken, everything we want picked up */
+    sweep?: Building;
     /** a loot container further out we're heading for when there's nothing to grab nearby */
     exploreTarget?: Obstacle;
     exploreRetry = 0;
@@ -1149,7 +1224,8 @@ class OfflineBot {
     clearTarget?: Obstacle;
     clearSince = 0;
     reviveTarget?: Player;
-    ignored = new Set<number>();
+    /** containers/loot we gave up on; retried later in case the way opened up (a door, a teammate moved) */
+    ignored = new IgnoreList(() => this.comms.time);
     lootTimer = 0;
     /** grabbing a weapon mid fight because we have nothing to shoot with */
     urgentLoot = false;
@@ -2191,6 +2267,7 @@ class OfflineBot {
     pickLoot(gunsOnly = false) {
         const p = this.player;
         const sk = this.skill;
+        this.updateSweep();
         if (
             this.lootTarget
             && (this.lootTarget.destroyed || this.lootValue(this.lootTarget) <= 0 || this.isOthersLoot(this.lootTarget)
@@ -2263,8 +2340,10 @@ class OfflineBot {
         for (const o of objs) {
             if (o.__type !== ObjectType.Obstacle || o === this.crateTarget) continue;
             if (!util.sameLayer(o.layer, p.layer) || this.ignored.has(o.__id)) continue;
-            if (v2.distance(p.pos, o.pos) > crateRange || !isLootContainer(o)) continue;
-            const score = this.scoreCrate(o, noGun);
+            const mine = !!this.sweep && o.parentBuilding === this.sweep;
+            if ((v2.distance(p.pos, o.pos) > crateRange && !mine) || !isLootContainer(o)) continue;
+            // the building we're sweeping first; one someone else is sweeping, only if it's really worth it
+            const score = this.scoreCrate(o, noGun) + (mine ? 18 : this.sweptByOther(o) ? -20 : 0);
             if (score <= bestCrateScore || this.isOthersCrate(o) || this.zoneUnsafe(o.pos)) continue;
             bestCrateScore = score;
             bestCrate = o;
@@ -2307,8 +2386,8 @@ class OfflineBot {
         if (
             cur
             && (cur.dead || this.ignored.has(cur.__id) || this.zoneUnsafe(cur.pos)
-                // close enough for the normal loot/crate logic to take it from here
-                || v2.distance(cur.pos, p.pos) < sk.crateRange * 0.8)
+                // close enough (and on our floor) for the normal loot/crate logic to take it from here
+                || (util.sameLayer(cur.layer, p.layer) && v2.distance(cur.pos, p.pos) < sk.crateRange * 0.8))
         ) {
             release();
         }
@@ -2337,23 +2416,30 @@ class OfflineBot {
         const sk = this.skill;
         const comms = this.comms;
         const containers: Obstacle[] = [];
+        // cellars and bunkers too (or the surface, from below), counting the walk by way of the stairs
+        const otherFloor = p.layer < 2;
         for (const o of this.game.grid.intersectCollider(collider.createCircle(p.pos, range))) {
-            if (o.__type !== ObjectType.Obstacle || !util.sameLayer(o.layer, p.layer)) continue;
+            if (o.__type !== ObjectType.Obstacle) continue;
+            if (!util.sameLayer(o.layer, p.layer) && !(otherFloor && o.layer < 2)) continue;
             if (this.ignored.has(o.__id) || !isLootContainer(o)) continue;
             containers.push(o);
         }
         let best: Obstacle | undefined;
         let bestScore = -Infinity;
         for (const o of containers) {
-            const d = v2.distance(o.pos, p.pos);
-            if (d < sk.crateRange * 0.8 || d > range) continue;
+            const same = util.sameLayer(o.layer, p.layer);
+            const route = same ? undefined : this.stairRoute(o.pos, o.layer);
+            if (!same && !route) continue;
+            const d = route ? route.dist : v2.distance(o.pos, p.pos);
+            if ((same && d < sk.crateRange * 0.8) || d > range) continue;
             const claimer = comms.exploring.get(o.__id);
             if (claimer && claimer !== p && !claimer.dead) continue;
+            if (this.sweptByOther(o)) continue;
             if (this.zoneUnsafe(o.pos)) continue;
             // a cluster of crates (a building, a crate yard) is worth the walk
             let cluster = 0;
             for (const other of containers) {
-                if (other !== o && v2.distance(other.pos, o.pos) < 10) cluster++;
+                if (other !== o && other.layer === o.layer && v2.distance(other.pos, o.pos) < 10) cluster++;
             }
             let score = Math.min(cluster, 5) * 5 - d * 0.6 - o.health / 25 + (o === cur ? 6 : 0);
             // and what's likely inside, for what we need (a gun locker when unarmed, a chest any time)
@@ -2489,7 +2575,86 @@ class OfflineBot {
         if (value <= 0) return 0;
         const dist = v2.distance(this.player.pos, loot.pos);
         if (!this.skill.smartLoot) return 50 - dist; // dumb bots: closest useful thing
-        return value - dist * 1.2;
+        // finish the building we're in before wandering off for something across the street
+        const here = this.sweep && this.inBuilding(this.sweep, loot.pos, loot.layer) ? 12 : 0;
+        return value - dist * 1.2 + here;
+    }
+
+    /** True if a spot is inside a building's footprint (on its floor). */
+    inBuilding(b: Building, pos: Vec2, layer: number): boolean {
+        if (!util.sameLayer(layer, b.layer)) return false;
+        const min = v2.add(b.bounds.min, b.pos);
+        const max = v2.add(b.bounds.max, b.pos);
+        return pos.x > min.x && pos.x < max.x && pos.y > min.y && pos.y < max.y;
+    }
+
+    /** A building (this container's own, or one around it) where pressing something opens the way to it. */
+    lockFor(o: Obstacle): Building | undefined {
+        const own = o.parentBuilding;
+        if (own && this.unlockStep(own)) return own;
+        for (const b of this.comms.lockBuildings(this.game)) {
+            if (b !== own && this.inBuilding(b, o.pos, o.layer) && this.unlockStep(b)) return b;
+        }
+        return undefined;
+    }
+
+    /** Containers in a building we haven't opened yet (and can get at). */
+    sweepLeft(b: Building): Obstacle[] {
+        const p = this.player;
+        const left: Obstacle[] = [];
+        for (const o of b.childObjects) {
+            if (o.__type !== ObjectType.Obstacle || o.dead || this.ignored.has(o.__id)) continue;
+            if (!util.sameLayer(o.layer, p.layer) || !isLootContainer(o)) continue;
+            left.push(o);
+        }
+        return left;
+    }
+
+    /** Someone else is already sweeping the building this container is in. */
+    sweptByOther(o: Obstacle): boolean {
+        const b = o.parentBuilding;
+        if (!b) return false;
+        const by = this.comms.sweeps.get(b);
+        return !!by && by !== this.player && !by.dead && !by.downed;
+    }
+
+    /**
+     * Keeps track of the building we're looting out: picks one up when we start on a container inside it,
+     * and lets it go once there's nothing left in it for us (or we've been pulled away).
+     */
+    updateSweep() {
+        const p = this.player;
+        const comms = this.comms;
+        const release = () => {
+            if (this.sweep && comms.sweeps.get(this.sweep) === p) comms.sweeps.delete(this.sweep);
+            this.sweep = undefined;
+        };
+        if (!this.skill.smartLoot || p.downed) return release();
+        const b = this.sweep;
+        if (b) {
+            const far = v2.distance(p.pos, v2.add(b.pos, v2.mul(v2.add(b.bounds.min, b.bounds.max), 0.5))) > 60;
+            let wanted = false;
+            if (!this.sweepLeft(b).length) {
+                const min = v2.add(b.bounds.min, b.pos);
+                const max = v2.add(b.bounds.max, b.pos);
+                for (const o of this.game.grid.intersectCollider(collider.createAabb(min, max))) {
+                    if (o.__type !== ObjectType.Loot || o.destroyed || this.ignored.has(o.__id)) continue;
+                    if (this.inBuilding(b, o.pos, o.layer) && this.lootValue(o) > 0 && !this.isOthersLoot(o)) {
+                        wanted = true;
+                        break;
+                    }
+                }
+                if (!wanted) return release();
+            }
+            if (far || this.zoneUnsafe(p.pos)) return release();
+            return;
+        }
+        // starting on a container in a building nobody else is sweeping: take the building on
+        const start = this.crateTarget?.parentBuilding ?? this.exploreTarget?.parentBuilding;
+        if (start && !comms.sweeps.has(start) && this.sweepLeft(start).length) {
+            this.sweep = start;
+            comms.sweeps.set(start, p);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -2829,10 +2994,22 @@ class OfflineBot {
             move = this.goToLoot(dt);
         } else if (intent === "crate" && this.crateTarget) {
             this.crateTimer += dt;
-            const hit = this.smash(this.crateTarget);
+            // walled off behind a locked door (the club's hidden vault, jail cells): press what opens it
+            if (!this.lockBld && this.goalWalledOff) this.lockBld = this.lockFor(this.crateTarget);
+            const step = this.lockBld ? this.unlockStep(this.lockBld) : undefined;
+            if (!step) this.lockBld = undefined;
+            const hit = step ? undefined : this.smash(this.crateTarget);
             const stand = this.crateStand ?? this.crateTarget.pos;
-            if (hit) {
+            if (step) {
+                // no giving up while the door is opening: it takes a few seconds
+                this.crateTimer = Math.min(this.crateTimer, 8);
+                this.deadEndTime = 0;
+                if (step === "wait") move = this.moveTo(stand, dt);
+                else move = this.pressButton(step, dt);
+            } else if (hit) {
                 aim = hit.aim;
+                // pressed up against it but every swing lands on a wall: don't spend long on it
+                if (hit.blocked && v2.distance(p.pos, stand) < 1) this.crateTimer += dt * 4;
                 // at the spot but the swing still falls short: lean in
                 move = hit.move ?? (v2.distance(p.pos, stand) < 1 ? hit.aim : this.moveTo(stand, dt));
             } else {
@@ -2858,7 +3035,7 @@ class OfflineBot {
             }
             // nobody follows anyone: bots explore on their own
             if (this.exploreTarget && !this.exploreTarget.dead) {
-                move = this.moveTo(this.exploreTarget.pos, dt);
+                move = this.moveToward(this.exploreTarget.pos, this.exploreTarget.layer, dt);
                 // can't get there from here
                 if (this.deadEndTime > 1.5) {
                     this.ignored.add(this.exploreTarget.__id);
@@ -2867,6 +3044,15 @@ class OfflineBot {
             } else {
                 move = this.moveTo(v2.add(p.pos, v2.mul(this.wanderDir, 15)), dt);
             }
+        }
+        // down in a cellar/bunker with business up top (the zone, a hunt, nothing left to loot): out the stairs
+        if (
+            (p.layer & 1) === 1
+            && (SURFACE_INTENTS.has(intent) || (intent === "wander" && !this.exploreTarget))
+        ) {
+            const up = (this.comms.time - this.stairUsedAt < 1 ? this.stairway : undefined)
+                ?? this.stairRoute(p.pos, 0)?.s;
+            if (up) move = this.moveToward(up.top, 0, dt);
         }
 
         // busy with something more important (the zone, a revive, a pickup) but an enemy is in view: keep shooting
@@ -4187,7 +4373,7 @@ class OfflineBot {
      * the swing hits a circle in front of the player, so we step in until that circle touches it.
      * Returns undefined while still far away (the caller paths there).
      */
-    smash(o: Obstacle): { aim: Vec2; move: Vec2 | undefined } | undefined {
+    smash(o: Obstacle): { aim: Vec2; move: Vec2 | undefined; blocked: boolean } | undefined {
         const p = this.player;
         const meleeDef = GameObjectDefs.typeToDefSafe(p.weapons[WeaponSlot.Melee].type) as MeleeDef | undefined;
         const offset = meleeDef?.attack ? meleeDef.attack.offset.x : 1.35;
@@ -4196,9 +4382,22 @@ class OfflineBot {
         if (!near) return undefined;
         // aim at the closest point of the obstacle rather than its center
         const fallback = v2.normalizeSafe(v2.sub(o.pos, p.pos), v2.create(1, 0));
-        const dir = v2.normalizeSafe(v2.neg(near.dir), fallback);
-        const swingPos = v2.add(p.pos, v2.mul(dir, offset));
-        const inReach = !!collider.intersectCircle(o.collider, swingPos, rad * 0.8);
+        const base = v2.normalizeSafe(v2.neg(near.dir), fallback);
+        // a swing only damages whatever it overlaps most: in a corner the wall soaks it up, so find an angle
+        // where the target is what gets hit
+        let dir = base;
+        let inReach = false;
+        let blocked = false;
+        for (const turn of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8]) {
+            const d = turn ? v2.rotate(base, turn) : base;
+            const swing = this.swingHits(o, v2.add(p.pos, v2.mul(d, offset)), rad);
+            if (swing === "hit") {
+                dir = d;
+                inReach = true;
+                break;
+            }
+            if (swing === "blocked") blocked = true;
+        }
         this.smashAt = this.comms.time;
         if (p.curWeapIdx !== WeaponSlot.Melee) {
             this.inputs.push(Input.EquipMelee);
@@ -4207,7 +4406,22 @@ class OfflineBot {
             this.shootStart = true;
         }
         // out of reach: let the caller path there rather than walking straight into whatever is in between
-        return { aim: dir, move: inReach ? v2.create(0, 0) : undefined };
+        return { aim: dir, move: inReach ? v2.create(0, 0) : undefined, blocked: !inReach && blocked };
+    }
+
+    /** Whether a melee swing centered at pos would land on o, or something else would take the hit. */
+    swingHits(o: Obstacle, pos: Vec2, rad: number): "hit" | "blocked" | "miss" {
+        // a little short of full reach so a step doesn't put it out of range; pens compared like the server does
+        if (!collider.intersectCircle(o.collider, pos, rad * 0.8)) return "miss";
+        const mine = collider.intersectCircle(o.collider, pos, rad)!;
+        const layer = this.player.layer & 1;
+        for (const x of this.nearObstacles) {
+            if (x === o || x.dead || x.isSkin || x.height < GameConfig.player.meleeHeight) continue;
+            if (!util.sameLayer(x.layer, layer)) continue;
+            const res = collider.intersectCircle(x.collider, pos, rad);
+            if (res && res.pen >= mine.pen) return "blocked";
+        }
+        return "hit";
     }
 
     /** First breakable obstacle directly in front of us. */
@@ -4246,6 +4460,67 @@ class OfflineBot {
         }
     }
 
+    /**
+     * The next switch/button to press to open a building's locked door (a puzzle vault, jail cells), "wait" while
+     * it's solving/opening, or undefined if there's nothing (left) to open.
+     */
+    unlockStep(b: Building): Obstacle | "wait" | undefined {
+        const p = this.player;
+        const usable = (o: Obstacle) =>
+            !o.dead && !!o.button?.canUse && !o.button.onOff && !!util.sameLayer(o.layer, p.layer)
+            && v2.distance(o.pos, p.pos) < 60;
+        const pz = b.puzzle;
+        const def = b.hasPuzzle && pz ? MapObjectDefs.typeToDef(b.type, "building").puzzle : undefined;
+        if (pz && def) {
+            let door: Obstacle | undefined;
+            for (const o of b.childObjects) {
+                if (o.__type === ObjectType.Obstacle && o.type === def.completeUseType) door = o;
+            }
+            if (door && !door.dead && !door.door?.open) {
+                if (pz.solved || pz.resetTicker > 0) return "wait";
+                const name = this.game.map.woodsMode && def.name === "bunker_eye_02" ? "bunker_eye_02_woods" : def.name;
+                const code = Puzzles[name];
+                if (code) {
+                    // someone fumbled the order: it resets by itself
+                    if (pz.inputCode.some((c, i) => c !== code[i])) return "wait";
+                    const next = code[pz.inputCode.length];
+                    for (const o of b.childObjects) {
+                        if (o.__type === ObjectType.Obstacle && o.puzzlePiece === next && usable(o)) return o;
+                    }
+                    return "wait";
+                }
+            }
+        }
+        // a button wired to doors that are still shut (a police station's cells)
+        for (const o of b.childObjects) {
+            if (o.__type !== ObjectType.Obstacle || !o.button?.useType || o.isPuzzlePiece) continue;
+            const type = o.button.useType;
+            let shut = false;
+            let opening = false;
+            for (const d of b.childObjects) {
+                if (d.__type !== ObjectType.Obstacle || d.type !== type || !d.isDoor || d.dead || d.door?.open) {
+                    continue;
+                }
+                if (d.delayedDoorTicker > 0) opening = true;
+                else shut = true;
+            }
+            if (opening) return "wait";
+            if (shut && usable(o)) return o;
+        }
+        return undefined;
+    }
+
+    /** Walks up to a switch and presses it. */
+    pressButton(btn: Obstacle, dt: number) {
+        const p = this.player;
+        const res = collider.intersectCircle(btn.collider, p.pos, btn.interactionRad + p.rad);
+        if (res && this.doorTimer <= this.comms.time) {
+            this.inputs.push(Input.Use);
+            this.doorTimer = this.comms.time + 0.5;
+        }
+        return res ? v2.create(0, 0) : this.moveTo(btn.pos, dt);
+    }
+
     /** Opens closed doors we're walking into. */
     useDoors() {
         const p = this.player;
@@ -4267,6 +4542,8 @@ class OfflineBot {
         if (o.dead || !o.collidable || !util.sameLayer(o.layer, this.player.layer)) return false;
         // closed doors are fine (we open them); an open door sticks out beside the doorway like a wall
         if (o.isDoor && o.door?.canUse && !o.door.locked) return o.door.open;
+        // a door counting down to open (a bank vault): wait at it rather than treat it as a wall
+        if (o.isDoor && o.delayedDoorTicker > 0 && !o.door?.open) return false;
         return true;
     }
 
@@ -4287,6 +4564,57 @@ class OfflineBot {
     }
 
     /** Direction to walk to reach `goal`: straight if the way is clear, otherwise along an A* path. */
+    /** The best stairs for getting from where we are to `goal` on the other floor, and how far that way is. */
+    stairRoute(goal: Vec2, layer: number): { s: Stairway; dist: number } | undefined {
+        const p = this.player;
+        const down = (layer & 1) === 1;
+        let best: { s: Stairway; dist: number } | undefined;
+        for (const s of this.comms.stairways(this.game)) {
+            const entry = down ? s.top : s.bottom;
+            const exit = down ? s.bottom : s.top;
+            const dEntry = v2.distance(p.pos, entry);
+            if (dEntry > 160) continue;
+            const dist = dEntry + v2.distance(exit, goal) + 4;
+            if (!best || dist < best.dist) best = { s, dist };
+        }
+        return best;
+    }
+
+    /** Heads for a spot that may be on the other floor (a cellar, a bunker), by way of the stairs. */
+    moveToward(goal: Vec2, layer: number, dt: number): Vec2 {
+        const p = this.player;
+        // a trip that was dropped a while ago: pick the stairs afresh
+        if (this.comms.time - this.stairUsedAt > 1 && p.layer < 2) this.stairway = undefined;
+        this.stairUsedAt = this.comms.time;
+        const down = (layer & 1) === 1;
+        if (p.layer >= 2) {
+            // on the stairs: keep walking through to the end we want
+            const s = this.stairway ?? this.stairsHere();
+            if (!s) return this.moveTo(goal, dt);
+            this.stairway = s;
+            return down ? s.dir : v2.neg(s.dir);
+        }
+        if ((p.layer & 1) === (layer & 1)) {
+            this.stairway = undefined;
+            return this.moveTo(goal, dt);
+        }
+        if (!this.stairway) this.stairway = this.stairRoute(goal, layer)?.s;
+        const s = this.stairway;
+        if (!s) return this.moveTo(goal, dt);
+        const entry = down ? s.top : s.bottom;
+        if (v2.distance(p.pos, entry) > 1) return this.moveTo(entry, dt);
+        return down ? s.dir : v2.neg(s.dir);
+    }
+
+    /** The stairs we're standing on. */
+    stairsHere(): Stairway | undefined {
+        const p = this.player;
+        for (const s of this.comms.stairways(this.game)) {
+            if (coldet.testCircleAabb(p.pos, p.rad, s.box.min, s.box.max)) return s;
+        }
+        return undefined;
+    }
+
     moveTo(goal: Vec2, dt: number): Vec2 {
         const p = this.player;
         this.pathTimer -= dt;

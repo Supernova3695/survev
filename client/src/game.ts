@@ -1057,6 +1057,34 @@ export class Game {
         this.m_renderer.resize(this.m_map, this.m_camera);
     }
 
+    /**
+     * Killfeed line when a death wipes out a whole team: the faction in 50v50 / 25v25v25v25,
+     * the squad (or duo) in normal team modes. Solo deaths are already in the feed.
+     */
+    addEliminationFeed(targetId: number, activeTeamId: number, killerTeamId: number) {
+        const wiped = this.m_playerBarn.recordKill(targetId);
+        const t = (key: string, fallback: string) => this.m_localization.translate(key) || fallback;
+        if (this.m_map.factionMode) {
+            if (wiped.teamId === undefined) return;
+            const teamKey =
+                ["game-red-team", "game-blue-team", "game-green-team", "game-orange-team"][wiped.teamId - 1];
+            const teamName = (teamKey && this.m_localization.translate(teamKey)) || `Team ${wiped.teamId}`;
+            const text = t("game-feed-team-eliminated", "{team} was eliminated").replace("{team}", teamName);
+            const color = helpers.colorToHexString(this.m_playerBarn.getTeamColor(wiped.teamId));
+            this.m_ui2Manager.addKillFeedMessage(text, color);
+        } else if (this.teamMode > TeamMode.Solo && wiped.groupId !== undefined) {
+            const ids = this.m_playerBarn.groupInfo[wiped.groupId]?.playerIds ?? [targetId];
+            const name = helpers.htmlEscape(this.m_playerBarn.getPlayerName(ids[0], this.m_activeId, true));
+            const text = (this.teamMode == TeamMode.Duo
+                ? t("game-feed-duo-eliminated", "{name}'s duo was eliminated")
+                : t("game-feed-squad-eliminated", "{name}'s squad was eliminated"))
+                .replace("{name}", name);
+            const targetTeamId = this.m_playerBarn.getPlayerInfo(targetId).teamId;
+            const color = this.m_ui2Manager.getKillFeedColor(activeTeamId, targetTeamId, killerTeamId, false);
+            this.m_ui2Manager.addKillFeedMessage(text, color);
+        }
+    }
+
     m_processGameUpdate(msg: net.UpdateMsg) {
         // Latency determination
         // calculate this before the rest of this function
@@ -1395,6 +1423,7 @@ export class Game {
                 );
                 this.m_ui2Manager.addKillFeedMessage(killText, killColor);
                 if (msg.killed) {
+                    this.addEliminationFeed(msg.targetId, activeTeamId, killerInfo.teamId);
                     this.m_playerBarn.addDeathEffect(
                         msg.targetId,
                         msg.killerId,
