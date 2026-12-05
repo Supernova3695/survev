@@ -1208,11 +1208,22 @@ class OfflineBot {
     lootTarget?: Loot;
     crateTarget?: Obstacle;
     crateTimer = 0;
+    /** time already spent on each container: switching back and forth doesn't start the clock over */
+    crateSpent = new Map<number, number>();
     /** a building whose switches/buttons we're working to get at its locked-up containers */
     lockBld?: Building;
     /** the stairs we're taking to get to the other floor */
     stairway?: Stairway;
     stairUsedAt = 0;
+    /** which way the stairs trip is headed */
+    stairDown = false;
+    /** the stairs we came down: a known way back up */
+    cameVia?: Stairway;
+    /** stairs we couldn't get to from where we were */
+    badStairs = new Map<Stairway, number>();
+    /** closest we've got to the stairs we're heading for, and when that last improved */
+    stairBest = Infinity;
+    stairBestAt = 0;
     /** free spot next to the crate we're breaking, where a swing reaches it */
     crateStand?: Vec2;
     /** the building we're looting out: every container broken, everything we want picked up */
@@ -2354,7 +2365,7 @@ class OfflineBot {
             if (stand) {
                 this.crateTarget = bestCrate;
                 this.crateStand = stand;
-                this.crateTimer = 0;
+                this.crateTimer = this.crateSpent.get(bestCrate.__id) ?? 0;
             } else {
                 this.ignored.add(bestCrate.__id);
             }
@@ -3002,7 +3013,8 @@ class OfflineBot {
             const stand = this.crateStand ?? this.crateTarget.pos;
             if (step) {
                 // no giving up while the door is opening: it takes a few seconds
-                this.crateTimer = Math.min(this.crateTimer, 8);
+                if (step === "wait") this.crateTimer -= dt * 0.6;
+                else this.crateTimer = Math.min(this.crateTimer, 8);
                 this.deadEndTime = 0;
                 if (step === "wait") move = this.moveTo(stand, dt);
                 else move = this.pressButton(step, dt);
@@ -3015,7 +3027,9 @@ class OfflineBot {
             } else {
                 move = this.moveTo(stand, dt);
             }
+            this.crateSpent.set(this.crateTarget.__id, this.crateTimer);
             if (this.crateTimer > 15 || (!hit?.move && this.deadEndTime > 1)) {
+                this.crateSpent.delete(this.crateTarget.__id);
                 this.ignored.add(this.crateTarget.__id);
                 this.crateTarget = undefined;
             }
@@ -3054,6 +3068,15 @@ class OfflineBot {
                 ?? this.stairRoute(p.pos, 0)?.s;
             if (up) move = this.moveToward(up.top, 0, dt);
         }
+        // partway up/down the stairs: finish the trip rather than turn back at the midpoint (we switch floors there)
+        const s = this.stairway;
+        if (
+            s && p.layer >= 2 && this.comms.time - this.stairUsedAt < 1
+            && intent !== "fight" && intent !== "chase" && intent !== "retreat"
+        ) {
+            move = this.stairDown ? s.dir : v2.neg(s.dir);
+            this.stairUsedAt = this.comms.time;
+        }
 
         // busy with something more important (the zone, a revive, a pickup) but an enemy is in view: keep shooting
         if (target && this.targetVisible && intent !== "fight" && intent !== "retreat" && intent !== "crawl") {
@@ -3080,7 +3103,8 @@ class OfflineBot {
         this.goalDir = v2.normalizeSafe(move, v2.create(0, 0));
         // feelers ignore whatever we're deliberately walking into
         const smashing = this.clearTarget ?? this.crateTarget;
-        this.moveDir = this.unstuckTimer > 0 ? this.goalDir : this.steer(this.goalDir, smashing);
+        // on the stairs the feelers see walls of the floor we're leaving (we switch floors halfway): walk straight
+        this.moveDir = this.unstuckTimer > 0 || p.layer >= 2 ? this.goalDir : this.steer(this.goalDir, smashing);
 
         // aim: look where we're going when not fighting; turn speed is limited by skill
         if (this.throwPlan) aim = v2.normalizeSafe(v2.sub(this.throwPlan.at, p.pos), this.aimDir);
@@ -4541,7 +4565,11 @@ class OfflineBot {
     isBlocking(o: Obstacle) {
         if (o.dead || !o.collidable || !util.sameLayer(o.layer, this.player.layer)) return false;
         // closed doors are fine (we open them); an open door sticks out beside the doorway like a wall
-        if (o.isDoor && o.door?.canUse && !o.door.locked) return o.door.open;
+        if (o.isDoor && o.door?.canUse && !o.door.locked) {
+            // a one-way door (bunker labs) only opens from its side: from the other it's a wall until it opens
+            if (!o.door.open && o.door.openOneWay && o.getPlayerSide(this.player) !== o.door.openOneWay) return true;
+            return o.door.open;
+        }
         // a door counting down to open (a bank vault): wait at it rather than treat it as a wall
         if (o.isDoor && o.delayedDoorTicker > 0 && !o.door?.open) return false;
         return true;
@@ -4569,7 +4597,14 @@ class OfflineBot {
         const p = this.player;
         const down = (layer & 1) === 1;
         let best: { s: Stairway; dist: number } | undefined;
+        const now = this.comms.time;
+        // back up the way we came: we know we can get there
+        const came = this.cameVia;
+        if (!down && came && (this.badStairs.get(came) ?? 0) < now && v2.distance(p.pos, came.bottom) < 160) {
+            return { s: came, dist: v2.distance(p.pos, came.bottom) + v2.distance(came.top, goal) + 4 };
+        }
         for (const s of this.comms.stairways(this.game)) {
+            if ((this.badStairs.get(s) ?? 0) > now) continue;
             const entry = down ? s.top : s.bottom;
             const exit = down ? s.bottom : s.top;
             const dEntry = v2.distance(p.pos, entry);
@@ -4587,22 +4622,39 @@ class OfflineBot {
         if (this.comms.time - this.stairUsedAt > 1 && p.layer < 2) this.stairway = undefined;
         this.stairUsedAt = this.comms.time;
         const down = (layer & 1) === 1;
+        const now = this.comms.time;
+        this.stairDown = down;
         if (p.layer >= 2) {
             // on the stairs: keep walking through to the end we want
             const s = this.stairway ?? this.stairsHere();
             if (!s) return this.moveTo(goal, dt);
             this.stairway = s;
+            if (down) this.cameVia = s;
             return down ? s.dir : v2.neg(s.dir);
         }
         if ((p.layer & 1) === (layer & 1)) {
             this.stairway = undefined;
             return this.moveTo(goal, dt);
         }
-        if (!this.stairway) this.stairway = this.stairRoute(goal, layer)?.s;
+        if (!this.stairway) {
+            this.stairway = this.stairRoute(goal, layer)?.s;
+            this.stairBest = Infinity;
+            this.stairBestAt = now;
+        }
         const s = this.stairway;
         if (!s) return this.moveTo(goal, dt);
         const entry = down ? s.top : s.bottom;
-        if (v2.distance(p.pos, entry) > 1) return this.moveTo(entry, dt);
+        const d = v2.distance(p.pos, entry);
+        if (d < this.stairBest - 1) {
+            this.stairBest = d;
+            this.stairBestAt = now;
+        } else if (now - this.stairBestAt > 6 || (this.deadEndTime > 1.5 && d > 1)) {
+            // not getting any closer: these stairs can't be reached from here, try others
+            this.badStairs.set(s, now + 60);
+            if (s === this.cameVia) this.cameVia = undefined;
+            this.stairway = undefined;
+        }
+        if (d > 1) return this.moveTo(entry, dt);
         return down ? s.dir : v2.neg(s.dir);
     }
 
