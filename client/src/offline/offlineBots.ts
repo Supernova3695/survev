@@ -94,91 +94,100 @@ const SCOPES = ["1xscope", "2xscope", "4xscope", "8xscope", "15xscope"];
  *   5-6  average: leads targets, swaps guns, uses cover, follows squad calls, flanks
  *   7-8  skilled: quick and accurate, dodges most shots, reads opponents, fights smart when outnumbered
  *   9-10 expert: near-instant reactions, tight aim, never flinches, full teamwork; 10 is meant to be hard
+ *
+ * The rows are spaced so each level beats the one below about 80% of the time in 1v1s with the same gear.
  */
 const LEVEL_TABLE = {
     // --- reflexes & aim ------------------------------------------------------
     /** seconds before reacting to a newly spotted enemy */
-    reaction: [2.1, 1.6, 1.15, 0.82, 0.62, 0.46, 0.33, 0.22, 0.12, 0.07],
+    reaction: [2.1, 1.6, 1.3, 1, 0.77, 0.63, 0.47, 0.35, 0.24, 0.07],
     /** seconds between decisions */
-    thinkInterval: [0.95, 0.72, 0.56, 0.42, 0.32, 0.24, 0.18, 0.13, 0.09, 0.06],
-    /** aim error radius (world units) at 10 units of distance; each level ~20% tighter than the last */
-    aimError: [13, 9.2, 6.4, 4.4, 3.1, 2.1, 1.4, 0.9, 0.48, 0.28],
+    thinkInterval: [0.95, 0.73, 0.61, 0.5, 0.39, 0.33, 0.25, 0.19, 0.14, 0.06],
+    /** aim error radius (world units) at 10 units of distance */
+    aimError: [13, 9.3, 7.3, 5.5, 4, 3.2, 2.2, 1.5, 0.99, 0.28],
     /** 0..1, how well the bot leads moving targets */
-    lead: [0, 0.05, 0.15, 0.28, 0.38, 0.52, 0.66, 0.8, 0.95, 1],
-    /** max aim rotation speed (radians/sec); each level ~23% faster than the last */
-    turnSpeed: [1.1, 1.7, 2.5, 3.7, 5.3, 7.4, 10.3, 14.4, 22, 30],
+    lead: [0, 0.048, 0.12, 0.2, 0.3, 0.38, 0.51, 0.64, 0.77, 1],
+    /** max aim rotation speed (radians/sec) */
+    turnSpeed: [1.1, 1.7, 2.2, 3, 4, 5.2, 7.1, 9.8, 13.4, 30],
     /** extra random delay between taps with semi-auto guns */
-    tapDelay: [1.2, 0.85, 0.6, 0.4, 0.26, 0.17, 0.1, 0.05, 0.015, 0],
+    tapDelay: [1.2, 0.86, 0.69, 0.52, 0.37, 0.27, 0.18, 0.11, 0.061, 0],
     /** 0..1 chance of standing still for the instant of a semi-auto shot at range (moving adds spread) */
-    plantToShoot: [0, 0, 0, 0, 0.05, 0.2, 0.4, 0.6, 0.8, 1],
+    plantToShoot: [0, 0, 0, 0, 0.012, 0.047, 0.18, 0.37, 0.56, 1],
     /** 0..1 chance per decision of standing still while firing an automatic at range (tighter spread) */
-    burstPlant: [0, 0, 0, 0, 0.05, 0.12, 0.22, 0.34, 0.5, 0.65],
+    burstPlant: [0, 0, 0, 0, 0.012, 0.047, 0.11, 0.21, 0.32, 0.65],
     /** extra aim error (fraction) for a moment after getting hit: beginners panic, experts don't flinch */
-    panic: [1.5, 1.2, 0.9, 0.6, 0.42, 0.3, 0.19, 0.1, 0.02, 0],
+    panic: [1.5, 1.2, 1, 0.77, 0.56, 0.43, 0.31, 0.2, 0.12, 0],
+    /**
+     * 0..1 chance of quickswitching after a shot from a slow gun (pump shotgun, bolt-action), from level 5 on
+     * (see UNLOCK_LEVEL.quickSwap): level 5 often forgets, 10 never does
+     */
+    quickSwitch: [0, 0, 0, 0, 0.4, 0.55, 0.7, 0.82, 0.93, 1],
+    /** seconds after the shot before the quickswitch: the later it comes, the less of the pump it skips */
+    quickSwitchDelay: [0, 0, 0, 0, 0.3, 0.22, 0.16, 0.1, 0.05, 0.02],
     /** 0..1 chance per decision of freezing up in a fight and not shooting until the next decision */
-    hesitation: [0.35, 0.25, 0.15, 0.08, 0.03, 0, 0, 0, 0, 0],
+    hesitation: [0.35, 0.25, 0.18, 0.12, 0.068, 0.033, 0, 0, 0, 0],
     /**
      * 0..1, how much the bot adapts its priorities to how things are going: its gear, how far into the game
      * it is, and whether it's been winning or losing its fights
      */
-    adapt: [0, 0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.82, 0.92, 1],
+    adapt: [0, 0, 0.065, 0.16, 0.29, 0.39, 0.53, 0.68, 0.8, 1],
     /** how far the bot notices enemies */
-    sight: [14, 19, 24, 29, 34, 38, 43, 48, 56, 62],
+    sight: [14, 19, 22, 26, 30, 34, 38, 42, 47, 62],
 
     // --- movement in fights --------------------------------------------------------
     /** 0..1 chance per check of noticing and sidestepping a bullet */
-    dodge: [0, 0, 0, 0.06, 0.13, 0.25, 0.41, 0.6, 0.88, 1],
+    dodge: [0, 0, 0, 0.025, 0.077, 0.13, 0.24, 0.39, 0.56, 1],
     /** 0..1 chance of noticing an enemy grenade and running */
-    grenadeSense: [0, 0.05, 0.15, 0.3, 0.4, 0.54, 0.68, 0.82, 0.96, 1],
+    grenadeSense: [0, 0.048, 0.12, 0.21, 0.32, 0.4, 0.53, 0.66, 0.79, 1],
     /** how hard the bot strafes while shooting (0..1) */
-    strafe: [0, 0.12, 0.25, 0.4, 0.5, 0.62, 0.74, 0.85, 0.97, 1],
+    strafe: [0, 0.12, 0.2, 0.31, 0.42, 0.49, 0.61, 0.72, 0.83, 1],
     /** multiplier on time between strafe direction changes (lower = jukier) */
-    strafePeriod: [2.5, 2.05, 1.72, 1.46, 1.25, 1.07, 0.92, 0.8, 0.68, 0.58],
+    strafePeriod: [2.5, 2.1, 1.8, 1.6, 1.4, 1.3, 1.1, 0.94, 0.82, 0.58],
     /** 0..1, how well the bot keeps its gun's ideal fighting distance */
-    spacing: [0, 0.05, 0.15, 0.28, 0.42, 0.55, 0.67, 0.78, 0.9, 1],
+    spacing: [0, 0.048, 0.12, 0.2, 0.31, 0.41, 0.54, 0.65, 0.76, 1],
     /** sideways zig-zag when rushing with melee */
-    meleeZig: [0, 0, 0.05, 0.12, 0.2, 0.27, 0.33, 0.38, 0.44, 0.5],
+    meleeZig: [0, 0, 0.032, 0.08, 0.14, 0.2, 0.26, 0.32, 0.37, 0.5],
     /** melee aim error (radians), drifting like the gun aim */
-    meleeAimError: [1.8, 1.35, 0.98, 0.7, 0.46, 0.32, 0.21, 0.12, 0.06, 0.03],
+    meleeAimError: [1.8, 1.4, 1.1, 0.85, 0.63, 0.47, 0.33, 0.22, 0.14, 0.03],
     /** how far past its real reach the bot starts swinging (~1.1 is ideal: the hit lands a moment later) */
-    meleeRangeJudge: [2.6, 2.2, 1.9, 1.66, 1.46, 1.35, 1.26, 1.19, 1.13, 1.1],
+    meleeRangeJudge: [2.6, 2.2, 2, 1.8, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1],
     /** extra random wait (seconds) before swinging again once the weapon is ready */
-    swingDelay: [1.0, 0.75, 0.55, 0.38, 0.22, 0.15, 0.09, 0.05, 0.02, 0],
+    swingDelay: [1, 0.76, 0.62, 0.48, 0.34, 0.23, 0.16, 0.098, 0.059, 0],
     /** where a throw lands, off by this fraction of the throw distance */
-    throwError: [0.7, 0.55, 0.42, 0.32, 0.23, 0.18, 0.13, 0.09, 0.06, 0.04],
+    throwError: [0.7, 0.56, 0.46, 0.37, 0.29, 0.23, 0.18, 0.14, 0.097, 0.04],
     /** 0..1, how well the bot cooks grenades so they blow up as they land instead of rolling around */
-    cookSkill: [0, 0, 0, 0, 0.3, 0.5, 0.65, 0.8, 0.9, 1],
+    cookSkill: [0, 0, 0, 0, 0.073, 0.28, 0.48, 0.63, 0.77, 1],
     /** 0..1 chance per decision of throwing when there's a good grenade opportunity */
-    throwChance: [0, 0, 0, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45],
+    throwChance: [0, 0, 0, 0.063, 0.16, 0.2, 0.24, 0.29, 0.34, 0.45],
     /** 0..1 chance per decision of ducking behind nearby cover to reload or heal mid-fight */
-    coverUse: [0, 0.05, 0.15, 0.3, 0.4, 0.53, 0.67, 0.8, 0.95, 1],
+    coverUse: [0, 0.048, 0.12, 0.21, 0.32, 0.4, 0.52, 0.65, 0.77, 1],
     /** 0..1, how readily the bot closes in on a hurt enemy when it's in better shape */
-    rush: [0, 0, 0.05, 0.15, 0.28, 0.42, 0.57, 0.72, 0.87, 1],
+    rush: [0, 0, 0.032, 0.092, 0.18, 0.27, 0.41, 0.55, 0.69, 1],
     /** 0..1 chance of stepping back out of reach while its own swing recovers */
-    meleeFootwork: [0, 0, 0, 0.05, 0.12, 0.2, 0.3, 0.4, 0.5, 0.6],
+    meleeFootwork: [0, 0, 0, 0.021, 0.067, 0.12, 0.19, 0.29, 0.38, 0.6],
 
     // --- targeting -----------------------------------------------------------------
     /** how strongly the bot prefers weakened enemies */
-    finisher: [0, 0.01, 0.02, 0.035, 0.05, 0.065, 0.08, 0.09, 0.1, 0.12],
+    finisher: [0, 0.0097, 0.017, 0.026, 0.039, 0.049, 0.063, 0.078, 0.088, 0.12],
     /** how much the bot avoids wasting time on downed enemies when others are around */
-    downedPenalty: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7],
+    downedPenalty: [16, 15, 14, 14, 13, 12, 11, 10, 9, 7],
     /**
      * 0..1, how much the bot reads its opponents: their real armor and guns, picking the distance where its
      * own guns beat theirs, punishing reloads and heals, how many are in their squad, and grenades
      */
-    counterplay: [0, 0, 0.05, 0.15, 0.25, 0.4, 0.54, 0.7, 0.9, 1],
+    counterplay: [0, 0, 0.032, 0.092, 0.17, 0.24, 0.38, 0.52, 0.67, 1],
 
     // --- survival --------------------------------------------------------------------
     /** health below which the bot heals when safe */
-    healAt: [15, 22, 32, 44, 56, 63, 70, 74, 80, 86],
+    healAt: [15, 22, 28, 37, 47, 55, 62, 69, 73, 86],
     /** health below which the bot disengages to heal (0 = fights to the death) */
-    retreatAt: [0, 0, 15, 20, 24, 27, 30, 31, 33, 35],
+    retreatAt: [0, 0, 10, 17, 21, 24, 27, 30, 31, 35],
     /** boost level the bot tops up to with soda/pills (0 = never uses boosts) */
-    boostTarget: [0, 0, 25, 35, 45, 55, 62, 66, 72, 80],
+    boostTarget: [0, 0, 16, 29, 37, 44, 54, 61, 65, 80],
     /** backs off below this health when outnumbered by one (0 = never) */
-    outnumberedAt: [0, 0, 0, 30, 35, 40, 44, 46, 48, 52],
+    outnumberedAt: [0, 0, 0, 13, 31, 35, 39, 43, 46, 52],
     /** backs off below this health when outnumbered by two or more (0 = never) */
-    swarmedAt: [0, 0, 0, 45, 50, 55, 59, 61, 64, 68],
+    swarmedAt: [0, 0, 0, 19, 46, 50, 54, 58, 61, 68],
 
     // --- looting (the same at every level: the level only sets how well a bot fights) --------
     /** how far the bot looks for loot */
@@ -188,9 +197,9 @@ const LEVEL_TABLE = {
 
     // --- teamwork ------------------------------------------------------------------------
     /** score bonus per teammate already shooting an enemy (focus fire) */
-    focusFire: [0, 0, 0, 1, 2, 3, 5, 6, 8, 10],
+    focusFire: [0, 0, 0, 0, 1, 2, 3, 5, 6, 10],
     /** how far the bot goes to help a teammate's fight (0 = doesn't) */
-    assistRange: [0, 0, 25, 30, 35, 40, 44, 46, 50, 55],
+    assistRange: [0, 0, 16, 27, 31, 35, 39, 43, 46, 55],
 } as const;
 
 /** Abilities that switch on from a given level. */
@@ -205,7 +214,7 @@ const UNLOCK_LEVEL = {
     zoneAware: 1,
     /** tops up magazines whenever nothing is happening */
     topOffReload: 4,
-    /** swaps to the other gun instead of reloading mid fight */
+    /** swaps to the other gun instead of reloading mid fight, and quickswitches between slow guns */
     quickSwap: 5,
     /** spreads around a target teammates are shooting */
     flanks: 5,
@@ -494,6 +503,21 @@ function isBreakable(o: Obstacle): boolean {
         if (after?.type === "obstacle" && after.collidable) return false;
     }
     return o.health <= 200;
+}
+
+/**
+ * Loot containers for someone carrying `melee`: armored crates (military crates) need an axe-like melee that
+ * pierces armor, stone-plated ones a hammer; trees with loot are worth chopping too.
+ */
+function isLootContainerFor(o: Obstacle, melee: MeleeDef | undefined): boolean {
+    if (isLootContainer(o)) return true;
+    if (o.dead || !o.destructible || o.isDoor || o.isButton || o.isWall) return false;
+    const def = obstacleDef(o);
+    if (!def?.loot.length || def.explosion) return false;
+    if (def.armorPlated && !melee?.armorPiercing) return false;
+    if (def.stonePlated && !melee?.stonePiercing) return false;
+    if (!def.armorPlated && !def.stonePlated && !o.isTree) return false;
+    return o.health <= 260;
 }
 
 /** Breakable obstacles that drop loot when destroyed. */
@@ -1367,6 +1391,9 @@ class OfflineBot {
     crateSpent = new Map<number, number>();
     /** a building whose switches/buttons we're working to get at its locked-up containers */
     lockBld?: Building;
+    lockTime = 0;
+    /** lock buildings we couldn't open, and until when we leave them be */
+    lockBan = new Map<Building, number>();
     /** the stairs we're taking to get to the other floor */
     stairway?: Stairway;
     stairUsedAt = 0;
@@ -1420,6 +1447,7 @@ class OfflineBot {
     thinkTimer = Math.random() * 0.3;
     reactionTimer = 0;
     tapTimer = 0;
+    tapWeapIdx = -1;
     aimOffset = v2.create(0, 0);
     aimOffsetGoal = v2.create(0, 0);
     /** melee aim error (radians), drifts towards the goal re-rolled every decision */
@@ -1556,6 +1584,14 @@ class OfflineBot {
     shootStart = false;
     /** last time we were breaking an obstacle (game time) */
     smashAt = -Infinity;
+    /** testing switch: never quickswitch */
+    noQuickSwitch = false;
+    quickSwitchedAt = -Infinity;
+    // when the gun in hand last fired (seen as its magazine going down), to tell a pump from a switch delay
+    firedAt = -Infinity;
+    ammoSeen = { slot: -1, ammo: 0 };
+    /** when to quickswitch after the last shot (undefined: not this time) */
+    quickSwitchAt: number | undefined;
     /** how much this bot cares about looks: some like to change clothes, most don't bother */
     fashion = Math.random() < 0.4 ? util.random(0.4, 1) : 0;
     /** what we were wearing when we first looked at the ground: once we've changed, that's it */
@@ -1593,6 +1629,7 @@ class OfflineBot {
             this.think();
         }
 
+        this.quickSwitch();
         this.act(dt);
         this.sendInputs();
     }
@@ -2021,6 +2058,55 @@ class OfflineBot {
         return score;
     }
 
+    /**
+     * Quickswitch (a reflex, checked every frame): just fired a slow gun (pump shotgun, bolt-action sniper) and
+     * the other gun is a loaded slow gun too: swap now. The free switch has it ready in a quarter second instead
+     * of waiting out the pump, nearly doubling what two slow guns put out. Lower levels forget to more often,
+     * and are slower to do it.
+     */
+    quickSwitch() {
+        const p = this.player;
+        const sk = this.skill;
+        const cur = p.curWeapIdx;
+        const curWeap = p.weapons[cur];
+        const now = this.comms.time;
+        // a shot: the magazine went down
+        if (this.ammoSeen.slot === cur && curWeap.ammo < this.ammoSeen.ammo) {
+            this.firedAt = now;
+            this.quickSwitchAt = Math.random() < sk.quickSwitch
+                ? now + sk.quickSwitchDelay * util.random(0.7, 1.3)
+                : undefined;
+        }
+        this.ammoSeen.slot = cur;
+        this.ammoSeen.ammo = curWeap.ammo;
+
+        if (!sk.quickSwap || this.noQuickSwitch || this.quickSwitchAt === undefined || now < this.quickSwitchAt) return;
+        const curGun = gunDef(curWeap.type);
+        const other = GUN_SLOTS.find((s) => s !== cur);
+        const od = other !== undefined ? gunDef(p.weapons[other].type) : undefined;
+        const dist = this.target ? v2.distance(p.pos, this.target.pos) : 0;
+        // worth it only while a good part of the pump is still ahead (the swap itself takes a quarter second)
+        if (
+            !this.target || !this.targetVisible || !curGun || other === undefined || !od || p.downed
+            || curWeap.cooldown <= 0.35 || p.weapons[other].ammo <= 0
+            // not between guns of the same deploy group: the game makes that switch slow
+            || (od.deployGroup !== undefined && od.deployGroup === curGun.deployGroup)
+            // only between two slow guns: we switch back for free after the other's shot. (Onto a fast gun it
+            // doesn't pay: getting the pump gun back out later costs its full switch delay)
+            || od.fireDelay < 0.5
+            || this.gunScore(other, dist) <= this.gunScore(cur, dist) * 0.45
+        ) {
+            this.quickSwitchAt = undefined;
+            return;
+        }
+        // busy, or the free switch isn't back yet (we just quickswitched to this gun): keep it in mind
+        if (p.freeSwitchTimer >= 0 || p.isReloading() || p.actionType === GameConfig.Action.UseItem) return;
+        if (this.swapSlot !== undefined || this.throwPlan || this.specialShot) return;
+        this.quickSwitchAt = undefined;
+        this.inputs.push(other === WeaponSlot.Primary ? Input.EquipPrimary : Input.EquipSecondary);
+        this.quickSwitchedAt = now;
+    }
+
     pickWeapon() {
         const p = this.player;
         const sk = this.skill;
@@ -2051,6 +2137,10 @@ class OfflineBot {
         }
 
         if (this.target) {
+            // just quickswitched: fire this one before going back (swapping again now wouldn't be free)
+            if (this.comms.time - this.quickSwitchedAt < 0.8 && curGun && curWeap.ammo > 0 && curWeap.cooldown <= 0.3) {
+                return;
+            }
             // mid fight: if the current gun is empty, either swap to a loaded one or reload
             if (curGun && curWeap.ammo <= 0) {
                 const other = GUN_SLOTS.find((s) => s !== cur && p.weapons[s].ammo > 0 && gunDef(p.weapons[s].type));
@@ -2062,8 +2152,13 @@ class OfflineBot {
                 return;
             }
             const curScore = curGun ? this.gunScore(cur, dist) : -Infinity;
-            // avoid flicking between guns: only switch for a clear improvement (or a lower level bot's whim)
-            const better = sk.smartLoot ? bestScore > curScore * 1.25 + 2 : bestScore > curScore + 3;
+            // avoid flicking between guns: only switch for a clear improvement (or a lower level bot's whim). A
+            // switch isn't free: the gun can't fire for its switch delay (a quarter second once a second), so
+            // count that lost time against what the better gun does over the next couple of seconds
+            const nextDef = gunDef(p.weapons[bestSlot].type);
+            const delay = p.freeSwitchTimer < 0 ? GameConfig.player.baseSwitchDelay : (nextDef?.switchDelay ?? 0.5);
+            const net = bestScore * Math.max(0, 1 - delay / 2.5);
+            const better = sk.smartLoot ? net > curScore * 1.2 + 2 : bestScore > curScore + 3;
             if (bestSlot !== cur && better && !p.isReloading()) {
                 this.inputs.push(bestSlot === WeaponSlot.Primary ? Input.EquipPrimary : Input.EquipSecondary);
             }
@@ -2350,7 +2445,12 @@ class OfflineBot {
                 if (!this.skill.smartLoot) return cur === "fists" ? 8 : 0;
                 // also breaks crates faster, and a better one wins melee fights
                 const gain = meleeRating(loot.type) - meleeRating(cur);
-                return gain > 8 ? Math.min(10 + gain / 4, 35) : 0;
+                // an axe-like melee also opens armored (military) crates
+                const pierce = (t: string) =>
+                    !!(GameObjectDefs.typeToDefSafe(t) as MeleeDef | undefined)?.armorPiercing;
+                const opens = pierce(loot.type) && !pierce(cur) ? 14 : 0;
+                if (gain > 8) return Math.min(10 + gain / 4, 35) + opens;
+                return gain > -5 ? opens : 0;
             }
             case "perk": {
                 if (!this.skill.smartLoot) return 12;
@@ -2515,10 +2615,13 @@ class OfflineBot {
             if (o.__type !== ObjectType.Obstacle || o === this.crateTarget) continue;
             if (!util.sameLayer(o.layer, p.layer) || this.ignored.has(o.__id)) continue;
             const mine = !!this.sweep && o.parentBuilding === this.sweep;
-            if ((v2.distance(p.pos, o.pos) > crateRange && !mine) || !isLootContainer(o)) continue;
+            if ((v2.distance(p.pos, o.pos) > crateRange && !mine) || !this.isContainer(o)) continue;
             // the building we're sweeping first; one someone else is sweeping, only if it's really worth it
-            const score = this.scoreCrate(o, noGun) + (mine ? 18 : this.sweptByOther(o) ? -20 : 0);
+            let score = this.scoreCrate(o, noGun) + (mine ? 18 : this.sweptByOther(o) ? this.sharePenalty(o) : 0);
             if (score <= bestCrateScore || this.isOthersCrate(o) || this.zoneUnsafe(o.pos)) continue;
+            // somebody right by it will open it before we get there: find our own
+            if (!mine) score -= this.rivalsFor(o.pos, v2.distance(p.pos, o.pos), 10) * 12;
+            if (score <= bestCrateScore) continue;
             bestCrateScore = score;
             bestCrate = o;
         }
@@ -2595,12 +2698,20 @@ class OfflineBot {
         for (const o of this.game.grid.intersectCollider(collider.createCircle(p.pos, range))) {
             if (o.__type !== ObjectType.Obstacle) continue;
             if (!util.sameLayer(o.layer, p.layer) && !(otherFloor && o.layer < 2)) continue;
-            if (this.ignored.has(o.__id) || !isLootContainer(o)) continue;
+            if (this.ignored.has(o.__id) || !this.isContainer(o)) continue;
             containers.push(o);
+        }
+        // buildings someone else is already heading for: leave them to it and spread out
+        const taken = new Set<Building>();
+        for (const [id, by] of comms.exploring) {
+            if (by === p || by.dead) continue;
+            const o = this.game.objectRegister.getById(id);
+            if (o?.__type === ObjectType.Obstacle && o.parentBuilding) taken.add(o.parentBuilding);
         }
         let best: Obstacle | undefined;
         let bestScore = -Infinity;
         for (const o of containers) {
+            if (o.parentBuilding && taken.has(o.parentBuilding)) continue;
             const same = util.sameLayer(o.layer, p.layer);
             const route = same ? undefined : this.stairRoute(o.pos, o.layer);
             if (!same && !route) continue;
@@ -2618,12 +2729,55 @@ class OfflineBot {
             let score = Math.min(cluster, 5) * 5 - d * 0.6 - o.health / 25 + (o === cur ? 6 : 0);
             // and what's likely inside, for what we need (a gun locker when unarmed, a chest any time)
             score += this.containerBonus(o);
+            if (score <= bestScore) continue;
+            // a building nobody has opened anything in yet has all its loot still inside
+            if (o.parentBuilding) score += this.freshness(o.parentBuilding) * 16 - 8;
+            // somebody else gets there first: go somewhere they aren't
+            score -= this.rivalsFor(o.pos, d, 30) * 14;
             if (score > bestScore) {
                 bestScore = score;
                 best = o;
             }
         }
         return best;
+    }
+
+    /**
+     * Joining someone else's building: a small one they'll have cleared before we're any use (go find our own),
+     * a big one (police station, mansion) has room for two.
+     */
+    sharePenalty(o: Obstacle): number {
+        const b = o.parentBuilding;
+        if (!b) return 0;
+        let left = 0;
+        for (const x of b.childObjects) {
+            if (x.__type === ObjectType.Obstacle && !x.dead && this.isContainer(x)) left++;
+        }
+        return left >= 10 ? -12 : -40;
+    }
+
+    /** How much of a building's loot is still unopened (1 = nobody has been in, 0 = picked clean). */
+    freshness(b: Building): number {
+        let total = 0;
+        let intact = 0;
+        for (const o of b.childObjects) {
+            if (o.__type !== ObjectType.Obstacle || !o.destructible || !(obstacleDef(o)?.loot.length)) continue;
+            total++;
+            if (!o.dead) intact++;
+        }
+        return total ? intact / total : 1;
+    }
+
+    /** How many other players (up to 2) near a spot are closer to it than we are (dist): they'll beat us to it. */
+    rivalsFor(pos: Vec2, dist: number, near: number): number {
+        const p = this.player;
+        let n = 0;
+        for (const o of this.game.playerBarn.livingPlayers) {
+            if (o === p || o.downed || !util.sameLayer(o.layer, p.layer)) continue;
+            const d = v2.distance(o.pos, pos);
+            if (d < near && d < dist - 3 && ++n >= 2) break;
+        }
+        return n;
     }
 
     /** Already working on the crate: standing at it, or swung at something just now. */
@@ -2765,9 +2919,11 @@ class OfflineBot {
     /** A building (this container's own, or one around it) where pressing something opens the way to it. */
     lockFor(o: Obstacle): Building | undefined {
         const own = o.parentBuilding;
-        if (own && this.unlockStep(own)) return own;
+        const now = this.comms.time;
+        const ok = (b: Building) => (this.lockBan.get(b) ?? 0) < now && !!this.unlockStep(b);
+        if (own && ok(own)) return own;
         for (const b of this.comms.lockBuildings(this.game)) {
-            if (b !== own && this.inBuilding(b, o.pos, o.layer) && this.unlockStep(b)) return b;
+            if (b !== own && this.inBuilding(b, o.pos, o.layer) && ok(b)) return b;
         }
         return undefined;
     }
@@ -2778,7 +2934,7 @@ class OfflineBot {
         const left: Obstacle[] = [];
         for (const o of b.childObjects) {
             if (o.__type !== ObjectType.Obstacle || o.dead || this.ignored.has(o.__id)) continue;
-            if (!util.sameLayer(o.layer, p.layer) || !isLootContainer(o)) continue;
+            if (!util.sameLayer(o.layer, p.layer) || !this.isContainer(o)) continue;
             left.push(o);
         }
         return left;
@@ -2841,6 +2997,12 @@ class OfflineBot {
         const game = this.game;
         this.reactionTimer -= dt;
         this.tapTimer -= dt;
+        // the tap pace belongs to the gun that fired: a fresh gun (e.g. after a quickswitch) only waits on its
+        // own switch delay, which the game enforces, plus the bot's usual hesitation between taps
+        if (p.curWeapIdx !== this.tapWeapIdx) {
+            this.tapWeapIdx = p.curWeapIdx;
+            this.tapTimer = Math.min(this.tapTimer, util.random(0, sk.tapDelay));
+        }
         this.dodgeTimer -= dt;
         this.unstuckTimer -= dt;
         this.fleeTimer -= dt;
@@ -3031,7 +3193,8 @@ class OfflineBot {
                 if (dist < range * 0.9 && this.reactionTimer <= 0 && aimedWell && !healing) {
                     this.shoot = true;
                     if (weapDef.fireMode !== "auto") {
-                        if (this.tapTimer <= 0) {
+                        // a tap while the gun is still cocking or being drawn is lost: wait for it to be ready
+                        if (this.tapTimer <= 0 && p.weapons[p.curWeapIdx].cooldown <= 0) {
                             this.shootStart = true;
                             this.tapTimer = weapDef.fireDelay + util.random(0, sk.tapDelay);
                             // skilled bots stand still for the instant of a shot at range, since moving adds spread
@@ -3169,8 +3332,17 @@ class OfflineBot {
         } else if (intent === "crate" && this.crateTarget) {
             this.crateTimer += dt;
             // walled off behind a locked door (the club's hidden vault, jail cells): press what opens it
-            if (!this.lockBld && this.goalWalledOff) this.lockBld = this.lockFor(this.crateTarget);
-            const step = this.lockBld ? this.unlockStep(this.lockBld) : undefined;
+            if (!this.lockBld && this.goalWalledOff) {
+                this.lockBld = this.lockFor(this.crateTarget);
+                this.lockTime = 0;
+            }
+            let step = this.lockBld ? this.unlockStep(this.lockBld) : undefined;
+            // can't get to the switch (or it never opens): give the whole building a rest
+            if (step && (this.lockTime += dt) > 20) {
+                this.lockBan.set(this.lockBld!, now + 60);
+                this.ignored.add(this.crateTarget.__id);
+                step = undefined;
+            }
             if (!step) this.lockBld = undefined;
             const hit = step ? undefined : this.smash(this.crateTarget);
             const stand = this.crateStand ?? this.crateTarget.pos;
@@ -4427,7 +4599,7 @@ class OfflineBot {
             this.shoot = true;
             if (def.fireMode === "auto") {
                 this.shootStart = true;
-            } else if (this.tapTimer <= 0) {
+            } else if (this.tapTimer <= 0 && p.weapons[p.curWeapIdx].cooldown <= 0) {
                 this.shootStart = true;
                 this.tapTimer = def.fireDelay + util.random(0, sk.tapDelay);
             }
@@ -4453,10 +4625,22 @@ class OfflineBot {
 
     zoneUnsafe(pos: Vec2): boolean {
         const gas = this.game.gas;
-        return gas.isInGas(pos)
-            || !!this.strikeZoneAt(pos)
-            || (gas.isOutSideSafeZone(pos) && (this.skill.zoneAware || gas.mode === GasMode.Moving))
-            || this.zoneUrgent(pos);
+        if (gas.isInGas(pos) || this.strikeZoneAt(pos)) return true;
+        if (gas.isOutSideSafeZone(pos)) {
+            if (gas.mode === GasMode.Moving) return true;
+            if (!this.skill.zoneAware) return false;
+            // the gas is still a while off: looting past the next zone's edge is fine if there's time to get
+            // there, spend a little while, and still walk in before it closes (instead of everyone crowding the
+            // middle of the map from the start)
+            if (gas.mode === GasMode.Waiting) {
+                const left = gas.duration - (gas["_gasTicker"] as number);
+                const there = v2.distance(this.player.pos, pos);
+                const back = v2.distance(pos, gas.posNew) - gas.radNew * 0.85;
+                return left < (there + back) / 9 + 25;
+            }
+            return true;
+        }
+        return this.zoneUrgent(pos);
     }
 
     zoneUrgent(pos = this.player.pos): boolean {
@@ -4596,6 +4780,12 @@ class OfflineBot {
         return { aim: dir, move: inReach ? v2.create(0, 0) : undefined, blocked: !inReach && blocked };
     }
 
+    /** A loot container we can open with what we're carrying (an axe gets into armored crates). */
+    isContainer(o: Obstacle): boolean {
+        const melee = GameObjectDefs.typeToDefSafe(this.player.weapons[WeaponSlot.Melee].type) as MeleeDef | undefined;
+        return isLootContainerFor(o, melee);
+    }
+
     /** Whether a melee swing centered at pos would land on o, or something else would take the hit. */
     swingHits(o: Obstacle, pos: Vec2, rad: number): "hit" | "blocked" | "miss" {
         // a little short of full reach so a step doesn't put it out of range; pens compared like the server does
@@ -4671,9 +4861,14 @@ class OfflineBot {
                     // someone fumbled the order: it resets by itself
                     if (pz.inputCode.some((c, i) => c !== code[i])) return "wait";
                     const next = code[pz.inputCode.length];
+                    let piece: Obstacle | undefined;
                     for (const o of b.childObjects) {
-                        if (o.__type === ObjectType.Obstacle && o.puzzlePiece === next && usable(o)) return o;
+                        if (o.__type === ObjectType.Obstacle && o.puzzlePiece === next && !o.dead) piece = o;
                     }
+                    if (piece && usable(piece)) return piece;
+                    // up on the other floor or across the map: no time to get there before it resets (the twins
+                    // bunker's switches are spread over both floors, meant for a squad)
+                    if (piece && piece.button?.canUse && !piece.button.onOff) return undefined;
                     return "wait";
                 }
             }
