@@ -100,94 +100,94 @@ const SCOPES = ["1xscope", "2xscope", "4xscope", "8xscope", "15xscope"];
 const LEVEL_TABLE = {
     // --- reflexes & aim ------------------------------------------------------
     /** seconds before reacting to a newly spotted enemy */
-    reaction: [2.1, 1.6, 1.3, 1, 0.77, 0.63, 0.47, 0.35, 0.24, 0.07],
+    reaction: [2.6, 2, 1.5, 1.2, 0.94, 0.73, 0.59, 0.44, 0.32, 0.18],
     /** seconds between decisions */
-    thinkInterval: [0.95, 0.73, 0.61, 0.5, 0.39, 0.33, 0.25, 0.19, 0.14, 0.06],
+    thinkInterval: [1.2, 0.89, 0.7, 0.58, 0.47, 0.37, 0.31, 0.23, 0.18, 0.11],
     /** aim error radius (world units) at 10 units of distance */
-    aimError: [13, 9.3, 7.3, 5.5, 4, 3.2, 2.2, 1.5, 0.99, 0.28],
+    aimError: [17, 12, 8.8, 6.8, 5.1, 3.8, 2.9, 2, 1.4, 0.72],
     /** 0..1, how well the bot leads moving targets */
-    lead: [0, 0.048, 0.12, 0.2, 0.3, 0.38, 0.51, 0.64, 0.77, 1],
+    lead: [0, 0.012, 0.066, 0.14, 0.23, 0.32, 0.41, 0.54, 0.67, 0.83],
     /** max aim rotation speed (radians/sec) */
-    turnSpeed: [1.1, 1.7, 2.2, 3, 4, 5.2, 7.1, 9.8, 13.4, 30],
+    turnSpeed: [0.79, 1.2, 1.8, 2.4, 3.2, 4.3, 5.6, 7.7, 11, 16],
     /** extra random delay between taps with semi-auto guns */
-    tapDelay: [1.2, 0.86, 0.69, 0.52, 0.37, 0.27, 0.18, 0.11, 0.061, 0],
+    tapDelay: [1.2, 1.1, 0.82, 0.65, 0.48, 0.34, 0.25, 0.16, 0.098, 0.046],
     /** 0..1 chance of standing still for the instant of a semi-auto shot at range (moving adds spread) */
-    plantToShoot: [0, 0, 0, 0, 0.012, 0.047, 0.18, 0.37, 0.56, 1],
+    plantToShoot: [0, 0, 0, 0, 0, 0.021, 0.08, 0.23, 0.42, 0.67],
     /** 0..1 chance per decision of standing still while firing an automatic at range (tighter spread) */
-    burstPlant: [0, 0, 0, 0, 0.012, 0.047, 0.11, 0.21, 0.32, 0.65],
+    burstPlant: [0, 0, 0, 0, 0, 0.021, 0.063, 0.14, 0.24, 0.4],
     /** extra aim error (fraction) for a moment after getting hit: beginners panic, experts don't flinch */
-    panic: [1.5, 1.2, 1, 0.77, 0.56, 0.43, 0.31, 0.2, 0.12, 0],
+    panic: [1.5, 1.4, 1.1, 0.94, 0.72, 0.53, 0.4, 0.28, 0.18, 0.09],
     /**
      * 0..1 chance of quickswitching after a shot from a slow gun (pump shotgun, bolt-action), from level 5 on
      * (see UNLOCK_LEVEL.quickSwap): level 5 often forgets, 10 never does
      */
-    quickSwitch: [0, 0, 0, 0, 0.4, 0.55, 0.7, 0.82, 0.93, 1],
+    quickSwitch: [0, 0, 0, 0, 0.3, 0.44, 0.59, 0.73, 0.85, 0.95],
     /** seconds after the shot before the quickswitch: the later it comes, the less of the pump it skips */
-    quickSwitchDelay: [0, 0, 0, 0, 0.3, 0.22, 0.16, 0.1, 0.05, 0.02],
+    quickSwitchDelay: [0, 0, 0, 0, 0.34, 0.28, 0.21, 0.14, 0.088, 0.043],
     /** 0..1 chance per decision of freezing up in a fight and not shooting until the next decision */
-    hesitation: [0.35, 0.25, 0.18, 0.12, 0.068, 0.033, 0, 0, 0, 0],
+    hesitation: [0.35, 0.32, 0.23, 0.17, 0.11, 0.059, 0.025, 0, 0, 0],
     /**
      * 0..1, how much the bot adapts its priorities to how things are going: its gear, how far into the game
      * it is, and whether it's been winning or losing its fights
      */
-    adapt: [0, 0, 0.065, 0.16, 0.29, 0.39, 0.53, 0.68, 0.8, 1],
+    adapt: [0, 0, 0.016, 0.089, 0.19, 0.31, 0.42, 0.57, 0.71, 0.85],
     /** how far the bot notices enemies */
-    sight: [14, 19, 22, 26, 30, 34, 38, 42, 47, 62],
+    sight: [11, 15, 20, 23, 27, 31, 35, 39, 43, 50],
 
     // --- movement in fights --------------------------------------------------------
     /** 0..1 chance per check of noticing and sidestepping a bullet */
-    dodge: [0, 0, 0, 0.025, 0.077, 0.13, 0.24, 0.39, 0.56, 1],
+    dodge: [0, 0, 0, 0, 0.038, 0.09, 0.16, 0.28, 0.43, 0.67],
     /** 0..1 chance of noticing an enemy grenade and running */
-    grenadeSense: [0, 0.048, 0.12, 0.21, 0.32, 0.4, 0.53, 0.66, 0.79, 1],
+    grenadeSense: [0, 0.012, 0.066, 0.14, 0.24, 0.34, 0.43, 0.56, 0.69, 0.84],
     /** how hard the bot strafes while shooting (0..1) */
-    strafe: [0, 0.12, 0.2, 0.31, 0.42, 0.49, 0.61, 0.72, 0.83, 1],
+    strafe: [0, 0.03, 0.14, 0.23, 0.34, 0.44, 0.52, 0.64, 0.75, 0.87],
     /** multiplier on time between strafe direction changes (lower = jukier) */
-    strafePeriod: [2.5, 2.1, 1.8, 1.6, 1.4, 1.3, 1.1, 0.94, 0.82, 0.58],
+    strafePeriod: [2.8, 2.4, 2, 1.7, 1.5, 1.4, 1.2, 1.1, 0.91, 0.75],
     /** 0..1, how well the bot keeps its gun's ideal fighting distance */
-    spacing: [0, 0.048, 0.12, 0.2, 0.31, 0.41, 0.54, 0.65, 0.76, 1],
+    spacing: [0, 0.012, 0.066, 0.14, 0.23, 0.33, 0.44, 0.57, 0.68, 0.82],
     /** sideways zig-zag when rushing with melee */
-    meleeZig: [0, 0, 0.032, 0.08, 0.14, 0.2, 0.26, 0.32, 0.37, 0.5],
+    meleeZig: [0, 0, 0.008, 0.044, 0.095, 0.16, 0.22, 0.28, 0.33, 0.4],
     /** melee aim error (radians), drifting like the gun aim */
-    meleeAimError: [1.8, 1.4, 1.1, 0.85, 0.63, 0.47, 0.33, 0.22, 0.14, 0.03],
+    meleeAimError: [2.2, 1.7, 1.3, 1, 0.79, 0.59, 0.43, 0.3, 0.2, 0.095],
     /** how far past its real reach the bot starts swinging (~1.1 is ideal: the hit lands a moment later) */
-    meleeRangeJudge: [2.6, 2.2, 2, 1.8, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1],
+    meleeRangeJudge: [2.9, 2.5, 2.1, 1.9, 1.7, 1.6, 1.5, 1.4, 1.3, 1.2],
     /** extra random wait (seconds) before swinging again once the weapon is ready */
-    swingDelay: [1, 0.76, 0.62, 0.48, 0.34, 0.23, 0.16, 0.098, 0.059, 0],
+    swingDelay: [1, 0.94, 0.73, 0.58, 0.45, 0.31, 0.21, 0.14, 0.088, 0.044],
     /** where a throw lands, off by this fraction of the throw distance */
-    throwError: [0.7, 0.56, 0.46, 0.37, 0.29, 0.23, 0.18, 0.14, 0.097, 0.04],
+    throwError: [0.83, 0.66, 0.53, 0.44, 0.35, 0.27, 0.22, 0.17, 0.13, 0.078],
     /** 0..1, how well the bot cooks grenades so they blow up as they land instead of rolling around */
-    cookSkill: [0, 0, 0, 0, 0.073, 0.28, 0.48, 0.63, 0.77, 1],
+    cookSkill: [0, 0, 0, 0, 0.018, 0.12, 0.33, 0.52, 0.67, 0.83],
     /** 0..1 chance per decision of throwing when there's a good grenade opportunity */
-    throwChance: [0, 0, 0, 0.063, 0.16, 0.2, 0.24, 0.29, 0.34, 0.45],
+    throwChance: [0, 0, 0, 0.016, 0.087, 0.17, 0.21, 0.25, 0.3, 0.37],
     /** 0..1 chance per decision of ducking behind nearby cover to reload or heal mid-fight */
-    coverUse: [0, 0.048, 0.12, 0.21, 0.32, 0.4, 0.52, 0.65, 0.77, 1],
+    coverUse: [0, 0.012, 0.066, 0.14, 0.24, 0.34, 0.43, 0.55, 0.68, 0.83],
     /** 0..1, how readily the bot closes in on a hurt enemy when it's in better shape */
-    rush: [0, 0, 0.032, 0.092, 0.18, 0.27, 0.41, 0.55, 0.69, 1],
+    rush: [0, 0, 0.008, 0.047, 0.11, 0.2, 0.3, 0.45, 0.58, 0.77],
     /** 0..1 chance of stepping back out of reach while its own swing recovers */
-    meleeFootwork: [0, 0, 0, 0.021, 0.067, 0.12, 0.19, 0.29, 0.38, 0.6],
+    meleeFootwork: [0, 0, 0, 0, 0.033, 0.08, 0.14, 0.22, 0.31, 0.44],
 
     // --- targeting -----------------------------------------------------------------
     /** how strongly the bot prefers weakened enemies */
-    finisher: [0, 0.0097, 0.017, 0.026, 0.039, 0.049, 0.063, 0.078, 0.088, 0.12],
+    finisher: [0, 0.0024, 0.012, 0.019, 0.029, 0.041, 0.053, 0.067, 0.08, 0.096],
     /** how much the bot avoids wasting time on downed enemies when others are around */
-    downedPenalty: [16, 15, 14, 14, 13, 12, 11, 10, 9, 7],
+    downedPenalty: [17, 16, 15, 14, 14, 13, 12, 11, 10, 8],
     /**
      * 0..1, how much the bot reads its opponents: their real armor and guns, picking the distance where its
      * own guns beat theirs, punishing reloads and heals, how many are in their squad, and grenades
      */
-    counterplay: [0, 0, 0.032, 0.092, 0.17, 0.24, 0.38, 0.52, 0.67, 1],
+    counterplay: [0, 0, 0.008, 0.047, 0.11, 0.19, 0.28, 0.42, 0.56, 0.75],
 
     // --- survival --------------------------------------------------------------------
     /** health below which the bot heals when safe */
-    healAt: [15, 22, 28, 37, 47, 55, 62, 69, 73, 86],
+    healAt: [11, 17, 23, 30, 39, 49, 57, 64, 70, 76],
     /** health below which the bot disengages to heal (0 = fights to the death) */
-    retreatAt: [0, 0, 10, 17, 21, 24, 27, 30, 31, 35],
+    retreatAt: [0, 0, 0, 12, 18, 22, 25, 28, 30, 32],
     /** boost level the bot tops up to with soda/pills (0 = never uses boosts) */
-    boostTarget: [0, 0, 16, 29, 37, 44, 54, 61, 65, 80],
+    boostTarget: [0, 0, 0, 19, 31, 39, 46, 56, 62, 69],
     /** backs off below this health when outnumbered by one (0 = never) */
-    outnumberedAt: [0, 0, 0, 13, 31, 35, 39, 43, 46, 52],
+    outnumberedAt: [0, 0, 0, 0, 18, 32, 36, 40, 44, 48],
     /** backs off below this health when outnumbered by two or more (0 = never) */
-    swarmedAt: [0, 0, 0, 19, 46, 50, 54, 58, 61, 68],
+    swarmedAt: [0, 0, 0, 0, 26, 47, 51, 55, 59, 63],
 
     // --- looting (the same at every level: the level only sets how well a bot fights) --------
     /** how far the bot looks for loot */
@@ -197,9 +197,9 @@ const LEVEL_TABLE = {
 
     // --- teamwork ------------------------------------------------------------------------
     /** score bonus per teammate already shooting an enemy (focus fire) */
-    focusFire: [0, 0, 0, 0, 1, 2, 3, 5, 6, 10],
+    focusFire: [0, 0, 0, 0, 0, 1, 2, 4, 5, 7],
     /** how far the bot goes to help a teammate's fight (0 = doesn't) */
-    assistRange: [0, 0, 16, 27, 31, 35, 39, 43, 46, 55],
+    assistRange: [0, 0, 0, 19, 28, 32, 36, 40, 44, 48],
 } as const;
 
 /** Abilities that switch on from a given level. */
@@ -237,8 +237,8 @@ const UNLOCK_LEVEL = {
 export const MIN_BOT_LEVEL = 1;
 export const MAX_BOT_LEVEL = 10;
 
-/** Aim error (radians) used to judge guns when looting: the top level's, since looting skill doesn't vary. */
-const EXPERT_AIM_ERR = LEVEL_TABLE.aimError[MAX_BOT_LEVEL - 1] / 20;
+/** Aim error (radians) used to judge guns when looting: an expert's, since looting skill doesn't vary by level. */
+const EXPERT_AIM_ERR = 0.28 / 20;
 
 type LevelStats = { -readonly [K in keyof typeof LEVEL_TABLE]: number };
 type Unlocks = { -readonly [K in keyof typeof UNLOCK_LEVEL]: boolean };
@@ -405,6 +405,9 @@ function rawGunDps(def: GunDef, dist: number, aimErr = 0.1, moving = true): numb
 }
 
 /** Typical fighting distances and how often fights happen at each. */
+/** How far (across most of the map) a bot will head for unopened loot when everything closer is done. */
+const EXPLORE_FAR = 700;
+
 const FIGHT_RANGES: Array<[dist: number, weight: number]> = [[5, 0.3], [14, 0.4], [28, 0.3]];
 
 /** How good a gun is overall (expected dps over typical fighting distances). */
@@ -2607,20 +2610,28 @@ class OfflineBot {
         const noGun = !this.hasUsableGun();
         // once we're at it (or already punching it), finish it rather than wander off to the next one
         const committed = this.crateCommitted();
+        // the building we're sweeping first; one someone else is sweeping, only if it's really worth it; and
+        // somebody right by it will open it before we get there: find our own. (Scored the same way for the
+        // one we're already on, or two in the same building take turns being "better" and we never get to either)
+        const placeScore = (o: Obstacle) => {
+            const mine = !!this.sweep && o.parentBuilding === this.sweep;
+            if (mine) return 18;
+            return (this.sweptByOther(o) ? this.sharePenalty(o) : 0)
+                - this.rivalsFor(o.pos, v2.distance(p.pos, o.pos), 10) * 12;
+        };
         let bestCrate: Obstacle | undefined;
         let bestCrateScore = this.crateTarget
-            ? this.scoreCrate(this.crateTarget, noGun) + (committed ? 25 : 5)
+            ? this.scoreCrate(this.crateTarget, noGun) + placeScore(this.crateTarget) + (committed ? 25 : 5)
             : -Infinity;
         for (const o of objs) {
             if (o.__type !== ObjectType.Obstacle || o === this.crateTarget) continue;
             if (!util.sameLayer(o.layer, p.layer) || this.ignored.has(o.__id)) continue;
             const mine = !!this.sweep && o.parentBuilding === this.sweep;
             if ((v2.distance(p.pos, o.pos) > crateRange && !mine) || !this.isContainer(o)) continue;
-            // the building we're sweeping first; one someone else is sweeping, only if it's really worth it
-            let score = this.scoreCrate(o, noGun) + (mine ? 18 : this.sweptByOther(o) ? this.sharePenalty(o) : 0);
-            if (score <= bestCrateScore || this.isOthersCrate(o) || this.zoneUnsafe(o.pos)) continue;
-            // somebody right by it will open it before we get there: find our own
-            if (!mine) score -= this.rivalsFor(o.pos, v2.distance(p.pos, o.pos), 10) * 12;
+            let score = this.scoreCrate(o, noGun);
+            // (cheap checks first: most candidates lose on the basics)
+            if (score + (mine ? 18 : 0) <= bestCrateScore || this.isOthersCrate(o) || this.zoneUnsafe(o.pos)) continue;
+            score += placeScore(o);
             if (score <= bestCrateScore) continue;
             bestCrateScore = score;
             bestCrate = o;
@@ -2670,12 +2681,15 @@ class OfflineBot {
         }
         if (!sk.smartLoot || this.lootTarget || this.crateTarget || this.target) return;
         if (now < this.exploreRetry) return;
+        // with nowhere to go, look again soon: every moment spent wandering is loot time lost
         this.exploreRetry = now + 2;
 
-        // nothing within the usual reach: look much further out rather than wander about at random
+        // nothing within the usual reach: look much further out (across the map if need be) rather than wander
+        // about at random. Last of all, help out in a building someone else is already on
         let best: Obstacle | undefined;
-        for (const range of [sk.crateRange * 2.2 + 10, (sk.crateRange * 2.2 + 10) * 2.5]) {
-            best = this.bestExplore(range, cur);
+        const near = sk.crateRange * 2.2 + 10;
+        for (const [range, share] of [[near, false], [near * 2.5, false]] as const) {
+            best = this.bestExplore(range, cur, share);
             if (best) break;
         }
         if (best !== cur) {
@@ -2688,7 +2702,7 @@ class OfflineBot {
     }
 
     /** The most promising unclaimed loot container within `range` that's not already within crate reach. */
-    bestExplore(range: number, cur: Obstacle | undefined): Obstacle | undefined {
+    bestExplore(range: number, cur: Obstacle | undefined, share = false): Obstacle | undefined {
         const p = this.player;
         const sk = this.skill;
         const comms = this.comms;
@@ -2711,7 +2725,7 @@ class OfflineBot {
         let best: Obstacle | undefined;
         let bestScore = -Infinity;
         for (const o of containers) {
-            if (o.parentBuilding && taken.has(o.parentBuilding)) continue;
+            if (!share && o.parentBuilding && taken.has(o.parentBuilding)) continue;
             const same = util.sameLayer(o.layer, p.layer);
             const route = same ? undefined : this.stairRoute(o.pos, o.layer);
             if (!same && !route) continue;
@@ -2719,7 +2733,8 @@ class OfflineBot {
             if ((same && d < sk.crateRange * 0.8) || d > range) continue;
             const claimer = comms.exploring.get(o.__id);
             if (claimer && claimer !== p && !claimer.dead) continue;
-            if (this.sweptByOther(o)) continue;
+            const shared = !!o.parentBuilding && (taken.has(o.parentBuilding) || this.sweptByOther(o));
+            if (shared && !share) continue;
             if (this.zoneUnsafe(o.pos)) continue;
             // a cluster of crates (a building, a crate yard) is worth the walk
             let cluster = 0;
@@ -2729,6 +2744,8 @@ class OfflineBot {
             let score = Math.min(cluster, 5) * 5 - d * 0.6 - o.health / 25 + (o === cur ? 6 : 0);
             // and what's likely inside, for what we need (a gun locker when unarmed, a chest any time)
             score += this.containerBonus(o);
+            // someone's on it already: worth joining only where there's plenty left (a big building)
+            if (shared) score += this.sharePenalty(o);
             if (score <= bestScore) continue;
             // a building nobody has opened anything in yet has all its loot still inside
             if (o.parentBuilding) score += this.freshness(o.parentBuilding) * 16 - 8;
