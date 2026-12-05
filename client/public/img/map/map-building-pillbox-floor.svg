@@ -39,9 +39,9 @@
      inkscape:window-height="991"
      id="namedview203"
      showgrid="false"
-     inkscape:zoom="0.32600379"
-     inkscape:cx="1266.8565"
-     inkscape:cy="661.03527"
+     inkscape:zoom="0.65200758"
+     inkscape:cx="1963.1674"
+     inkscape:cy="772.23029"
      inkscape:window-x="-9"
      inkscape:window-y="-9"
      inkscape:window-maximized="1"
@@ -54,9 +54,44 @@
      id="defs41">
     <pattern
        inkscape:collect="always"
+       xlink:href="#Checkerboard"
+       preserveAspectRatio="xMidYMid"
+       id="pattern26"
+       patternTransform="matrix(10,0,0,10,-84.767423,0)"
+       x="0"
+       y="0" />
+    <pattern
+       inkscape:collect="always"
+       style="fill:#262626"
+       patternUnits="userSpaceOnUse"
+       width="2"
+       height="2"
+       patternTransform="translate(0,0) scale(10,10)"
+       id="Checkerboard"
+       inkscape:stockid="Checkerboard"
+       preserveAspectRatio="xMidYMid"
+       inkscape:isstock="true"
+       inkscape:label="Checkerboard">
+      <rect
+         style="stroke:none"
+         x="0"
+         y="0"
+         width="1"
+         height="1"
+         id="rect209" />
+      <rect
+         style="stroke:none"
+         x="1"
+         y="1"
+         width="1"
+         height="1"
+         id="rect211" />
+    </pattern>
+    <pattern
+       inkscape:collect="always"
        xlink:href="#e-5"
        id="pattern3"
-       patternTransform="matrix(0.2,0,0,0.2,2245.058,-159.50725)"
+       patternTransform="matrix(0.15,0,0,0.15,2245.058,-159.50725)"
        x="0"
        y="0"
        preserveAspectRatio="none" />
@@ -271,7 +306,7 @@
     </clipPath>
   </defs>
   <rect
-     style="fill:url(#pattern3);fill-opacity:1;stroke:#000000;stroke-width:2.24076;stroke-opacity:0.707447"
+     style="fill:url(#pattern3);fill-opacity:1;stroke:#000000;stroke-width:0.91784052;stroke-opacity:0.707447;stroke-dasharray:none"
      id="rect1"
      width="85.623451"
      height="35.304459"
@@ -283,6 +318,23 @@
      id="path23"
      style="fill:url(#pattern23);stroke-width:0.759878"
      sodipodi:nodetypes="ccccc" />
+  <g
+     id="g26">
+    <rect
+       style="fill:#1a1a1a;fill-opacity:1;stroke:#000000;stroke-width:0"
+       id="rect26"
+       width="133.29459"
+       height="244.69641"
+       x="524.9104"
+       y="80.753654" />
+    <rect
+       style="fill:url(#pattern26);fill-opacity:1;stroke:#000000;stroke-width:0"
+       id="rect2"
+       width="133.2953"
+       height="244.69641"
+       x="524.90967"
+       y="80.753654" />
+  </g>
   <path
      d="M 192.99473,0.55929092 191.77733,254.65911 h 347.10322 l 1.2174,-254.09981908 z"
      fill="url(#d)"
