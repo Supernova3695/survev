@@ -929,6 +929,20 @@ class IgnoreList {
     }
 }
 
+/** A structure's underground level as a grid of cells: walls, and one-way doors only crossable one way. */
+interface UnderGrid {
+    min: Vec2;
+    max: Vec2;
+    cell: number;
+    w: number;
+    h: number;
+    blocked: Uint8Array;
+    /** index into `doors` for cells a one-way door covers, -1 elsewhere */
+    door: Int16Array;
+    /** one-way doors: crossable from the side where dot(pos - from, dir) has the sign `way` */
+    doors: Array<{ pos: Vec2; dir: Vec2; way: number }>;
+}
+
 /** A flight of stairs: walk from `top` (surface) along `dir` through `box` to reach `bottom` (underground). */
 interface Stairway {
     top: Vec2;
@@ -976,6 +990,147 @@ export class SquadComms {
         }
         return this._stairs;
     }
+    private _under = new Map<Structure, UnderGrid | null>();
+    /**
+     * A coarse walkability grid of a structure's underground level, with one-way doors (the hydra bunker's lab
+     * doors) only crossable the way they open. Built once, the first time someone needs it.
+     */
+    underGrid(game: Game, st: Structure): UnderGrid | undefined {
+        if (this._under.has(st)) return this._under.get(st) ?? undefined;
+        let min: Vec2 | undefined;
+        let max: Vec2 | undefined;
+        for (const id of st.layerObjIds) {
+            const b = game.objectRegister.getById(id);
+            if (b?.__type !== ObjectType.Building || (b.layer & 1) !== 1) continue;
+            const bmin = v2.add(b.bounds.min, b.pos);
+            const bmax = v2.add(b.bounds.max, b.pos);
+            min = min ? v2.minElems(min, bmin) : bmin;
+            max = max ? v2.maxElems(max, bmax) : bmax;
+        }
+        if (!min || !max) {
+            this._under.set(st, null);
+            return undefined;
+        }
+        min = v2.sub(min, v2.create(4, 4));
+        max = v2.add(max, v2.create(4, 4));
+        const cell = 1.25;
+        const w = Math.ceil((max.x - min.x) / cell);
+        const h = Math.ceil((max.y - min.y) / cell);
+        const blocked = new Uint8Array(w * h);
+        const door = new Int16Array(w * h).fill(-1);
+        const doors: UnderGrid["doors"] = [];
+        const center = (i: number) =>
+            v2.create(min.x + ((i % w) + 0.5) * cell, min.y + (Math.floor(i / w) + 0.5) * cell);
+        for (const o of game.grid.intersectCollider(collider.createAabb(min, max))) {
+            if (o.__type !== ObjectType.Obstacle || (o.layer & 1) !== 1 || !o.collidable || o.dead) continue;
+            let mark = 1;
+            let rad = 0.8;
+            if (o.isDoor && o.door) {
+                const d = o.door;
+                if (d.openOneWay && d.autoOpen && !d.locked) {
+                    // crossable only from its opening side
+                    doors.push({
+                        pos: d.closedPos,
+                        dir: v2.rotate(v2.create(1, 0), math.oriToRad(d.closedOri)),
+                        way: d.openOneWay,
+                    });
+                    mark = 2;
+                    rad = 0.3;
+                } else if (d.canUse && !d.locked) {
+                    continue;
+                }
+            } else if (o.destructible) {
+                continue;
+            }
+            const box = collider.toAabb(o.collider);
+            const x0 = Math.max(0, Math.floor((box.min.x - rad - min.x) / cell));
+            const x1 = Math.min(w - 1, Math.floor((box.max.x + rad - min.x) / cell));
+            const y0 = Math.max(0, Math.floor((box.min.y - rad - min.y) / cell));
+            const y1 = Math.min(h - 1, Math.floor((box.max.y + rad - min.y) / cell));
+            for (let y = y0; y <= y1; y++) {
+                for (let x = x0; x <= x1; x++) {
+                    const i = y * w + x;
+                    if (!collider.intersectCircle(o.collider, center(i), rad)) continue;
+                    if (mark === 1) blocked[i] = 1;
+                    else if (!blocked[i]) door[i] = doors.length - 1;
+                }
+            }
+        }
+        const g: UnderGrid = { min, max, cell, w, h, blocked, door, doors };
+        this._under.set(st, g);
+        return g;
+    }
+
+    /** The stairs we can walk to from an underground spot (one-way doors only the way they open). */
+    exitsFrom(game: Game, pos: Vec2): Set<Stairway> | undefined {
+        for (const st of new Set(this.stairways(game).map((s) => s.structure))) {
+            const g = this.underGrid(game, st);
+            if (!g || pos.x < g.min.x || pos.y < g.min.y || pos.x > g.max.x || pos.y > g.max.y) continue;
+            const { w, h, cell, blocked, door, doors } = g;
+            const idx = (v: Vec2) => {
+                const x = Math.floor((v.x - g.min.x) / cell);
+                const y = Math.floor((v.y - g.min.y) / cell);
+                return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
+            };
+            const center = (i: number) =>
+                v2.create(g.min.x + ((i % w) + 0.5) * cell, g.min.y + (Math.floor(i / w) + 0.5) * cell);
+            // start from the nearest open cell (we may be pressed against a wall)
+            let start = idx(pos);
+            if (start < 0) continue;
+            if (blocked[start]) {
+                const sx = start % w;
+                const sy = Math.floor(start / w);
+                start = -1;
+                for (let r = 1; r <= 2 && start < 0; r++) {
+                    for (let dy = -r; dy <= r && start < 0; dy++) {
+                        for (let dx = -r; dx <= r; dx++) {
+                            const x = sx + dx;
+                            const y = sy + dy;
+                            if (x >= 0 && y >= 0 && x < w && y < h && !blocked[y * w + x]) {
+                                start = y * w + x;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (start < 0) return undefined;
+            }
+            const seen = new Uint8Array(w * h);
+            const queue = [start];
+            seen[start] = 1;
+            for (let q = 0; q < queue.length; q++) {
+                const a = queue[q];
+                for (const b of [a - 1, a + 1, a - w, a + w]) {
+                    if (b < 0 || b >= w * h || seen[b] || blocked[b]) continue;
+                    if ((b === a - 1 || b === a + 1) && Math.floor(b / w) !== Math.floor(a / w)) continue;
+                    const d = door[b];
+                    if (d >= 0 && door[a] !== d) {
+                        const dd = doors[d];
+                        const side = v2.dot(v2.sub(dd.pos, center(a)), dd.dir) < 0 ? -1 : 1;
+                        if (side !== dd.way) continue;
+                    }
+                    seen[b] = 1;
+                    queue.push(b);
+                }
+            }
+            const exits = new Set<Stairway>();
+            for (const s of this.stairways(game)) {
+                if (s.structure !== st) continue;
+                const i = idx(s.bottom);
+                if (i < 0) continue;
+                // the cell at the foot of the stairs, or one beside it
+                for (const j of [i, i - 1, i + 1, i - w, i + w]) {
+                    if (j >= 0 && j < w * h && seen[j]) {
+                        exits.add(s);
+                        break;
+                    }
+                }
+            }
+            return exits;
+        }
+        return undefined;
+    }
+
     private _locks?: Building[];
     /** buildings with a vault/cell behind a door opened by a switch puzzle or a button (club, bathhouse, police) */
     lockBuildings(game: Game) {
@@ -1401,6 +1556,10 @@ class OfflineBot {
     shootStart = false;
     /** last time we were breaking an obstacle (game time) */
     smashAt = -Infinity;
+    /** how much this bot cares about looks: some like to change clothes, most don't bother */
+    fashion = Math.random() < 0.4 ? util.random(0.4, 1) : 0;
+    /** what we were wearing when we first looked at the ground: once we've changed, that's it */
+    spawnOutfit?: string;
 
     constructor(
         readonly player: Player,
@@ -2174,7 +2333,11 @@ class OfflineBot {
             case "outfit": {
                 // most outfits are cosmetic; a ghillie suit hides us in bushes and grass
                 if (!this.skill.smartLoot || p.outfit === loot.type) return 0;
-                return loot.type.toLowerCase().includes("ghillie") ? 14 : 0;
+                if (loot.type.toLowerCase().includes("ghillie")) return 14;
+                this.spawnOutfit ??= p.outfit;
+                // a fashionable bot grabs one it walks past (once), never worth a detour or a fight
+                if (!this.fashion || p.outfit !== this.spawnOutfit) return 0;
+                return 6 + this.fashion * 8;
             }
             case "throwable": {
                 if (!hasRoom(loot.type)) return 0;
@@ -4599,12 +4762,19 @@ class OfflineBot {
         let best: { s: Stairway; dist: number } | undefined;
         const now = this.comms.time;
         // back up the way we came: we know we can get there
+        // underground: only stairs we can actually walk to (the hydra bunker's entrance is one-way)
+        let exits = !down && p.layer === 1 ? this.exitsNow() : undefined;
+        if (exits && !exits.size) exits = undefined;
         const came = this.cameVia;
-        if (!down && came && (this.badStairs.get(came) ?? 0) < now && v2.distance(p.pos, came.bottom) < 160) {
+        if (
+            !down && came && (this.badStairs.get(came) ?? 0) < now && v2.distance(p.pos, came.bottom) < 160
+            && (!exits || exits.has(came))
+        ) {
             return { s: came, dist: v2.distance(p.pos, came.bottom) + v2.distance(came.top, goal) + 4 };
         }
         for (const s of this.comms.stairways(this.game)) {
             if ((this.badStairs.get(s) ?? 0) > now) continue;
+            if (exits && s.structure === [...exits][0].structure && !exits.has(s)) continue;
             const entry = down ? s.top : s.bottom;
             const exit = down ? s.bottom : s.top;
             const dEntry = v2.distance(p.pos, entry);
@@ -4613,6 +4783,18 @@ class OfflineBot {
             if (!best || dist < best.dist) best = { s, dist };
         }
         return best;
+    }
+
+    private exitsCache?: { at: number; pos: Vec2; exits: Set<Stairway> | undefined };
+    /** The stairs we can walk to from here underground, refreshed every couple of seconds or few steps. */
+    exitsNow(): Set<Stairway> | undefined {
+        const p = this.player;
+        const c = this.exitsCache;
+        const now = this.comms.time;
+        if (c && now - c.at < 2 && v2.distance(c.pos, p.pos) < 3) return c.exits;
+        const exits = this.comms.exitsFrom(this.game, p.pos);
+        this.exitsCache = { at: now, pos: v2.copy(p.pos), exits };
+        return exits;
     }
 
     /** Heads for a spot that may be on the other floor (a cellar, a bunker), by way of the stairs. */
