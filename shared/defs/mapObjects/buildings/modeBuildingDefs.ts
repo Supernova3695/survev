@@ -9785,6 +9785,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             collider.createAabbExtents(v2.create(155, 216), v2.create(12, 30)),//north pillbox hedgehogs
             collider.createAabbExtents(v2.create(-28, 184), v2.create(18, 18)),//north grass patch
             collider.createAabbExtents(v2.create(-96, 202), v2.create(7, 7)),
+            collider.createAabbExtents(v2.create(-98, 213), v2.create(8, 4)),
             //south town
             collider.createAabbExtents(v2.create(15, -210), v2.create(70, 10)),//south road
             collider.createAabbExtents(v2.create(40, -240), v2.create(28, 16.5)),//south barn
@@ -9798,6 +9799,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             collider.createAabbExtents(v2.create(-155, -216), v2.create(12, 30)),//south pillbox hedgehogs
             collider.createAabbExtents(v2.create(28, -184), v2.create(18, 18)),//south grass patch
             collider.createAabbExtents(v2.create(96, -202), v2.create(7, 7)),
+            collider.createAabbExtents(v2.create(98, -213), v2.create(8, 4)),
             //east docks
             collider.createAabbExtents(v2.create(210, 0), v2.create(45, 80)),
             //west docks
@@ -10332,6 +10334,15 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 3,
             },
             {
+                type: randomObstacleType({
+                    tree_09: 5,
+                    tree_02: 1,
+                }),
+                pos: v2.create(18, 97),
+                scale: 1,
+                ori: 3,
+            },
+            {
                 type: "crate_01",
                 pos: v2.create(17, 85),
                 scale: 1,
@@ -10456,6 +10467,15 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 pos: v2.create(-40, -85),
                 scale: 1,
                 ori: 1,
+            },
+            {
+                type: randomObstacleType({
+                    tree_09: 5,
+                    tree_02: 1,
+                }),
+                pos: v2.create(-40, -92),
+                scale: 1,
+                ori: 3,
             },
             {
                 type: params.tree || "tree_08f",
@@ -12682,6 +12702,33 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 scale: 1,
                 ori: 0,
             },
+            {
+                type: "tree_09",
+                pos: v2.create(-104, 212),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "tree_02",
+                pos: v2.create(-100, 215),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: randomObstacleType({
+                    tree_09: 5,
+                    tree_02: 1,
+                }),
+                pos: v2.create(-96, 212),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "tree_09",
+                pos: v2.create(-92, 215),
+                scale: 1,
+                ori: 0,
+            },
             //south town area
             {
                 type: params.pillboxComplex || "pillbox_complex_01",
@@ -12930,6 +12977,33 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
             {
                 type: params.tree || "tree_08f",
                 pos: v2.create(93, -199),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "tree_09",
+                pos: v2.create(104, -212),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "tree_02",
+                pos: v2.create(100, -215),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: randomObstacleType({
+                    tree_09: 5,
+                    tree_02: 1,
+                }),
+                pos: v2.create(96, -212),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "tree_09",
+                pos: v2.create(92, -215),
                 scale: 1,
                 ori: 0,
             },
