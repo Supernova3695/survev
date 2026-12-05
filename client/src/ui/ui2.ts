@@ -1561,7 +1561,6 @@ export class UiManager2 {
         }
         return `${roleTxt} ${this.localization.translate("game-is-dead")}!`;
     }
-
     getKillText(
         killerName: string,
         targetName: string,

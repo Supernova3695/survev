@@ -113,6 +113,7 @@ export enum MapId {
 export enum Plane {
     Airdrop,
     Airstrike,
+    AirstrikeMega
 }
 
 export enum WeaponSlot {
@@ -300,6 +301,21 @@ export const GameConfig = {
         bombOffset: 2,
         bombVel: 3,
         bombCount: 20,
+        bombType: "bomb_iron",
+        planeVel: 350,
+        planeRad: 120,
+        soundRangeMult: 18,
+        soundRangeDelta: 18,
+        soundRangeMax: 48,
+        fallOff: 1.25,
+    },
+    airstrike_mega: {
+        actionOffset: 0,
+        bombJitter: 4,
+        bombOffset: 4,
+        bombVel: 3,
+        bombCount: 1,
+        bombType: "bomb_iron_red",
         planeVel: 350,
         planeRad: 120,
         soundRangeMult: 18,

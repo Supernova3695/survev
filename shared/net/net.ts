@@ -290,6 +290,7 @@ export enum MsgType {
     /* used for anti-cheat */
     Loadout,
     RoleAnnouncement,
+    FactionAnnouncement,
     /* used for anti-cheat */
     Stats,
     UpdatePass,
@@ -325,6 +326,7 @@ export { MapMsg } from "./mapMsg.ts";
 export { PerkModeRoleSelectMsg } from "./perkModeRoleSelectMsg.ts";
 export { PickupMsg } from "./pickupMsg.ts";
 export { PlayerStatsMsg } from "./playerStatsMsg.ts";
+export { FactionAnnouncementMsg } from "./factionAnnouncementMsg.ts";
 export { RoleAnnouncementMsg } from "./roleAnnouncementMsg.ts";
 export { SpectateMsg } from "./spectateMsg.ts";
 export { getPlayerStatusUpdateRate, UpdateMsg } from "./updateMsg.ts";

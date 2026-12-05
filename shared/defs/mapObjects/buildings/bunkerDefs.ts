@@ -85,6 +85,8 @@ function createBunkerStairs(overrides: DeepPartial<BuildingDef>): BuildingDef {
 }
 
 export const BunkerDefs: Record<string, BuildingDef> = {
+    bunker_pillbox_stairs_01: createBunkerStairs({}),
+
     bunker_chrys_01: {
         type: "building",
         map: {

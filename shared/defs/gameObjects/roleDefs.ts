@@ -172,6 +172,7 @@ export const RoleDefs: Record<string, RoleDef> = {
         sound: { assign: "captain_assigned_01" },
         mapIcon: {
             alive: "player-captain.img",
+            dead: "skull-captain.img",
         },
         perks: ["assume_leadership", "firepower"],
         defaultItems: createDefaultItems({
@@ -382,6 +383,7 @@ export const RoleDefs: Record<string, RoleDef> = {
         sound: { assign: "last_man_assigned_01" },
         mapIcon: {
             alive: "player-last-man.img",
+            dead: "skull-last-man.img",
         },
         perks: [
             "steelskin",

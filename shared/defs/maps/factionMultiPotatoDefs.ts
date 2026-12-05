@@ -94,6 +94,9 @@ const mapDef: PartialMapDef = {
             playerSubmerge: 0x123049,
             playerGhillie: 0x4c6024,
         },
+        airdrop: {
+            airdropImg: "map-chute-01.img",
+        },
     },
     gameMode: {
         maxPlayers: 100,

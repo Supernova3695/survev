@@ -1858,6 +1858,11 @@ export const BuildingObjectDefs: Record<string, ObstacleDef> = {
         extents: v2.create(0.5, 2),
         img: wallImg("map-wall-04-rounded.img", 0x1b1f27),
     }),
+    police_wall_int_5: createWall({
+        material: "wood",
+        extents: v2.create(0.5, 2.5),
+        img: wallImg("map-wall-05-rounded.img", 0x1b1f27),
+    }),
     police_wall_int_6: createWall({
         material: "wood",
         extents: v2.create(0.5, 3),

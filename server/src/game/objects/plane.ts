@@ -599,7 +599,7 @@ class AirstrikeZone {
 abstract class Plane {
     game: Game;
     planeBarn: PlaneBarn;
-    config: typeof GameConfig.airdrop | typeof GameConfig.airstrike;
+    config: typeof GameConfig.airdrop | typeof GameConfig.airstrike | typeof GameConfig.airstrike_mega;
     pos: Vec2;
     targetPos: Vec2;
     action: PlaneType;
@@ -623,9 +623,21 @@ abstract class Plane {
         this.targetPos = targetPos;
         this.id = id;
         this.planeDir = dir;
-        this.config = this.action == GameConfig.Plane.Airdrop
-            ? GameConfig.airdrop
-            : GameConfig.airstrike;
+        switch (this.action) {
+        case GameConfig.Plane.Airdrop:
+            this.config = GameConfig.airdrop;
+            break;
+        case GameConfig.Plane.AirstrikeMega:
+            this.config = GameConfig.airstrike_mega;
+            break;
+        case GameConfig.Plane.Airstrike:
+        default:
+            this.config = GameConfig.airstrike;
+            break;
+    }
+        // this.config = this.action == GameConfig.Plane.Airdrop
+        //     ? GameConfig.airdrop
+        //     : GameConfig.airstrike;
 
         this.rad = this.config.planeRad;
     }
@@ -658,6 +670,7 @@ class AirStrikePlane extends Plane {
     reachedDropZone = false;
     startPos: Vec2;
     bombCount = 0;
+    bombType: string;
     bombPositions: Vec2[];
     // drop a bomb every 2 ticks
     dropDelayCounter = 2;
@@ -670,11 +683,14 @@ class AirStrikePlane extends Plane {
         dir: Vec2,
         bombPositions: Vec2[],
         playerId?: number,
+        bombType?: string,
     ) {
         super(game, id, GameConfig.Plane.Airstrike, pos, targetPos, dir);
         this.playerId = playerId;
         this.startPos = v2.copy(pos);
         this.bombPositions = bombPositions;
+        const config = this.config as typeof GameConfig.airstrike;
+        this.bombType = config.bombType ?? "bomb_iron";
     }
 
     dropBomb(pos: Vec2): void {
@@ -682,10 +698,10 @@ class AirStrikePlane extends Plane {
         if (this.bombCount >= config.bombCount) return;
 
         this.bombCount++;
-        const bombDef = GameObjectDefs.typeToDef("bomb_iron", "throwable");
+        const bombDef = GameObjectDefs.typeToDef(this.bombType, "throwable");
         this.game.projectileBarn.addProjectile(
             this.playerId ?? 0, // 0 means the projectile comes from the "game" itself not a player
-            "bomb_iron",
+            this.bombType,
             pos,
             5,
             0,

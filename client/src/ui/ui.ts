@@ -909,8 +909,8 @@ export class UiManager {
         } else if (map.multiFactionMode && map.factionMode) {
             const localPlayerInfo = playerBarn.getPlayerInfo(localPlayer.__id);
 
-                if (this.flairId != localPlayerInfo.teamId) {
-                    this.flairId = localPlayerInfo.teamId;
+            if (this.flairId != localPlayerInfo.teamId) {
+                this.flairId = localPlayerInfo.teamId;
 
                 // Map each team ID enum to its corresponding image color name string
                 const teamColorMap: Record<number, string> = {
@@ -1382,7 +1382,7 @@ export class UiManager {
                 <span class="ui-stats-header-value">${this.playersAliveBlueCounter}</span></div>`;
                 
         } else if (multiFactionMode) {
-            const is4Faction = factionMode && multiFactionMode
+            const is4Faction = factionMode && multiFactionMode;
             const redTeamTxt = this.localization.translate("game-red-team");
             const blueTeamTxt = this.localization.translate("game-blue-team");
             const greenTeamTxt = this.localization.translate("game-green-team");
@@ -1515,7 +1515,45 @@ export class UiManager {
                             html: t,
                         }),
                     );
-            const M = device.uiLayout != device.UiLayout.Sm || device.tablet ? 250 : 125;
+            // Panel layout: one centered row when it fits the screen, otherwise two centered rows
+            // (e.g. the 6 panels of a 25v25v25v25 end screen on a laptop or phone).
+            const basePanelWidth = device.uiLayout != device.UiLayout.Sm || device.tablet ? 250 : 125;
+            const panelGap = 10;
+            const panelCount = playerStats.length;
+            // game.css scales #ui-stats-info-box down on small screens; account for it
+            const boxScale = window.innerWidth <= 1024 ? 0.85 : window.innerHeight <= 768 ? 0.9 : 1;
+            const availableWidth = Math.max((window.innerWidth * 0.95) / boxScale, 200);
+            const rowWidth = (count: number, width: number) => count * width + (count - 1) * panelGap;
+            const twoRows = panelCount > 2 && rowWidth(panelCount, basePanelWidth) > availableWidth;
+            const panelsPerRow = twoRows ? Math.ceil(panelCount / 2) : panelCount;
+            let M = basePanelWidth;
+            if (rowWidth(panelsPerRow, M) > availableWidth) {
+                M = Math.max(90, Math.floor((availableWidth - (panelsPerRow - 1) * panelGap) / panelsPerRow));
+            }
+            // the box keeps its inline styles between games, so always set or reset them
+            this.statsInfoBox.css(
+                twoRows
+                    ? {
+                        left: "0",
+                        width: "100%",
+                        "flex-wrap": "wrap",
+                        "justify-content": "center",
+                        "column-gap": `${panelGap}px`,
+                        "row-gap": "14px",
+                        height: "auto",
+                        "transform-origin": "top center",
+                    }
+                    : {
+                        left: "",
+                        width: "",
+                        "flex-wrap": "",
+                        "justify-content": "",
+                        "column-gap": "",
+                        "row-gap": "",
+                        height: "",
+                        "transform-origin": "",
+                    },
+            );
             let P = 0;
             P -= ((playerStats.length - 1) * M) / 2;
             P -= (playerStats.length - 1) * 10;
@@ -1529,7 +1567,12 @@ export class UiManager {
                     $("<div/>", {
                         class: e,
                     }))(E);
-                B.css("left", P);
+                if (twoRows) {
+                    B.css({ left: 0, transform: "none" });
+                } else {
+                    B.css("left", P);
+                }
+                if (M !== basePanelWidth) B.css("width", M);
                 B.append(
                     $("<div/>", {
                         class: "ui-stats-info-player-name",
@@ -1578,55 +1621,41 @@ export class UiManager {
                         }
                     }
                 } else if (map.getMapDef().gameMode.multiFactionMode && gameOver) {
-                    switch (C) {
-                        case 1:
-                            B.append(
-                                $("<div/>", {
-                                    class: "ui-stats-info-player-badge ui-stats-info-player-red-leader",
-                                }),
-                            );
-                            break;
-                        case 2:
-                            B.append(
-                                $("<div/>", {
-                                    class: "ui-stats-info-player-badge ui-stats-info-player-blue-leader",
-                                }),
-                            );
-                            break;
-                        // case 3:
-                        //     B.append(
-                        //         $("<div/>", {
-                        //             class: "ui-stats-info-player-badge ui-stats-info-player-green-leader",
-                        //         }),
-                        //     );
-                        //     break;
-                        // case 4:
-                        //     B.append(
-                        //         $("<div/>", {
-                        //             class: "ui-stats-info-player-badge ui-stats-info-player-orange-leader",
-                        //         }),
-                        //     );
-                        //     break;
-                        case 3: {
-                            const ribbonClasses: Record<number, string> = {
-                                [GameConfig.FactionTeam.Red]: "ui-stats-info-player-red-ribbon",
-                                [GameConfig.FactionTeam.Blue]: "ui-stats-info-player-blue-ribbon",
-                                [GameConfig.FactionTeam.Green]: "ui-stats-info-player-green-ribbon",
-                                [GameConfig.FactionTeam.Orange]: "ui-stats-info-player-orange-ribbon",
-                            };
+                    // server sends [you, red, blue, green, orange commanders, kill leader]
+                    // or [you, kill leader] when a team never got a commander (see getGameoverPlayers)
+                    const leaderBadges = [
+                        "ui-stats-info-player-red-leader",
+                        "ui-stats-info-player-blue-leader",
+                        "ui-stats-info-player-green-leader",
+                        "ui-stats-info-player-orange-leader",
+                    ];
+                    const ribbonClasses: Record<number, string> = {
+                        [GameConfig.FactionTeam.Red]: "ui-stats-info-player-red-ribbon",
+                        [GameConfig.FactionTeam.Blue]: "ui-stats-info-player-blue-ribbon",
+                        [GameConfig.FactionTeam.Green]: "ui-stats-info-player-green-ribbon",
+                        [GameConfig.FactionTeam.Orange]: "ui-stats-info-player-orange-ribbon",
+                    };
+                    const hasCommanders = playerStats.length >= 5;
+                    const killLeaderIdx = hasCommanders ? 5 : 1;
 
-                            const R = ribbonClasses[playerInfo.teamId] ?? "ui-stats-info-player-red-ribbon";
-
-                            B.append(
-                                $("<div/>", {
-                                    //class: `ui-stats-info-player-badge ${R}`,
-                                    class: "ui-stats-info-player-badge ${R}",
-                                }),
-                            );
-                        }
+                    let badge: string | undefined;
+                    if (hasCommanders && C >= 1 && C <= 4) {
+                        badge = leaderBadges[C - 1];
+                    } else if (C === killLeaderIdx) {
+                        badge = ribbonClasses[playerInfo.teamId] ?? "ui-stats-info-player-red-ribbon";
+                    }
+                    if (badge) {
+                        B.append(
+                            $("<div/>", {
+                                class: `ui-stats-info-player-badge ${badge}`,
+                            }),
+                        );
                     }
                 }
-                this.statsInfoBox.append(B);
+                if (twoRows && C === panelsPerRow - 1) {
+                    // forces the remaining panels onto the second row
+                    this.statsInfoBox.append($("<div/>").css({ "flex-basis": "100%", height: 0 }));
+                }
                 P += 10;
             }
             const restartButton = $("<a/>", {
@@ -1640,12 +1669,13 @@ export class UiManager {
             });
             this.statsOptions.append(restartButton);
             if (map.multiFactionMode) {
-                const alive = this.playersAliveCounter + this.playersAliveRedCounter + this.playersAliveBlueCounter + this.playersAliveGreenCounter + this.playersAliveOrangeCounter;
+                const alive = this.playersAliveCounter + this.playersAliveRedCounter + this.playersAliveBlueCounter
+                    + this.playersAliveGreenCounter + this.playersAliveOrangeCounter;
                 if (gameOver || alive === 0) {
                     restartButton.css({
-                       width: device.uiLayout != device.UiLayout.Sm || device.tablet
-                           ? 225
-                           : 130,
+                        width: device.uiLayout != device.UiLayout.Sm || device.tablet
+                            ? 225
+                            : 130,
                     });
                 } else {
                     restartButton.css({
@@ -1664,9 +1694,9 @@ export class UiManager {
                 const alive = this.playersAliveCounter + this.playersAliveRedCounter + this.playersAliveBlueCounter;
                 if (gameOver || alive === 0) {
                     restartButton.css({
-                       width: device.uiLayout != device.UiLayout.Sm || device.tablet
-                           ? 225
-                           : 130,
+                        width: device.uiLayout != device.UiLayout.Sm || device.tablet
+                            ? 225
+                            : 130,
                     });
                 } else {
                     restartButton.css({
@@ -2000,7 +2030,11 @@ export class UiManager {
 
     /** game.css only shows the green/orange counters when the faction box has the "mode-4-faction" class */
     setFactionCounterMode(factionCount: number) {
-        this.leaderboardAliveFaction.toggleClass("mode-4-faction", factionCount >= 4);
+        const fourFactions = factionCount >= 4;
+        this.leaderboardAliveFaction.toggleClass("mode-4-faction", fourFactions);
+        // mobile counter next to the minimap: exactly one of the two faction layouts
+        $("#ui-map-counter-faction").css("display", fourFactions ? "none" : "inline-block");
+        $("#ui-map-counter-multi-faction").css("display", fourFactions ? "grid" : "none");
     }
 
     updateKillLeader(

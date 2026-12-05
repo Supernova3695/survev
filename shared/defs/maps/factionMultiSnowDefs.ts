@@ -94,6 +94,9 @@ const mapDef: PartialMapDef = {
             playerGhillie: 0xbbbbbb,
         },
         particles: { camera: "falling_snow_fast" },
+        airdrop: {
+            airdropImg: "map-chute-01.img",
+        },
     },
     gameMode: {
         maxPlayers: 100,

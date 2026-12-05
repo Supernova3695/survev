@@ -157,7 +157,7 @@ const HelmetDefs: Record<string, HelmetDef> = {
             baseTintRed: 0x990000,
             baseTintBlue: 0x50a2,
             baseTintGreen: 0x129900,
-            baseTintOrange: 0xB17200,
+            baseTintOrange: 0xB45F06,
             baseSprite: "player-circle-base-01.img",
         },
         lootImg: {

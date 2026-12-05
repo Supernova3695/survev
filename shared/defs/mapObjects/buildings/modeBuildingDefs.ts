@@ -6309,13 +6309,25 @@ function createPillbox(
                 ignoreMapSpawnReplacement: true,
             },
             {
-                type: "hut_wall_int_10",
+                type: "police_wall_int_10",
                 pos: v2.create(25.5, 9),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "hut_wall_int_5",
+                type: "house_door_02",
+                pos: v2.create(25, 4.5),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "house_door_02",
+                pos: v2.create(30, 4.5),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "police_wall_int_5",
                 pos: v2.create(32.5, 4.5),
                 scale: 1,
                 ori: 1,
@@ -6339,8 +6351,14 @@ function createPillbox(
                 ori: 3,
             },
             {
-                type: "hut_wall_int_10",
-                pos: v2.create(30, -6.5),
+                type: "police_wall_int_10",
+                pos: v2.create(29.90, -6.5),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "house_door_02",
+                pos: v2.create(25, -6.5),
                 scale: 1,
                 ori: 1,
             },
@@ -14674,6 +14692,133 @@ function createLakeComplexDesert(overrides: DeepPartial<BuildingDef>, params: {
     return util.mergeDeep(baseDef, overrides);
 }
 
+function createPillbox2(
+    overrides: DeepPartial<BuildingDef>,
+    params: {
+        decoration_01?: BuildingChildObjType;
+        tree?: BuildingChildObjType;
+    },
+): BuildingDef {
+    const baseDef: BuildingDef = {
+        type: "building",
+        map: {
+            display: true,
+            shapes: [
+                {
+                    collider: collider.createAabbExtents(
+                        v2.create(0, 2),
+                        v2.create(20.75, 21),
+                    ),
+                    color: 0x4A4A4A,
+                },
+                {
+                    collider: collider.createAabbExtents(
+                        v2.create(0, 0),
+                        v2.create(39, 18.75),
+                    ),
+                    color: 0x4A4A4A,
+                },
+            ],
+        },
+        zIdx: 1,
+        terrain: { grass: true, beach: false },
+        mapObstacleBounds: [
+            collider.createAabbExtents(v2.create(2, 0), v2.create(50, 30)),
+            collider.createAabbExtents(v2.create(0, 40), v2.create(5, 5)),
+            collider.createAabbExtents(v2.create(20, 35), v2.create(5, 5)),
+            collider.createAabbExtents(v2.create(-20, 35), v2.create(5, 5)),
+        ],
+        floor: {
+            surfaces: [],
+            imgs: [],
+        },
+        ceiling: {
+            zoomRegions: [],
+            vision: { dist: 8, width: 5 },
+            imgs: [],
+        },
+        mapObjects: [
+            {
+                type: "bunker_pillbox_stairs_01",
+                pos: v2.create(0.0, 10),
+                scale: 1,
+                ori: 1,
+            },
+        ],
+    };
+    return util.mergeDeep(baseDef, overrides);
+}
+
+function createPillbox2Bunker(
+    overrides: DeepPartial<BuildingDef>,
+    params: {
+        decoration_01?: BuildingChildObjType;
+        tree?: BuildingChildObjType;
+    },
+): BuildingDef {
+    const baseDef: BuildingDef = {
+        type: "building",
+        map: {
+            display: true,
+            shapes: [],
+        },
+        zIdx: 1,
+        terrain: { grass: true, beach: false },
+        mapObstacleBounds: [
+        ],
+        floor: {
+            surfaces: [],
+            imgs: [
+                {
+                    sprite: "map-building-pillbox-bunker-floor-01.img",
+                    pos: v2.create(0, 0),
+                    scale: 0.45,
+                    alpha: 1,
+                    tint: 0xffffff,
+                },
+            ],
+        },
+        ceiling: {
+            zoomRegions: [],
+            vision: { dist: 8, width: 5 },
+            imgs: [],
+        },
+        mapObjects: [
+            {
+                type: "metal_wall_ext_thicker_13",
+                pos: v2.create(10.25, -1),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_13",
+                pos: v2.create(11, -1),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_13",
+                pos: v2.create(11, -14),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_13",
+                pos: v2.create(18.5, -14),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "lab_door_01",
+                pos: v2.create(11, 6),
+                scale: 1,
+                ori: 0,
+            },
+        ],
+    };
+    return util.mergeDeep(baseDef, overrides);
+}
+
 
 export const ModeBuildingDefs: Record<string, BuildingDef> = {
     // Beach
@@ -16778,6 +16923,8 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintLt: 0x576A33,
         groundTintDk: 0x404F21,
     }),
+    pillbox_02: createPillbox2({},{}),
+    pillbox_bunker_01: createPillbox2Bunker({},{}),
     no_mans_land_north: createNoMansLandVertical({ }, { }),
     no_mans_land_south: createNoMansLandVertical({ }, { }),
     no_mans_land_east: createNoMansLandHorizontal({ }, { }),

@@ -2692,6 +2692,32 @@ export class PlayerBarn {
     playerStatus: Record<number, ClientPlayerStatus> = {};
     anonPlayerNames = false;
 
+    /** players we've seen die this match (from kill messages), for "team eliminated" killfeed lines */
+    killedIds = new Set<number>();
+    eliminatedTeams = new Set<number>();
+    eliminatedGroups = new Set<number>();
+
+    /**
+     * Record a death and report the team and/or group (squad) it just wiped out, if any.
+     * Each team / group is only ever reported once.
+     */
+    recordKill(playerId: number): { teamId?: number; groupId?: number } {
+        this.killedIds.add(playerId);
+        const info = this.playerInfo[playerId];
+        if (!info) return {};
+        const allDead = (ids: number[] | undefined) => !!ids?.length && ids.every((id) => this.killedIds.has(id));
+        const res: { teamId?: number; groupId?: number } = {};
+        if (!this.eliminatedTeams.has(info.teamId) && allDead(this.teamInfo[info.teamId]?.playerIds)) {
+            this.eliminatedTeams.add(info.teamId);
+            res.teamId = info.teamId;
+        }
+        if (!this.eliminatedGroups.has(info.groupId) && allDead(this.groupInfo[info.groupId]?.playerIds)) {
+            this.eliminatedGroups.add(info.groupId);
+            res.groupId = info.groupId;
+        }
+        return res;
+    }
+
     m_update(
         dt: number,
         activeId: number,

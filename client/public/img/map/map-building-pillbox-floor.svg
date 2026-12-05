@@ -6,7 +6,7 @@
    version="1.1"
    id="svg201"
    sodipodi:docname="map-building-pillbox-floor.svg"
-   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -39,9 +39,9 @@
      inkscape:window-height="991"
      id="namedview203"
      showgrid="false"
-     inkscape:zoom="0.65200757"
-     inkscape:cx="1911.7876"
-     inkscape:cy="1348.9107"
+     inkscape:zoom="0.32600379"
+     inkscape:cx="1266.8565"
+     inkscape:cy="661.03527"
      inkscape:window-x="-9"
      inkscape:window-y="-9"
      inkscape:window-maximized="1"
@@ -54,14 +54,33 @@
      id="defs41">
     <pattern
        inkscape:collect="always"
+       xlink:href="#e-5"
+       id="pattern3"
+       patternTransform="matrix(0.2,0,0,0.2,2245.058,-159.50725)"
+       x="0"
+       y="0"
+       preserveAspectRatio="none" />
+    <pattern
+       inkscape:collect="always"
+       xlink:href="#f-2"
+       id="pattern16"
+       patternTransform="matrix(0.53217001,0,0,0.53217001,2248,-158.99997)" />
+    <pattern
+       inkscape:collect="always"
        xlink:href="#pattern1"
        id="pattern23"
-       patternTransform="matrix(0.15277246,0,0,0.26458,573.3574,343.88708)" />
+       patternTransform="matrix(0.265,0,0,0.26458,573.3574,343.88708)"
+       x="0"
+       y="0"
+       preserveAspectRatio="none" />
     <pattern
        inkscape:collect="always"
        xlink:href="#d"
        id="pattern1"
-       patternTransform="matrix(0.15277246,0,0,0.26458,225.1824,264.3506)" />
+       patternTransform="matrix(0.265,0,0,0.26458,225.1824,264.3506)"
+       x="0"
+       y="0"
+       preserveAspectRatio="none" />
     <clipPath
        id="e">
       <path
@@ -123,7 +142,8 @@
        width="74"
        height="121.948"
        patternTransform="matrix(.26458 0 0 .26458 82.55 263.539)"
-       id="d">
+       id="d"
+       inkscape:label="d">
       <g
          clip-path="url(#a)"
          transform="matrix(3.77953 0 0 3.77953 -224 -996.052)"
@@ -173,7 +193,90 @@
          stroke-width="5.238"
          id="path38" />
     </clipPath>
+    <pattern
+       xlink:href="#g-0"
+       id="l"
+       patternTransform="matrix(.625 0 0 .625 2160 -183)" />
+    <pattern
+       patternUnits="userSpaceOnUse"
+       width="128"
+       height="128"
+       patternTransform="translate(2160 -183)"
+       id="g-0">
+      <path
+         fill="#999"
+         stroke-width="15.118"
+         stroke-miterlimit="10"
+         d="M0 0h128v128H0z"
+         id="path8-9" />
+      <path
+         d="M0 0v2.34L125.66 128H128v-2.34L2.34 0z"
+         fill="#191919"
+         fill-opacity=".457"
+         stroke-width="1.7"
+         id="path9-4" />
+      <path
+         d="M125.66 0L0 125.66V128h2.34L128 2.34V0z"
+         fill="#191919"
+         fill-opacity=".451"
+         stroke-width="1.7"
+         id="path10-8" />
+    </pattern>
+    <pattern
+       xlink:href="#c-4"
+       id="f-2"
+       patternTransform="matrix(-2.9619075e-5,-0.14080345,0.14080345,-2.9619075e-5,476.96636,293.38513)" />
+    <pattern
+       xlink:href="#d-5"
+       id="c-4"
+       patternTransform="translate(2248 344) scale(.53217)" />
+    <pattern
+       xlink:href="#e-5"
+       id="d-5"
+       patternTransform="translate(2248 -159) scale(.53217)" />
+    <pattern
+       patternUnits="userSpaceOnUse"
+       width="128"
+       height="128"
+       patternTransform="translate(2248 -159)"
+       id="e-5"
+       inkscape:label="e-5">
+      <path
+         fill="#999"
+         stroke-width="15.118"
+         stroke-miterlimit="10"
+         d="M0 0h128v128H0z"
+         id="path1-1" />
+      <path
+         d="M0 0v2.34L125.66 128H128v-2.34L2.34 0z"
+         fill="#191919"
+         stroke-width="1.7"
+         id="path2-7" />
+      <path
+         d="M125.66 0L0 125.66V128h2.34L128 2.34V0z"
+         fill="#191919"
+         stroke-width="1.7"
+         id="path3-1" />
+    </pattern>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath1">
+      <path
+         stroke-miterlimit="10"
+         d="m 1800,-503.00003 200,8e-5 -10e-5,799.99994 -200,-7e-5 z"
+         fill="url(#f)"
+         stroke-width="5.78101"
+         id="path16"
+         style="fill:url(#pattern16)" />
+    </clipPath>
   </defs>
+  <rect
+     style="fill:url(#pattern3);fill-opacity:1;stroke:#000000;stroke-width:2.24076;stroke-opacity:0.707447"
+     id="rect1"
+     width="85.623451"
+     height="35.304459"
+     x="444.04486"
+     y="359.63858" />
   <path
      d="M 36.914534,77.660981 37.110218,359.84388 694.0271,360.23029 694.17058,78.087121 Z"
      fill="url(#d)"

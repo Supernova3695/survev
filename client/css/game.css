@@ -453,7 +453,33 @@ img {
     position: relative;
 }
 
-/*#ui-map-counter-faction-multi {
+/* mobile alive counter for 4 factions: 2x2 grid that fits the small alive box next to the icon */
+#ui-map-counter-multi-faction {
+    display: none;
+    position: absolute;
+    top: 2px;
+    left: 34px;
+    width: 54px;
+    height: 32px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    column-gap: 4px;
+    align-items: center;
+    justify-items: center;
+}
+
+#ui-map-counter-multi-faction span {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+/* the leaderboard rules hide green/orange counts outside 4 faction mode, but this counter only shows in it */
+#ui-map-counter-multi-faction .ui-players-alive-green, #ui-map-counter-multi-faction .ui-players-alive-orange {
+    display: block !important;
+}
+
+/* #ui-map-counter-faction-multi {
     bottom: 3px;
     display: none;
     font-size: 24px;
@@ -1678,10 +1704,8 @@ img {
     padding: 4px;
     width: 78px;
 }
-.ui-players-alive-red,
-.ui-players-alive-blue,
-.ui-players-alive-green,
-.ui-players-alive-orange {
+
+.ui-players-alive-red, .ui-players-alive-blue, .ui-players-alive-green, .ui-players-alive-orange {
     font-size: 36px;
     font-weight: bold;
     line-height: 1;
@@ -1689,16 +1713,22 @@ img {
     position: relative;
 }
 
-.ui-players-alive-green,
-.ui-players-alive-orange {
+.ui-players-alive-green, .ui-players-alive-orange {
     display: none !important;
 }
 
-.ui-players-alive-red    { color: #ff0000; }
-.ui-players-alive-blue   { color: #00d2ff; }
-.ui-players-alive-green  { color: #00ff22; }
-.ui-players-alive-orange { color: #FFA500; }
-
+.ui-players-alive-red {
+    color: #cc0000;
+}
+.ui-players-alive-blue {
+    color: #00d2ff;
+}
+.ui-players-alive-green {
+    color: #00ff22;
+}
+.ui-players-alive-orange {
+    color: #ffa500;
+}
 
 /* ==========================================
    4 factions

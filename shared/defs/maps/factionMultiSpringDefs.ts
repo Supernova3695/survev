@@ -95,6 +95,9 @@ const mapDef: PartialMapDef = {
         },
         sound: { riverShore: "stone" },
         particles: { camera: "falling_leaf_spring" },
+        airdrop: {
+            airdropImg: "map-chute-01.img",
+        },
     },
     gameMode: {
         maxPlayers: 100,

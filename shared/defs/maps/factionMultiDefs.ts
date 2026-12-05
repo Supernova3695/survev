@@ -93,6 +93,9 @@ const mapDef: PartialMapDef = {
             playerSubmerge: 0x123049,
             playerGhillie: 0x4c6024,
         },
+        airdrop: {
+            airdropImg: "map-chute-01.img",
+        },
     },
     gameMode: {
         maxPlayers: 100,
@@ -642,6 +645,7 @@ const mapDef: PartialMapDef = {
         ],
         fixedSpawns: [
             {
+                pillbox_structure_02: 1,
                 warehouse_01f: 6,
                 house_red_01: 6,
                 house_red_02: 6,

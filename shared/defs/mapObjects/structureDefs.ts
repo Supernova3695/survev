@@ -751,6 +751,41 @@ export const StructureDefs: Record<string, StructureDef> = {
             puzzle: "club_02",
         },
     },
+    pillbox_structure_02: {
+        type: "structure",
+        terrain: { grass: true, beach: false },
+        layers: [
+            {
+                type: "pillbox_02",
+                pos: v2.create(0, 0),
+                ori: 0,
+            },
+            {
+                type: "pillbox_bunker_01",
+                pos: v2.create(22.65, -5.8),
+                ori: 0,
+            },
+        ],
+        stairs: [
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(37.40, -23.25),
+                    v2.create(2.25, 3.5),
+                ),
+                downDir: v2.create(0, 1),
+            },
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(-1, 10),
+                    v2.create(3.5, 2),
+                ),
+                downDir: v2.create(1, 0),
+            },
+        ],
+        mask: [
+            collider.createAabbExtents(v2.create(21, -3), v2.create(20, 16)),
+        ],
+    },
     // Bunkers
     bunker_structure_01: {
         type: "structure",

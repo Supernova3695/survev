@@ -815,6 +815,8 @@ export const Main: MapDef = {
             { name: "outfitWoodland", count: 1, weight: 3},
             { name: "outfitCamo", count: 1, weight: 3},
             { name: "outfitKhaki", count: 1, weight: 3},
+            { name: "outfitKeyLime", count: 1, weight: 3},
+            { name: "outfitCobaltShell", count: 1, weight: 3},
             { name: "outfitGhillie", count: 1, weight: 0.01},
         ],
         tier_melee_crate: [

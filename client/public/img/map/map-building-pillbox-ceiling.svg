@@ -6,7 +6,7 @@
    version="1.1"
    id="svg16"
    sodipodi:docname="map-building-pillbox-ceiling.svg"
-   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -20,9 +20,9 @@
      inkscape:pageopacity="0.0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="0.30022322"
-     inkscape:cx="747.77695"
-     inkscape:cy="1187.4498"
+     inkscape:zoom="0.42457975"
+     inkscape:cx="1154.0824"
+     inkscape:cy="966.83839"
      inkscape:current-layer="svg16"
      inkscape:window-width="1920"
      inkscape:window-height="991"
@@ -46,6 +46,14 @@
          fill="#2c2c2c"
          stroke-width="3.175"
          id="path4" />
+    </clipPath>
+    <clipPath
+       id="k">
+      <path
+         fill="#cfcfcf"
+         stroke-width="1.497"
+         d="m -384.201,82.35 h 25.4 v 50.8 h -25.4 z"
+         id="path6-0" />
     </clipPath>
   </defs>
   <path
@@ -205,4 +213,92 @@
      stroke-width="3.175"
      id="path27"
      sodipodi:nodetypes="ccccc" />
+  <g
+     id="g1"
+     transform="translate(-74.597306,118.57762)">
+    <path
+       clip-path="url(#k)"
+       transform="rotate(90,-84.1182,390.04102)"
+       fill="#cfcfcf"
+       stroke="#000000"
+       stroke-width="3.175"
+       d="m -384.201,82.35 h 25.4 v 50.8 h -25.4 z"
+       id="path28" />
+    <path
+       d="m 221.98582,91.54522 -11.643,11.113 -12.171,-11.113 -12.171,11.113 -11.642,-11.113 z m -47.626,22.225 11.642,-11.112 12.17,11.112 12.172,-11.112 11.641,11.112 z"
+       fill="#939393"
+       id="path29" />
+    <path
+       d="m 198.17282,91.54522 v 22.225"
+       fill="none"
+       stroke="#939393"
+       stroke-width="1.335"
+       id="path30" />
+  </g>
+  <g
+     id="g11"
+     transform="translate(-74.468245,35.832001)">
+    <path
+       clip-path="url(#k)"
+       transform="rotate(90,-84.1182,390.04102)"
+       fill="#cfcfcf"
+       stroke="#000000"
+       stroke-width="3.175"
+       d="m -384.201,82.35 h 25.4 v 50.8 h -25.4 z"
+       id="path2" />
+    <path
+       d="m 221.98582,91.54522 -11.643,11.113 -12.171,-11.113 -12.171,11.113 -11.642,-11.113 z m -47.626,22.225 11.642,-11.112 12.17,11.112 12.172,-11.112 11.641,11.112 z"
+       fill="#939393"
+       id="path8" />
+    <path
+       d="m 198.17282,91.54522 v 22.225"
+       fill="none"
+       stroke="#939393"
+       stroke-width="1.335"
+       id="path11" />
+  </g>
+  <g
+     id="g32"
+     transform="translate(-74.779828,77.584071)">
+    <path
+       clip-path="url(#k)"
+       transform="rotate(90,-84.1182,390.04102)"
+       fill="#cfcfcf"
+       stroke="#000000"
+       stroke-width="3.175"
+       d="m -384.201,82.35 h 25.4 v 50.8 h -25.4 z"
+       id="path17" />
+    <path
+       d="m 221.98582,91.54522 -11.643,11.113 -12.171,-11.113 -12.171,11.113 -11.642,-11.113 z m -47.626,22.225 11.642,-11.112 12.17,11.112 12.172,-11.112 11.641,11.112 z"
+       fill="#939393"
+       id="path31" />
+    <path
+       d="m 198.17282,91.54522 v 22.225"
+       fill="none"
+       stroke="#939393"
+       stroke-width="1.335"
+       id="path32" />
+  </g>
+  <g
+     id="g35"
+     transform="translate(317.37362,195.22695)">
+    <path
+       clip-path="url(#k)"
+       transform="rotate(90,-84.1182,390.04102)"
+       fill="#cfcfcf"
+       stroke="#000000"
+       stroke-width="3.175"
+       d="m -384.201,82.35 h 25.4 v 50.8 h -25.4 z"
+       id="path33" />
+    <path
+       d="m 221.98582,91.54522 -11.643,11.113 -12.171,-11.113 -12.171,11.113 -11.642,-11.113 z m -47.626,22.225 11.642,-11.112 12.17,11.112 12.172,-11.112 11.641,11.112 z"
+       fill="#939393"
+       id="path34" />
+    <path
+       d="m 198.17282,91.54522 v 22.225"
+       fill="none"
+       stroke="#939393"
+       stroke-width="1.335"
+       id="path35" />
+  </g>
 </svg>

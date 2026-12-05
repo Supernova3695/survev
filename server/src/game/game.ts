@@ -372,13 +372,13 @@ export class Game {
             // this.playerBarn.factionsMvp = mvp;
             // mvp?.questManager.trackEvent("be_mvp", { role: mvp.role });
 
-            if (this.map.factionMode && !this.map.multiFactionMode) {
-                const mvp = this.modeManager.getFactionMvp();
+            // multi faction maps (25v25v25v25) also have factionMode set, so check them first
+            if (this.map.multiFactionMode) {
+                const mvp = this.modeManager.getFactionMvpMF();
                 this.playerBarn.factionsMvp = mvp;
                 mvp?.questManager.trackEvent("be_mvp", { role: mvp.role });
-            }
-            if (this.map.multiFactionMode && !this.map.factionMode) {
-                const mvp = this.modeManager.getFactionMvpMF();
+            } else if (this.map.factionMode) {
+                const mvp = this.modeManager.getFactionMvp();
                 this.playerBarn.factionsMvp = mvp;
                 mvp?.questManager.trackEvent("be_mvp", { role: mvp.role });
             }

@@ -285,6 +285,10 @@ export class GameModeManager {
             case GameMode.Team:
                 return player.group!.players;
             case GameMode.Faction: {
+                // 25v25v25v25 maps also run in Faction mode (MultiFaction is never selected by the constructor)
+                if (this.game.map.multiFactionMode) {
+                    return this.getMultiFactionGameoverPlayers(player);
+                }
                 const redLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Red - 1].leader;
                 const blueLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Blue - 1].leader;
 
@@ -298,24 +302,34 @@ export class GameModeManager {
 
                 return [player, redLeader, blueLeader, this.game.playerBarn.factionsMvp];
             }
-            case GameMode.MultiFaction: {
-                const redLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Red - 1].leader;
-                const blueLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Blue - 1].leader;
-                const greenLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Green - 1].leader;
-                const orangeLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Orange - 1].leader;
-
-                if (!redLeader || !blueLeader || !greenLeader || !orangeLeader) {
-                    return [player];
-                }
-
-                if (this.game.playerBarn.factionsMvp === undefined) {
-                    return [player, redLeader, blueLeader, greenLeader, orangeLeader];
-                }
-
-                return [player, redLeader, blueLeader, greenLeader, orangeLeader, this.game.playerBarn.factionsMvp];
-            }
+            case GameMode.MultiFaction:
+                return this.getMultiFactionGameoverPlayers(player);
         }
     }
+
+    /** End screen panels for 25v25v25v25: [you, red, blue, green, orange commanders, kill leader] */
+    getMultiFactionGameoverPlayers(player: Player): Player[] {
+        const redLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Red - 1].leader;
+        const blueLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Blue - 1].leader;
+        const greenLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Green - 1].leader;
+        const orangeLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Orange - 1].leader;
+
+        const mvp = this.game.playerBarn.factionsMvp;
+
+        // the client picks each panel's badge by its position:
+        // [you, red, blue, green, orange commanders, kill leader]
+        // so only send commanders when every team has one, otherwise [you, kill leader]
+        if (!redLeader || !blueLeader || !greenLeader || !orangeLeader) {
+            return mvp ? [player, mvp] : [player];
+        }
+
+        if (mvp === undefined) {
+            return [player, redLeader, blueLeader, greenLeader, orangeLeader];
+        }
+
+        return [player, redLeader, blueLeader, greenLeader, orangeLeader, mvp];
+    }
+
 
     getFactionMvp(): Player | undefined {
         if (this.mode !== GameMode.Faction) return;
@@ -341,14 +355,8 @@ export class GameModeManager {
     }
 
     getFactionMvpMF(): Player | undefined {
-        if (this.mode !== GameMode.Faction) return;
-            const redLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Red - 1].leader;
-            const blueLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Blue - 1].leader;
-            const greenLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Green - 1].leader;
-            const orangeLeader = this.game.playerBarn.teams[GameConfig.FactionTeam.Orange - 1].leader;
-        if (!redLeader || !blueLeader || !greenLeader || !orangeLeader) {
-            return;
-        }
+        if (!this.game.map.multiFactionMode) return;
+        if (!this.game.playerBarn.players.length) return;
 
         const highestKiller = this.game.playerBarn.players.reduce(
             (highestKiller, p) => {
