@@ -933,6 +933,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
             autoLoot("strobe", 1),
             autoLoot("strobe", 1),
             autoLoot("strobe", 1),
+            autoLoot("cutlass_heaven", 1),
             tierLoot("tier_airdrop_faction_outfits", 1, 3),
         ],
         map: { display: false },

@@ -1405,9 +1405,16 @@ export class Game {
                 }
 
                 // Add killfeed entry for this kill
+                // 50v50 / 25v25v25v25: each name in its faction's colour, so you can tell who's winning at a glance
+                const teamColored = (name: string, teamId: number) =>
+                    this.m_map.factionMode && name
+                        ? `<span style="color:${
+                            helpers.colorToHexString(this.m_playerBarn.getTeamColor(teamId))
+                        }">${name}</span>`
+                        : name;
                 const killText = this.m_ui2Manager.getKillFeedText(
-                    targetName,
-                    killfeedKillerInfo.teamId ? killfeedKillerName : "",
+                    teamColored(targetName, targetInfo.teamId),
+                    killfeedKillerInfo.teamId ? teamColored(killfeedKillerName, killfeedKillerInfo.teamId) : "",
                     sourceType,
                     msg.damageType,
                     msg.downed && !msg.killed,

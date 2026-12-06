@@ -382,7 +382,7 @@ export const InteractableDefs: Record<string, ObstacleDef> = {
         },
         img: { sprite: "map-control-panel-01.img" },
     }),
-    // Pillbox bunker lockout control panel
+    // Pillbox lockout control panel
     control_panel_07f: createControlPanel({
         collision: collider.createAabbExtents(v2.create(0, 0), v2.create(2.25, 1.7)),
         destructible: false,

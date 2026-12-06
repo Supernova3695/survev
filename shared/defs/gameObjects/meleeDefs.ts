@@ -1495,28 +1495,29 @@ const SkinDefs: Record<string, MeleeDef> = {
     }),
     cutlass_covert: defineMeleeSkin("cutlass", {
         name: "Covert Cutlass",
-        noPotatoSwap: true,
         damage: 30,
         lootImg: { sprite: "loot-melee-cutlass-forest.img" },
         worldImg: { sprite: "loot-melee-cutlass-forest.img" },
     }),
+    cutlass_heaven: defineMeleeSkin("cutlass", {
+        name: "Celestial Cutlass",
+        lootImg: { sprite: "loot-melee-cutlass-heaven.img" },
+        worldImg: { sprite: "loot-melee-cutlass-heaven.img" },
+    }),
     falchion: defineMeleeSkin("falchion", {
         name: "Falchion",
-        noPotatoSwap: true,
         damage: 33,
         lootImg: { sprite: "loot-melee-falchion.img" },
         worldImg: { sprite: "loot-melee-falchion.img" },
     }),
     falchion_woodland: defineMeleeSkin("falchion", {
         name: "Falchion Woodland",
-        noPotatoSwap: true,
         damage: 30,
         lootImg: { sprite: "loot-melee-falchion-woodland.img" },
         worldImg: { sprite: "loot-melee-falchion-woodland.img" },
     }),
     falchion_cobalt: defineMeleeSkin("falchion", {
         name: "Falchion Cobalt",
-        noPotatoSwap: true,
         damage: 30,
         lootImg: { sprite: "loot-melee-falchion-cobalt.img" },
         worldImg: { sprite: "loot-melee-falchion-cobalt.img" },

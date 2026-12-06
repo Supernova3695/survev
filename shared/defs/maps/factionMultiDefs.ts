@@ -653,7 +653,6 @@ const mapDef: PartialMapDef = {
         ],
         fixedSpawns: [
             {
-                pillbox_structure_02: 1,
                 warehouse_01f: 6,
                 house_red_01: 6,
                 house_red_02: 6,

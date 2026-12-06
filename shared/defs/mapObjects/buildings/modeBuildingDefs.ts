@@ -6186,7 +6186,7 @@ function createPillbox_01(
             },
             {
                 type: "lab_door_01",
-                pos: v2.create(16.55, -17.25),
+                pos: v2.create(16.55, -17.0),
                 scale: 1,
                 ori: 1,
             },
@@ -6385,12 +6385,6 @@ function createPillbox_01(
                 scale: 1,
                 ori: 1,
             },
-            // {
-            //     type: "mil_crate_04",
-            //     pos: v2.create(33, -10),
-            //     scale: 1,
-            //     ori: 3,
-            // },
             {
                 type: "metal_wall_ext_6",
                 pos: v2.create(30.75, -9.5),
@@ -6453,10 +6447,10 @@ function createPillbox_01(
                 inheritOri: false,
             },
             {
-                type: "crate_01",
-                pos: v2.create(9.5, -0.25),
+                type: "control_panel_07f",
+                pos: v2.create(9.5, -0.75),
                 scale: 1,
-                ori: 0,
+                ori: 2,
                 ignoreMapSpawnReplacement: true,
             },
             {
@@ -7054,6 +7048,7 @@ function createPillboxComplex(
                 pos: v2.create(57, 8),
                 scale: 1,
                 ori: 0,
+                inheritOri: false,
             },
             {
                 type: "tree_09",
@@ -10704,7 +10699,8 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 }),
                 pos: v2.create(18, 97),
                 scale: 1,
-                ori: 3,
+                ori: 0,
+                inheritOri: false,
             },
             {
                 type: "crate_01",
@@ -10839,7 +10835,8 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 }),
                 pos: v2.create(-40, -92),
                 scale: 1,
-                ori: 3,
+                ori: 0,
+                inheritOri: false,
             },
             {
                 type: params.tree || "tree_08f",
