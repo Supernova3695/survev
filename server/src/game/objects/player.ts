@@ -4688,15 +4688,15 @@ export class Player extends BaseGameObject {
             // prevents self reviving players from getting an unnecessary speed boost
             if (this.action.targetId && !(this.downed && this.hasPerk("self_revive"))) {
                 // player reviving
-                this.speed = GameConfig.player.downedMoveSpeed + 2; // not specified in game config so i just estimated
+                this.speed = (GameConfig.player.downedMoveSpeed + 2) * this.game.map.mapDef.gameConfig.playerSpeedMult; // not specified in game config so i just estimated
             } else {
                 // player being revived
-                this.speed = GameConfig.player.downedRezMoveSpeed;
+                this.speed = GameConfig.player.downedRezMoveSpeed * this.game.map.mapDef.gameConfig.playerSpeedMult;
             }
         } else if (this.downed) {
-            this.speed = GameConfig.player.downedMoveSpeed;
+            this.speed = GameConfig.player.downedMoveSpeed * this.game.map.mapDef.gameConfig.playerSpeedMult;
         } else {
-            this.speed = GameConfig.player.moveSpeed;
+            this.speed = GameConfig.player.moveSpeed  * this.game.map.mapDef.gameConfig.playerSpeedMult;
         }
 
         // if melee is selected increase speed

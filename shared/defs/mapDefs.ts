@@ -17,6 +17,7 @@ import { Potato } from "./maps/potatoDefs.ts";
 import { PotatoSpring } from "./maps/potatoSpringDefs.ts";
 import { Savannah } from "./maps/savannahDefs.ts";
 import { Snow } from "./maps/snowDefs.ts";
+import { Blizzard } from "./maps/blizzardDefs.ts";
 import { testFaction, testNormal } from "./maps/testDefs.ts";
 import { Turkey } from "./maps/turkeyDefs.ts";
 import { Woods } from "./maps/woodsDefs.ts";
@@ -50,6 +51,7 @@ const _MapDefs = {
     potato: Potato,
     potato_spring: PotatoSpring,
     snow: Snow,
+    blizzard: Blizzard,
     woods: Woods,
     woods_snow: WoodsSnow,
     woods_spring: WoodsSpring,
@@ -177,6 +179,7 @@ export interface MapDef {
         bleedDamage: number;
         bleedDamageMult: number;
         gasDamageScaleMult: number;
+        playerSpeedMult: number;
     };
     lootTable: Record<
         string,
