@@ -565,6 +565,7 @@ export class Player implements AbstractObject {
             this.renderZOrd = 18;
             this.renderZIdx = this.__id;
         }
+        
     }
 
     m_setLocalData(data: LocalDataWithDirty) {

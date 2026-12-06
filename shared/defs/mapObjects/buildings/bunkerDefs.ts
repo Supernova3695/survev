@@ -86,6 +86,7 @@ function createBunkerStairs(overrides: DeepPartial<BuildingDef>): BuildingDef {
 
 export const BunkerDefs: Record<string, BuildingDef> = {
     bunker_pillbox_stairs_01: createBunkerStairs({}),
+    bunker_pillbox_stairs_02: createBunkerStairs({}),
 
     bunker_chrys_01: {
         type: "building",
@@ -8670,25 +8671,25 @@ export const BunkerDefs: Record<string, BuildingDef> = {
         mapObjects: [
             { //north entrance
                 type: "bunker_core_stairs_01",
-                pos: v2.create(125, -50),
+                pos: v2.create(195, -50),
                 scale: 1,
                 ori: 2,
             },
             { //south entrance
                 type: "bunker_core_stairs_01",
-                pos: v2.create(-125, -50),
+                pos: v2.create(-190, -100),
                 scale: 1,
                 ori: 0,
             },
             { //east entrance
                 type: "bunker_core_stairs_01",
-                pos: v2.create(-60, -124),
+                pos: v2.create(-60, -160),
                 scale: 1,
                 ori: 1,
             },
             { //west entrance
                 type: "bunker_core_stairs_01",
-                pos: v2.create(-60, 124),
+                pos: v2.create(-60, 160),
                 scale: 1,
                 ori: 3,
             },
@@ -8711,13 +8712,13 @@ export const BunkerDefs: Record<string, BuildingDef> = {
         mapObjects: [
             { // north entrance
                 type: "bunker_core_compartment_01",
-                pos: v2.create(37.5, 124),
+                pos: v2.create(37.5, 194),
                 scale: 1,
                 ori: 0,
             },
             {
                 type: "bunker_core_compartment_02",
-                pos: v2.create(37.5, 92.5),
+                pos: v2.create(37.5, 162.5),
                 scale: 1,
                 ori: 0,
             },

@@ -751,6 +751,62 @@ export const StructureDefs: Record<string, StructureDef> = {
             puzzle: "club_02",
         },
     },
+    pillbox_structure_01: {
+        type: "structure",
+        terrain: { grass: true, beach: false },
+        layers: [
+            {
+                type: "pillbox_01",
+                pos: v2.create(0, 0),
+                ori: 0,
+            },
+            {
+                type: "pillbox_bunker_01",
+                pos: v2.create(39.25, 7.75),
+                ori: 1,
+            },
+        ],
+        stairs: [
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(32, -12),
+                    v2.create(3.5, 2),
+                ),
+                downDir: v2.create(1, 0),
+            },
+        ],
+        mask: [
+            collider.createAabbExtents(v2.create(21, -3), v2.create(20, 16)),
+        ],
+    },
+    pillbox_structure_01x: {
+        type: "structure",
+        terrain: { grass: true, beach: false },
+        layers: [
+            {
+                type: "pillbox_01x",
+                pos: v2.create(0, 0),
+                ori: 0,
+            },
+            {
+                type: "pillbox_bunker_01x",
+                pos: v2.create(39.25, 7.75),
+                ori: 1,
+            },
+        ],
+        stairs: [
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(32, -12),
+                    v2.create(3.5, 2),
+                ),
+                downDir: v2.create(1, 0),
+            },
+        ],
+        mask: [
+            collider.createAabbExtents(v2.create(21, -3), v2.create(20, 16)),
+        ],
+    },
     pillbox_structure_02: {
         type: "structure",
         terrain: { grass: true, beach: false },
@@ -761,7 +817,7 @@ export const StructureDefs: Record<string, StructureDef> = {
                 ori: 0,
             },
             {
-                type: "pillbox_bunker_01",
+                type: "pillbox_bunker_02",
                 pos: v2.create(22.65, -5.8),
                 ori: 0,
             },
@@ -1291,28 +1347,28 @@ export const StructureDefs: Record<string, StructureDef> = {
         stairs: [
             { //north entrance stairs
                 collision: collider.createAabbExtents(
-                    v2.create(50.2, 125),
+                    v2.create(50.2, 195),
                     v2.create(2.0, 2.0),
                 ),
                 downDir: v2.create(-1, 0),
             },
             { //south entrance stairs
                 collision: collider.createAabbExtents(
-                    v2.create(49.75, -125),
+                    v2.create(100, -190),
                     v2.create(2.0, 2.0),
                 ),
                 downDir: v2.create(1, 0),
             },
             { //east entrance stairs
                 collision: collider.createAabbExtents(
-                    v2.create(124, -60.15),
+                    v2.create(160, -60.15),
                     v2.create(2.0, 2.0),
                 ),
                 downDir: v2.create(0, 1),
             },
             { //west entrance stairs
                 collision: collider.createAabbExtents(
-                    v2.create(-124, -60.15),
+                    v2.create(-160, -60.15),
                     v2.create(2.0, 2.0),
                 ),
                 downDir: v2.create(0, -1),

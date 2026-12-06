@@ -13,6 +13,7 @@ export const MultiFactionAtlas: AtlasDef = {
         ...BuildingSprites.workshop,
         ...BuildingSprites.faction_base,
         ...BuildingSprites.pillbox,
+        ...BuildingSprites.barracks,
 
         ...BuildingSprites.bunker_chrys,
         ...BuildingSprites.bunker_hatchet,
