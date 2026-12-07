@@ -6356,7 +6356,7 @@ function createPillbox_01(
             },
             {
                 type: "sink_01",
-                pos: v2.create(33.4, 2),
+                pos: v2.create(33.25, 2),
                 scale: 1,
                 ori: 3,
             },
@@ -6755,6 +6755,7 @@ function createPillbox_01Bunker(
                 pos: v2.create(7.75, -10.75),
                 scale: 1,
                 ori: 0,
+                ignoreMapSpawnReplacement: true
             },
             {
                 type: params.decoration_01 || "",
