@@ -2055,6 +2055,11 @@ export const BuildingObjectDefs: Record<string, ObstacleDef> = {
             zIdx: 10,
         },
     }),
+    stone_wall_int_3: createWall({
+        material: "stone",
+        extents: v2.create(0.6, 2.5),
+        img: wallImg("map-wall-05.img", 0x292D37),
+    }),
     stone_wall_int_4: createWall({
         material: "stone",
         extents: v2.create(0.6, 2),

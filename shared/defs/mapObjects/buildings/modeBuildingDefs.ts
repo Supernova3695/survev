@@ -5635,10 +5635,11 @@ function createWorkshopComplex(overrides: DeepPartial<BuildingDef>): BuildingDef
 function createFactionBase(
     overrides: DeepPartial<BuildingDef>,
     params: {
+        groundTintGp?: number;
         factionCrate?: BuildingChildObjType;
         lootTier?: BuildingChildObjType;
-        groundTintGp?: number;
         tree?: BuildingChildObjType;
+        decoration_01?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -5746,28 +5747,28 @@ function createFactionBase(
             },
             {
                 type: params.factionCrate || "crate_02",
-                pos: v2.create(14, 8.65),
+                pos: v2.create(13.85, 8.65),
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
             },
             {
                 type: params.factionCrate || "crate_02",
-                pos: v2.create(14, -8.65),
+                pos: v2.create(13.85, -8.65),
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
             },
             {
                 type: params.factionCrate || "crate_02",
-                pos: v2.create(-14, 8.65),
+                pos: v2.create(-13.85, 8.65),
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
             },
             {
                 type: params.factionCrate || "crate_02",
-                pos: v2.create(-14, -8.65),
+                pos: v2.create(-13.85, -8.65),
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
@@ -5863,6 +5864,18 @@ function createFactionBase(
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
+            },
+            {
+                type: params.decoration_01 || "",
+                pos: v2.create(14, 4),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.decoration_01 || "",
+                pos: v2.create(-14, -4),
+                scale: 1,
+                ori: 0,
             },
             {
                 type: "sandbags_02",
@@ -6009,6 +6022,7 @@ function createPillbox_01(
         decoration_01?: BuildingChildObjType;
         skin?: BuildingChildObjType;
         perk?: BuildingChildObjType;
+        bunkerCrate?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -6211,7 +6225,7 @@ function createPillbox_01(
                 ori: 1,
             },
             {
-                type: "crate_08",
+                type: params.bunkerCrate || "crate_08",
                 pos: v2.create(-32, 11.5),
                 scale: 1,
                 ori: 0,
@@ -6599,6 +6613,14 @@ function createPillbox_01Bunker(
     overrides: DeepPartial<BuildingDef>,
     params: {
         decoration_01?: BuildingChildObjType;
+        bunkerCrate?: BuildingChildObjType;
+        milCrate?: BuildingChildObjType;
+        lootTier1?: BuildingChildObjType;
+        lootTier2?: BuildingChildObjType;
+        specialLocker?: BuildingChildObjType;
+        melee?: BuildingChildObjType;
+        hiddenRoom1?: BuildingChildObjType;
+        hiddenRoom2?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -6614,17 +6636,18 @@ function createPillbox_01Bunker(
         floor: {
             surfaces: [
                 {
-                    type: "warehouse",
+                    type: "tile",
                     collision: [
                         collider.createAabbExtents(v2.create(1, 0),v2.create(12, 15),),
                         collider.createAabbExtents(v2.create(-20, -5.5),v2.create(10, 10),),
+                        collider.createAabbExtents( v2.create(-13.10, -16.5),v2.create(3.25, 4), ),
                     ],
                 },
             ],
             imgs: [
                 {
                     sprite: "map-bunker-pillbox-chamber-floor-01.img",
-                    pos: v2.create(0, 0),
+                    pos: v2.create(0, -3),
                     scale: 0.50,
                     alpha: 1,
                     tint: 0xffffff,
@@ -6634,16 +6657,13 @@ function createPillbox_01Bunker(
         ceiling: {
             zoomRegions: [
                 {
-                    zoomIn: collider.createAabbExtents(
-                        v2.create(1, 0),
-                        v2.create(12, 15),
-                    ),
+                    zoomIn: collider.createAabbExtents( v2.create(1, 0),v2.create(12, 15), ),
                 },
                 {
-                    zoomIn: collider.createAabbExtents(
-                        v2.create(-20, -5.5),
-                        v2.create(10, 10),
-                    ),
+                    zoomIn: collider.createAabbExtents( v2.create(-20, -5.5),v2.create(10, 10), ),
+                },
+                {
+                    zoomIn: collider.createAabbExtents( v2.create(-13.10, -16.5),v2.create(3.25, 4), ),
                 },
             ],
             vision: { dist: 8, width: 5 },
@@ -6660,19 +6680,49 @@ function createPillbox_01Bunker(
         mapObjects: [
             {
                 type: "metal_wall_ext_43",
-                pos: v2.create(10.75, -1),
+                pos: v2.create(10.65, -1),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "metal_wall_ext_43",
-                pos: v2.create(-9, -13.75),
+                type: "metal_wall_ext_23",
+                pos: v2.create(1, -13.75),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_16",
+                pos: v2.create(-23.5, -13.75),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_thicker_9",
+                pos: v2.create(-9.25, -18),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_9",
+                pos: v2.create(-17, -18),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_7",
+                pos: v2.create(-13, -21.35),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "stone_wall_int_3",
+                pos: v2.create(-13.10, -13.75),
                 scale: 1,
                 ori: 1,
             },
             {
                 type: "metal_wall_ext_thicker_27",
-                pos: v2.create(2, 15),
+                pos: v2.create(2, 15.25),
                 scale: 1,
                 ori: 1,
             },
@@ -6684,7 +6734,7 @@ function createPillbox_01Bunker(
             },
             {
                 type: "metal_wall_ext_thicker_27",
-                pos: v2.create(-9.5, 11.25),
+                pos: v2.create(-9.25, 11.25),
                 scale: 1,
                 ori: 0,
             },
@@ -6696,31 +6746,31 @@ function createPillbox_01Bunker(
             },
             {
                 type: "metal_wall_ext_thicker_9",
-                pos: v2.create(-9.5, -10.75),
+                pos: v2.create(-9.25, -10.75),
                 scale: 1,
                 ori: 0,
             },
             {
                 type: "metal_wall_ext_thicker_9",
-                pos: v2.create(-13.25, 5),
+                pos: v2.create(-13.25, 5.25),
                 scale: 1,
                 ori: 1,
             },
             {
                 type: "metal_wall_ext_thicker_9",
-                pos: v2.create(-26.25, 5),
+                pos: v2.create(-26.25, 5.25),
                 scale: 1,
                 ori: 1,
             },
             {
                 type: "metal_wall_ext_thicker_9",
-                pos: v2.create(-16.25, 11),
+                pos: v2.create(-16.25, 11.25),
                 scale: 1,
                 ori: 0,
             },
             {
                 type: "metal_wall_ext_thicker_9",
-                pos: v2.create(-23.25, 11),
+                pos: v2.create(-23.25, 11.25),
                 scale: 1,
                 ori: 0,
             },
@@ -6732,7 +6782,7 @@ function createPillbox_01Bunker(
             },
             {
                 type: "lab_door_01",
-                pos: v2.create(-8.35, -6.25),
+                pos: v2.create(-8.30, -6.25),
                 scale: 1,
                 ori: 0,
             },
@@ -6763,7 +6813,7 @@ function createPillbox_01Bunker(
                 ignoreMapSpawnReplacement: true
             },
             {
-                type: "crate_08",
+                type: params.bunkerCrate || "crate_08",
                 pos: v2.create(-3.45, 11.25),
                 scale: 1,
                 ori: 0,
@@ -6783,11 +6833,10 @@ function createPillbox_01Bunker(
                 ori: 1,
             },
             {
-                type: "crate_01",
-                pos: v2.create(7.75, -10.75),
+                type: params.melee || "loot_tier_woodaxe",
+                pos: v2.create(7, -8),
                 scale: 1,
                 ori: 0,
-                ignoreMapSpawnReplacement: true
             },
             {
                 type: params.decoration_01 || "",
@@ -6797,40 +6846,60 @@ function createPillbox_01Bunker(
                 ignoreMapSpawnReplacement: true
             },
             {
-                type: "locker_02",
-                pos: v2.create(4, -13),
+                type: params.specialLocker || "locker_02",
+                pos: v2.create(6.90, -12.5),
                 scale: 1,
                 ori: 2,
             },
             {
                 type: randomObstacleType({
-                    locker_01: 2,
+                    locker_01: 3,
                     locker_02: 1,
                     locker_03: 1,
                 }),
-                pos: v2.create(0, -13),
+                pos: v2.create(2.35, -12.5),
                 scale: 1,
                 ori: 2,
             },
             {
                 type: randomObstacleType({
-                    locker_01: 2,
+                    locker_01: 3,
                     locker_02: 1,
                     locker_03: 1,
                 }),
-                pos: v2.create(-4, -13),
+                pos: v2.create(-2.15, -12.5),
                 scale: 1,
                 ori: 2,
             },
+            {//locker wall
+                type: "metal_wall_ext_16",
+                pos: v2.create(2.25, -12.75),
+                scale: 1,
+                ori: 1,
+            },
             {
-                type: "loot_tier_surviv",
-                pos: v2.create(0, -8),
+                type: params.lootTier2 || "loot_tier_surviv",
+                pos: v2.create(-2, -8),
                 scale: 1,
                 ori: 2,
+            },
+            { //secret room item 1
+                type: params.hiddenRoom1 || "",
+                pos: v2.create(-13.10, -15.5),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
+            },
+            { //secret room item 2
+                type: params.hiddenRoom2 || "",
+                pos: v2.create(-13.10, -18.10),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
             },
             {
                 type: "oven_01",
-                pos: v2.create(-12.75, -11.75),
+                pos: v2.create(-12.5, -11.75),
                 scale: 1,
                 ori: 2,
             },
@@ -6857,7 +6926,7 @@ function createPillbox_01Bunker(
                 ignoreMapSpawnReplacement: true
             },
             {
-                type: "mil_crate_04",
+                type: params.milCrate || "mil_crate_04",
                 pos: v2.create(-27, -5),
                 scale: 1,
                 ori: 1,
@@ -6884,7 +6953,7 @@ function createPillbox_01Bunker(
                 ori: 0,
             },
             {
-                type: "loot_tier_1",
+                type: params.lootTier1 || "loot_tier_1",
                 pos: v2.create(-19.8, -4),
                 scale: 1,
                 ori: 0,
@@ -6901,6 +6970,7 @@ function createPillbox_02(
         tableLoot?: BuildingChildObjType;
         perk?: BuildingChildObjType;
         shotgunCrate?: BuildingChildObjType;
+        bunkerCrate?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -7195,7 +7265,7 @@ function createPillbox_02(
             },
             //left wing area
             {
-                type: "crate_08",
+                type: params.bunkerCrate || "crate_08",
                 pos: v2.create(-32, 11.5),
                 scale: 1,
                 ori: 0,
@@ -7619,7 +7689,7 @@ function createPillbox_02(
                 ori: 1,
             },
             {
-                type: "crate_08",
+                type: params.bunkerCrate || "crate_08",
                 pos: v2.create(14.25, -0.25),
                 scale: 1,
                 ori: 0,
@@ -7756,6 +7826,8 @@ function createPillboxComplex_01(
         loot_tier?: BuildingChildObjType;
         decoration_01?: BuildingChildObjType;
         specialCrate?: BuildingChildObjType;
+        cache?: BuildingChildObjType;
+        propaneTank?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -7863,6 +7935,13 @@ function createPillboxComplex_01(
                 ori: 0,
             },
             {
+                type: params.cache || "cache_01",
+                pos: v2.create(57, 32),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
+            },
+            {
                 type: "sandbags_01",
                 pos: v2.create(60, 18),
                 scale: 1,
@@ -7896,6 +7975,12 @@ function createPillboxComplex_01(
                 type: params.decoration_01 || "",
                 pos: v2.create(49, 18),
                 scale: 1.5,
+                ori: 0,
+            },
+            {
+                type: params.propaneTank || "",
+                pos: v2.create(23, 31),
+                scale: 1,
                 ori: 0,
             },
             {
@@ -7954,6 +8039,12 @@ function createPillboxComplex_01(
                 scale: 1,
                 ori: 0,
                 inheritOri: false,
+            },
+            {
+                type: params.propaneTank || "",
+                pos: v2.create(44, -29),
+                scale: 1,
+                ori: 0,
             },
             {
                 type: params.decoration_01 || "",
@@ -8027,6 +8118,8 @@ function createPillboxComplex_02(
         loot_tier?: BuildingChildObjType;
         decoration_01?: BuildingChildObjType;
         specialCrate?: BuildingChildObjType;
+        cache?: BuildingChildObjType;
+        propaneTank?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -8039,15 +8132,15 @@ function createPillboxComplex_02(
         zIdx: 1,
         terrain: { grass: true, beach: false },
         mapObstacleBounds: [
-            collider.createAabbExtents(v2.create(6, 0), v2.create(35, 40)), //pillbox building
+            collider.createAabbExtents(v2.create(6, 0), v2.create(36, 41)), //pillbox building
             collider.createAabbExtents(v2.create(-40, 0), v2.create(5, 5)),
             collider.createAabbExtents(v2.create(-35, 20), v2.create(5, 5)),
             collider.createAabbExtents(v2.create(-35, -20), v2.create(5, 5)),
-            collider.createAabbExtents(v2.create(45, 0), v2.create(20, 35)), //rear area
+            collider.createAabbExtents(v2.create(45, 0), v2.create(20, 37)), //rear area
         ],
         mapGroundPatches: [
             {
-                bound: collider.createAabbExtents(v2.create(35, 0), v2.create(30, 35)),
+                bound: collider.createAabbExtents(v2.create(35, 0), v2.create(30, 37)),
                 color: params.groundTintLt || 0x576A33,
                 roughness: 0.05,
                 offsetDist: 0.5,
@@ -8072,6 +8165,19 @@ function createPillboxComplex_02(
         },
         mapObjects: [
             {
+                type: "decal_vent_01",
+                pos: v2.create(42, -1.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "stone_01",
+                pos: v2.create(43, -2.5),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
+            },
+            {
                 type: params.pillbox || "pillbox_structure_02",
                 pos: v2.create(0, 0),
                 scale: 1,
@@ -8090,6 +8196,13 @@ function createPillboxComplex_02(
                 ori: 2,
             },
             {
+                type: params.cache || "cache_01",
+                pos: v2.create(62, -34),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
+            },
+            {
                 type: params.decoration_01 || "",
                 pos: v2.create(54, -22),
                 scale: 1,
@@ -8098,6 +8211,12 @@ function createPillboxComplex_02(
             {
                 type: "shack_01",
                 pos: v2.create(50, 28),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.propaneTank || "",
+                pos: v2.create(44, 22),
                 scale: 1,
                 ori: 0,
             },
@@ -8183,6 +8302,12 @@ function createPillboxComplex_02(
                 inheritOri: false,
             },
             {
+                type: params.propaneTank || "",
+                pos: v2.create(38, -15),
+                scale: 1,
+                ori: 0,
+            },
+            {
                 type: randomObstacleType({ crate_03: 1, crate_25: 1, }),
                 pos: v2.create(42, -20),
                 scale: 1,
@@ -8194,7 +8319,7 @@ function createPillboxComplex_02(
                 pos: v2.create(42, -25),
                 scale: 1,
                 ori: 1,
-                inheritOri: false,
+                inheritOri: true,
             },
             {
                 type: "crate_01",
@@ -18554,11 +18679,16 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     pillbox_01: createPillbox_01({},{
         skin: "loot_tier_faction_outfits"
     }),
-    pillbox_bunker_01: createPillbox_01Bunker({},{}),
+    pillbox_bunker_01: createPillbox_01Bunker({},{
+        hiddenRoom1: "loot_tier_airdrop_armor",
+        hiddenRoom2: "loot_tier_flare_gun_pillbox",
+        melee: randomObstacleType({ loot_tier_woodaxe: 9, loot_tier_barn_melee: 1, }),
+    }),
     pillbox_complex_01: createPillboxComplex_01 ({}, {
         groundTintLt: 0x576A33,
         groundTintDk: 0x404F21,
-        pillbox: "pillbox_structure_01"
+        pillbox: "pillbox_structure_01",
+        cache: "cache_01f",
     }),
     pillbox_02: createPillbox_02({},{
         skin: "loot_tier_faction_outfits"
@@ -18566,7 +18696,8 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     pillbox_complex_02: createPillboxComplex_02 ({}, {
         groundTintLt: 0x576A33,
         groundTintDk: 0x404F21,
-        pillbox: "pillbox_structure_02"
+        pillbox: "pillbox_structure_02",
+        cache: "cache_01f",
     }),
     no_mans_land_north: createNoMansLandVertical({ }, { }),
     no_mans_land_south: createNoMansLandVertical({ }, { }),
@@ -18728,11 +18859,13 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintLt: 0x334a0e,
         groundTintDk: 0x253210,
         tree: "tree_08sp",
+        cache: "cache_01f",
     }),
     pillbox_complex_02sp: createPillboxComplex_02 ({}, {
         groundTintLt: 0x334a0e,
         groundTintDk: 0x253210,
         tree: "tree_08sp",
+        cache: "cache_01f",
     }),
     logging_complex_01fsp: createLoggingComplexFaction({ teamId: 3 }, {
         groundTintLt: 0x334a0e,
@@ -18799,6 +18932,9 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     }),
     pillbox_bunker_01x: createPillbox_01Bunker({},{
         decoration_01: "candle_lit_01",
+        hiddenRoom1: "loot_tier_airdrop_armor",
+        hiddenRoom2: "loot_tier_flare_gun_pillbox",
+        melee: randomObstacleType({ loot_tier_woodaxe: 9, loot_tier_barn_melee: 1, }),
     }),
     pillbox_complex_01x: createPillboxComplex_01 ({}, {
         groundTintLt: 0x484848,
@@ -18806,6 +18942,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         pillbox: "pillbox_structure_01x",
         tree: "tree_10",
         decoration_01: "candle_lit_01",
+        cache: "cache_01fx",
     }),
     pillbox_02x: createPillbox_02({},{
         skin: "loot_tier_faction_outfits",
@@ -18817,6 +18954,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         pillbox: "pillbox_structure_02x",
         tree: "tree_10",
         decoration_01: "candle_lit_01",
+        cache: "cache_01fx",
     }),
     logging_complex_01fx: createLoggingComplexFaction({ teamId: 3 }, {
         groundTintLt: 0x484848,
@@ -18827,24 +18965,28 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         factionCrate: "crate_02f",
         lootTier: "loot_tier_1",
         tree: "tree_10",
+        decoration_01: "candle_lit_01",
     }),
     faction_base_blue_x: createFactionBase({ teamId: 2 },{
         groundTintGp: 0x484848,
         factionCrate: "crate_22",
         lootTier: "loot_tier_1",
         tree: "tree_10",
+        decoration_01: "candle_lit_01",
     }),
     faction_base_green_x: createFactionBase({ teamId: 3 },{
         groundTintGp: 0x484848,
         factionCrate: "crate_19fx",
         lootTier: "loot_tier_1",
         tree: "tree_10",
+        decoration_01: "candle_lit_01",
     }),
     faction_base_orange_x: createFactionBase({ teamId: 4 },{
         groundTintGp: 0x484848,
         factionCrate: "crate_23fx",
         lootTier: "loot_tier_1",
         tree: "tree_10",
+        decoration_01: "candle_lit_01",
     }),
     teahouse_complex_01fx: createTeaHouseComplex({ teamId: 4,}, {
         grass_color: 0x484848,
@@ -20220,24 +20362,38 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     }),
     pillbox_01sv: createPillbox_01({},{
         perk: "loot_tier_perks",
+        bunkerCrate: randomObstacleType({ crate_08: 2, crate_02sv: 1, }),
+    }),
+    pillbox_bunker_01sv: createPillbox_01Bunker({},{
+        bunkerCrate: "crate_21",
+        milCrate: randomObstacleType({ mil_crate_04: 1, mil_crate_05: 1, }),
+        lootTier1: "loot_tier_guns",
+        hiddenRoom1: "loot_tier_airdrop_armor",
+        hiddenRoom2: "loot_tier_flare_gun_pillbox",
+        melee: "loot_tier_stonehammer",
     }),
     pillbox_complex_01sv: createPillboxComplex_01 ({}, {
-        groundTintLt: 0xC1BD2B,
-        groundTintDk: 0xA19E27,
+        groundTintLt: 0xA6A32C,
+        groundTintDk: 0x959329,
         pillbox: "pillbox_structure_01sv",
-        tree: randomObstacleType({ tree_01sv: 1, "": 2, }),
-        specialCrate: "crate_21"
+        tree: randomObstacleType({ tree_01sv: 1, tree_12: 1, "": 3, }),
+        specialCrate: "crate_21",
+        cache: "cache_01sv",
+        propaneTank: "propane_01"
     }),
     pillbox_02sv: createPillbox_02({},{
         perk: "loot_tier_perks",
         shotgunCrate: "mil_crate_05",
+        bunkerCrate: randomObstacleType({ crate_08: 2, crate_02sv: 1, }),
     }),
     pillbox_complex_02sv: createPillboxComplex_02 ({}, {
-        groundTintLt: 0xC1BD2B,
-        groundTintDk: 0xA19E27,
+        groundTintLt: 0xA6A32C,
+        groundTintDk: 0x959329,
         pillbox: "pillbox_structure_02sv",
-        tree: randomObstacleType({ tree_01sv: 1, "": 2, }),
-        specialCrate: "crate_21"
+        tree: randomObstacleType({ tree_01sv: 1, tree_12: 1, "": 3, }),
+        specialCrate: "crate_21",
+        cache: "cache_01sv",
+        propaneTank: "propane_01"
     }),
 
     // Winter

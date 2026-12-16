@@ -46,5 +46,8 @@ export const SavannahAtlas: AtlasDef = {
         "map/map-vat-04.svg",
         "map/map-vat-05.svg",
         "map/map-vat-res-02.svg",
+
+        "map/map-sink-01.svg",
+        "map/map-sink-res-01.svg",
     ],
 };

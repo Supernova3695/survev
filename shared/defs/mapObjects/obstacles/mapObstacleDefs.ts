@@ -1090,6 +1090,22 @@ export const MapObstacleDefs: Record<string, ObstacleDef> = {
             autoLoot("2xscope", 1),
         ],
     }),
+    stone_02fx: createStone({
+        map: { display: false, color: 0x9ca2a8, scale: 1 },
+        img: {
+            sprite: "map-stone-01x.img",
+            residue: "map-stone-res-01x.img",
+            tint: 0xe5e5e5,
+        },
+        loot: [
+            tierLoot("tier_surviv", 1, 1),
+            autoLoot("ak47", 1),
+            autoLoot("helmet02", 1),
+            autoLoot("chest02", 1),
+            autoLoot("bandage", 5),
+            autoLoot("2xscope", 1),
+        ],
+    }),
     stone_03: createRiverStone({}),
     stone_03b: createRiverStone({
         img: {

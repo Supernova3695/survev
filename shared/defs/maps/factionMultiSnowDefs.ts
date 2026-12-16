@@ -548,6 +548,9 @@ const mapDef: PartialMapDef = {
             { name: "outfitSnow", count: 1, weight: 0.15 },
             { name: "outfitGhillie", count: 1, weight: 0.01 },
         ],
+        tier_flare_gun_pillbox: [
+            { name: "no2mk5", count: 1, weight: 1},
+        ],
     },
     mapGen: {
         map: {
@@ -727,6 +730,7 @@ const mapDef: PartialMapDef = {
                 hut_01: "hut_01x",
                 outhouse_01: "outhouse_01x",
                 tree_07: "tree_10",
+                stone_01: "stone_01x",
             },
         ],
         importantSpawns: [

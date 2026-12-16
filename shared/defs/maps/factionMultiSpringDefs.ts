@@ -538,6 +538,9 @@ const mapDef: PartialMapDef = {
             { name: "naginata", count: 1, weight: 1},
             { name: "sledgehammer", count: 1, weight: 0.1},
         ],
+        tier_flare_gun_pillbox: [
+            { name: "no2mk5", count: 1, weight: 1},
+        ],
     },
     mapGen: {
         map: {

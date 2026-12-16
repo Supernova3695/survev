@@ -612,6 +612,9 @@ const mapDef: PartialMapDef = {
         tier_potato_helmet: [
             { name: "helmet03_potato", count: 1, weight: 1},
         ],
+        tier_flare_gun_pillbox: [
+            { name: "no2mk5", count: 1, weight: 1},
+        ],
     },
     mapGen: {
         map: {
