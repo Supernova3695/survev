@@ -422,6 +422,7 @@ export const BuildingSprites = {
         "map/map-building-pillbox-ceiling-02.svg", //pillbox_02
         "map/map-bunker-pillbox-chamber-floor-01.svg",
         "map/map-bunker-pillbox-chamber-ceiling-01.svg",
+        "map/map-bunker-pillbox-vault-ceiling.svg",
         "map/map-building-pillbox-bunker-floor-01.svg",
     ],
 

@@ -6662,9 +6662,9 @@ function createPillbox_01Bunker(
                 {
                     zoomIn: collider.createAabbExtents( v2.create(-20, -5.5),v2.create(10, 10), ),
                 },
-                {
-                    zoomIn: collider.createAabbExtents( v2.create(-13.10, -16.5),v2.create(3.25, 4), ),
-                },
+                // {
+                //     zoomIn: collider.createAabbExtents( v2.create(-13.10, -16.5),v2.create(3.25, 4), ),
+                // },
             ],
             vision: { dist: 8, width: 5 },
             imgs: [
@@ -6674,6 +6674,13 @@ function createPillbox_01Bunker(
                 //     scale: 0.50,
                 //     alpha: 1,
                 //     tint: 0xffffff,
+                // },
+                // {
+                //     sprite: "map-bunker-pillbox-vault-ceiling.img",
+                //     pos: v2.create(-10.95, -18.60),
+                //     scale: 0.50,
+                //     alpha: 1,
+                //     tint: 0x454545,
                 // },
             ],
         },
@@ -6882,6 +6889,12 @@ function createPillbox_01Bunker(
                 pos: v2.create(-2, -8),
                 scale: 1,
                 ori: 2,
+            },
+            { 
+                type: "pillbox_bunker_vault_01",
+                pos: v2.create(-13.15, -16.95),
+                scale: 1,
+                ori: 0,
             },
             { //secret room item 1
                 type: params.hiddenRoom1 || "",
@@ -18832,6 +18845,33 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         tree_small: "tree_08f",
         tree_large: "tree_08f",
     }),
+    pillbox_bunker_vault_01: {
+        type: "building",
+        map: { display: false, color: 0x665a4e, scale: 1 },
+        terrain: { grass: true, beach: false },
+        zIdx: 2,
+        floor: {
+            surfaces: [],
+            imgs: [],
+        },
+        ceiling: {
+            zoomRegions: [
+                {
+                    zoomIn: collider.createAabbExtents( v2.create(0, 0),v2.create(3.25, 3.75), ),
+                },
+            ],
+            imgs: [
+                {
+                    sprite: "map-bunker-pillbox-vault-ceiling.img",
+                    pos: v2.create(0, 0),
+                    scale: 0.50,
+                    alpha: 1,
+                    tint: 0x454545,
+                },
+            ],
+        },
+        mapObjects: [],
+    },
 
     //Multi faction spring
 
