@@ -6059,8 +6059,14 @@ function createPillbox_01(
                 {
                     type: "warehouse",
                     collision: [
-                        collider.createAabbExtents( v2.create(0.25, 2.25),v2.create(20.5, 21.0), ),
-                        collider.createAabbExtents( v2.create(0.25, -0.5), v2.create(38.5, 18.5), ),
+                        collider.createAabbExtents( v2.create(-9.6, -0.5), v2.create(28.75, 18.5), ),
+                        collider.createAabbExtents( v2.create(0.25, 2.25), v2.create(20.5, 21.0), ),
+                    ],
+                },
+                {
+                    type: "tile",
+                    collision: [
+                        collider.createAabbExtents( v2.create(28.15, -2), v2.create(9, 17), ),
                     ],
                 },
             ],
@@ -6647,7 +6653,7 @@ function createPillbox_01Bunker(
             imgs: [
                 {
                     sprite: "map-bunker-pillbox-chamber-floor-01.img",
-                    pos: v2.create(0, -3),
+                    pos: v2.create(0, -3.1),
                     scale: 0.50,
                     alpha: 1,
                     tint: 0xffffff,
@@ -6687,7 +6693,7 @@ function createPillbox_01Bunker(
         mapObjects: [
             {
                 type: "metal_wall_ext_43",
-                pos: v2.create(10.65, -1),
+                pos: v2.create(10.85, -1),
                 scale: 1,
                 ori: 0,
             },
@@ -6789,7 +6795,7 @@ function createPillbox_01Bunker(
             },
             {
                 type: "lab_door_01",
-                pos: v2.create(-8.30, -6.25),
+                pos: v2.create(-8.30, -6.15),
                 scale: 1,
                 ori: 0,
             },
@@ -7022,10 +7028,15 @@ function createPillbox_02(
                 {
                     type: "warehouse",
                     collision: [
-                        collider.createAabbExtents( v2.create(0.25, -0.5), v2.create(38.5, 18.5), ),
+                        collider.createAabbExtents( v2.create(-9.6, -0.5), v2.create(28.75, 18.5), ),
                         collider.createAabbExtents( v2.create(0.25, 2.25), v2.create(20.5, 21.0), ),
-                        collider.createAabbExtents( v2.create(27.75, -28), v2.create(11.25, 12), ),
                         collider.createAabbExtents( v2.create(-27.55, -28), v2.create(11.10, 12), ),
+                    ],
+                },
+                {
+                    type: "tile",
+                    collision: [
+                        collider.createAabbExtents( v2.create(28.15, -11), v2.create(9, 28), ),
                     ],
                 },
                 {
@@ -7194,7 +7205,7 @@ function createPillbox_02(
             },
             {
                 type: "pillbox_wall_05",
-                pos: v2.create(-36.5, -21.5),
+                pos: v2.create(-36.65, -21.5),
                 scale: 1,
                 ori: 0,
             },
@@ -7254,13 +7265,13 @@ function createPillbox_02(
             },
             {
                 type: "pillbox_wall_08",
-                pos: v2.create(-26.55, -38),
+                pos: v2.create(-26.25, -38),
                 scale: 1,
                 ori: 1,
             },
             {
                 type: "pillbox_wall_04",
-                pos: v2.create(-18.5, -26.75),
+                pos: v2.create(-18.25, -26.75),
                 scale: 1,
                 ori: 0,
             },
@@ -11349,6 +11360,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
     warehouse2?: BuildingChildObjType;
     bank?: BuildingChildObjType;
     barracks?: BuildingChildObjType;
+    bridges?: BuildingChildObjType;
     northStatue?: BuildingChildObjType;
     southStatue?: BuildingChildObjType;
     eastStatue?: BuildingChildObjType;
@@ -11593,28 +11605,13 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 {
                     type: "asphalt",
                     collision: [
-                        collider.createAabbExtents(
-                            v2.create(0, 0),
-                            v2.create(80, 80),
-                        ),
-                    ],
-                },
-                {
-                    type: "asphalt",
-                    collision: [
-                        collider.createAabbExtents(v2.create(210, 0), v2.create(45, 80)),
-                    ],
-                },
-                {
-                    type: "asphalt",
-                    collision: [
-                        collider.createAabbExtents(v2.create(-210, 0), v2.create(45, 80)),
+                        collider.createAabbExtents( v2.create(0, 0),v2.create(80, 80), ),
+                        collider.createAabbExtents( v2.create(210, 0), v2.create(45, 80) ),
+                        collider.createAabbExtents( v2.create(-210, 0), v2.create(45, 80) ),
                     ],
                 },
             ],
-            imgs: [
-                
-            ],
+            imgs: [],
         },
         mapObjects: [
             {
@@ -11624,7 +11621,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: "bridge_xlg_structure_02",
+                type: params.bridges || "bridge_xlg_structure_02",
                 pos: v2.create(125, 0),
                 scale: 2,
                 ori: 0,
@@ -11636,7 +11633,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 2,
             },
             {
-                type: "bridge_xlg_structure_02",
+                type: params.bridges || "bridge_xlg_structure_02",
                 pos: v2.create(-125, 0),
                 scale: 2,
                 ori: 0,
@@ -11648,7 +11645,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 0,
             },
             {
-                type: "bridge_xlg_structure_02",
+                type: params.bridges || "bridge_xlg_structure_02",
                 pos: v2.create(0, 125),
                 scale: 2,
                 ori: 1,
@@ -11660,7 +11657,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                 ori: 3,
             },
             {
-                type: "bridge_xlg_structure_02",
+                type: params.bridges || "bridge_xlg_structure_02",
                 pos: v2.create(0, -125),
                 scale: 2,
                 ori: 1,
@@ -18857,7 +18854,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         ceiling: {
             zoomRegions: [
                 {
-                    zoomIn: collider.createAabbExtents( v2.create(0, 0),v2.create(3.25, 3.75), ),
+                    zoomIn: collider.createAabbExtents( v2.create(0, -0.25),v2.create(3.25, 3.50), ),
                 },
             ],
             imgs: [
