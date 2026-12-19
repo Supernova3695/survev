@@ -475,7 +475,6 @@ const mapDef: PartialMapDef = {
             { name: "tier_katanas", count: 1, weight: 3 },
             { name: "naginata", count: 1, weight: 1 },
             { name: "fireaxe", count: 1, weight: 1 },
-            { name: "sledgehammer", count: 1, weight: 1 },
             { name: "pan", count: 1, weight: 0.5 },
             { name: "iceaxe", count: 1, weight: 1 },
         ],

@@ -673,6 +673,7 @@ export const Main: MapDef = {
             { name: "katana_orchid", count: 1, weight: 1 }, // ?
         ],
         tier_stonehammer: [{ name: "stonehammer", count: 1, weight: 1 }],
+        tier_iceaxe: [{ name: "iceaxe", count: 1, weight: 1 }],
         tier_saloon: [
             { name: "vector45", count: 1, weight: 1 },
             { name: "mkg45", count: 1, weight: 1 },

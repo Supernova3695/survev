@@ -6869,7 +6869,7 @@ function createPillbox_01Bunker(
             },
             {
                 type: params.decoration_01 || "",
-                pos: v2.create(8, -7),
+                pos: v2.create(8, -4),
                 scale: 0.9,
                 ori: 0,
                 ignoreMapSpawnReplacement: true
@@ -13287,7 +13287,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                     container_05: 1,
                     container_08: 0.25,
                 }),
-                pos: v2.create(25, 68),
+                pos: v2.create(25, 68.75),
                 scale: 1,
                 ori: 1,
             },
@@ -13924,7 +13924,7 @@ function createLakeComplex(overrides: DeepPartial<BuildingDef>, params: {
                     container_05: 1,
                     container_08: 0.25,
                 }),
-                pos: v2.create(-25, -68),
+                pos: v2.create(-25, -68.75),
                 scale: 1,
                 ori: 1,
             },
@@ -19003,7 +19003,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         decoration_01: "candle_lit_01",
         hiddenRoom1: "loot_tier_airdrop_armor",
         hiddenRoom2: "loot_tier_flare_gun_pillbox",
-        melee: randomObstacleType({ loot_tier_woodaxe: 9, loot_tier_barn_melee: 1, }),
+        melee: randomObstacleType({ loot_tier_woodaxe: 9, loot_tier_iceaxe: 1, }),
     }),
     pillbox_complex_01x: createPillboxComplex_01 ({}, {
         groundTintLt: 0x484848,
