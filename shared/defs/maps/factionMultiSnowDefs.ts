@@ -653,6 +653,7 @@ const mapDef: PartialMapDef = {
                 stone_01x: 350,
                 barrel_01: 80,
                 silo_01: 8,
+                cache_06: 20,
                 crate_01x: 42,
                 crate_02f: 7,
                 crate_22: 7,
