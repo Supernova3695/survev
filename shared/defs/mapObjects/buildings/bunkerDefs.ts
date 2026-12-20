@@ -7882,7 +7882,7 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                     tint: 0xffffff,
                 },
                 {
-                    sprite: "map-bunker-hatchet-chamber-floor-01b.img",
+                    sprite: "map-bunker-fortress-chamber-floor-01b.img",
                     pos: v2.create(0, 9.25),
                     scale: 0.5,
                     alpha: 1,
@@ -7932,7 +7932,7 @@ export const BunkerDefs: Record<string, BuildingDef> = {
             },
             {
                 type: "metal_wall_ext_thicker_8",
-                pos: v2.create(-3.5, 8),
+                pos: v2.create(-3.3, 8),
                 scale: 1,
                 ori: 0,
             },
@@ -7944,7 +7944,7 @@ export const BunkerDefs: Record<string, BuildingDef> = {
             },
             {
                 type: "metal_wall_ext_thicker_8",
-                pos: v2.create(3.5, 8),
+                pos: v2.create(3.3, 8),
                 scale: 1,
                 ori: 0,
             },
@@ -8221,12 +8221,14 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 pos: v2.create(-12.5, -9.5),
                 scale: 0.85,
                 ori: 1,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "crate_01",
                 pos: v2.create(-7, 8.5),
                 scale: 0.85,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
         ],
     },
@@ -8378,6 +8380,7 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 pos: v2.create(-7.5, 11),
                 scale: 0.85,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "control_panel_06",
@@ -8396,6 +8399,7 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 pos: v2.create(-3, 6.20),
                 scale: 0.85,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "mil_crate_04",
@@ -8407,7 +8411,8 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 type: "crate_01",
                 pos: v2.create(6.70, -3.5),
                 scale: 0.85,
-                ori: 3,
+                ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "barrel_01",
@@ -8571,12 +8576,14 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 pos: v2.create(-16, -5),
                 scale: 0.85,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "crate_01",
                 pos: v2.create(3, -0.5),
                 scale: 0.85,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "crate_06",
@@ -8646,25 +8653,7 @@ export const BunkerDefs: Record<string, BuildingDef> = {
     }),
     bunker_core_01: {
         type: "building",
-        map: {
-            // display: true,
-            // shapes: [
-            //     {
-            //         collider: collider.createAabbExtents(
-            //             v2.create(20.25, 3.5),
-            //             v2.create(6.25, 5.5),
-            //         ),
-            //         color: 0x2c2c2c,
-            //     },
-            //     {
-            //         collider: collider.createAabbExtents(
-            //             v2.create(32.25, 3.5),
-            //             v2.create(6.75, 9.25),
-            //         ),
-            //         color: 0x3a3a3a,
-            //     },
-            // ],
-        },
+        map: {},
         terrain: { grass: true, beach: false },
         zIdx: 0,
         floor: {

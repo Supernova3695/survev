@@ -1241,7 +1241,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
             tierLoot("tier_melee_crate", 1, 2),
             tierLoot("tier_outfit_crate", 1, 2),
         ],
-        map: { display: true, color: 0x0000E1 },
+        map: { display: true, color: 0x4949FF },
         terrain: {
             grass: true,
             beach: false,
@@ -1255,7 +1255,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
             tierLoot("tier_melee_crate", 1, 2),
             tierLoot("tier_outfit_crate", 1, 2),
         ],
-        map: { display: true, color: 0x0000E1 },
+        map: { display: true, color: 0x4949FF },
         terrain: {
             grass: true,
             beach: false,

@@ -1220,7 +1220,7 @@ export const BuildingObjectDefs: Record<string, ObstacleDef> = {
     }),
     faction_base_wall_02: createWall({
         material: "concrete",
-        extents: v2.create(2.0, 15),
+        extents: v2.create(2.25, 15),
     }),
     pillbox_wall_01: createWall({
         material: "concrete",

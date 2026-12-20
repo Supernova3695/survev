@@ -229,6 +229,7 @@ export const BuildingSprites = {
     warehouses: [
         "map/map-building-warehouse-ceiling-01.svg",
         "map/map-building-warehouse-ceiling-02.svg",
+        "map/map-building-warehouse-ceiling-03.svg",
         "map/map-building-warehouse-floor-01.svg",
         "map/map-building-warehouse-floor-02.svg",
         "map/map-building-warehouse-floor-03.svg",
@@ -406,6 +407,7 @@ export const BuildingSprites = {
 
     bunker_fortress: [
         "map/map-bunker-fortress-chamber-floor-01a.svg",
+        "map/map-bunker-fortress-chamber-floor-01b.svg",
         "map/map-bunker-fortress-chamber-floor-01c.svg",
         "map/map-bunker-fortress-compartment-floor-01.svg",
     ],
