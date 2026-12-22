@@ -269,14 +269,17 @@ export class PlaneBarn {
         }, players[0]);
 
         const pos = v2.add(furthestLosingTeamPlayer.pos, v2.randomUnit(5));
+        const type = this.game.map.mapDef.gameConfig.planes.factionGoldAirdrop;
 
         // Faction golden airdrop
         if (this.game.map.potatoMode) {
-            this.game.planeBarn.addAirdrop(pos, "airdrop_crate_04po"); // Potato factions, specifically
+            this.game.planeBarn.addAirdrop(pos, type); // Potato factions, specifically "airdrop_crate_04po"
         } else if (this.game.map.multiFactionMode) {
-            this.game.planeBarn.addAirdrop(pos, "airdrop_crate_04mf"); // multifactions
-        } else {
-            this.game.planeBarn.addAirdrop(pos, "airdrop_crate_04");
+            this.game.planeBarn.addAirdrop(pos, type); // multifactions
+        } else if (this.game.map.multiFactionMode && this.game.map.potatoMode) {
+            this.game.planeBarn.addAirdrop(pos, type); // multifactions
+        }else {
+            this.game.planeBarn.addAirdrop(pos, type);
         }
 
         this.sentHelp = true;

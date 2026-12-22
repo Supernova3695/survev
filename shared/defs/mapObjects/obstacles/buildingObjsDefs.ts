@@ -452,6 +452,27 @@ export const BuildingObjectDefs: Record<string, ObstacleDef> = {
         hinge: v2.create(1, 5),
         extents: v2.create(1, 5),
     }),
+    vault_door_fortress: createDoor({
+        material: "metal",
+        img: { sprite: "map-door-06.img" },
+        door: {
+            interactionRad: 1.5,
+            openSpeed: 0.23,
+            openOneWay: -1,
+            openDelay: 4.1,
+            openOnce: true,
+            canUse: false,
+            spriteAnchor: v2.create(0.2, 1),
+            sound: {
+                open: "none",
+                close: "none",
+                change: "vault_change_01",
+            },
+        },
+    }, {
+        hinge: v2.create(1, 5),
+        extents: v2.create(1, 5),
+    }),
     vault_door_eye: createDoor({
         material: "metal",
         img: { sprite: "map-door-02.img" },

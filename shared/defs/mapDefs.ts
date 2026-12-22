@@ -177,6 +177,7 @@ export interface MapDef {
                 name: string;
                 weight: number;
             }>;
+            factionGoldAirdrop?: string;
         };
         roles?: {
             timings: Array<{

@@ -2,7 +2,7 @@ import { collider } from "../../../utils/collider.ts";
 import { type DeepPartial, util } from "../../../utils/util.ts";
 import { v2 } from "../../../utils/v2.ts";
 import { randomObstacleType } from "../mapObjectHelpers.ts";
-import type { BuildingDef } from "./buildingDefs.ts";
+import type { BuildingChildObjType, BuildingDef } from "./buildingDefs.ts";
 
 function createBunkerStairs(overrides: DeepPartial<BuildingDef>): BuildingDef {
     const baseDef: BuildingDef = {
@@ -8007,18 +8007,21 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 pos: v2.create(-7, 2),
                 scale: 0.85,
                 ori: 3,
+                ignoreMapSpawnReplacement: true,
             },
             {
-                type: "crate_19",
+                type: "crate_19f",
                 pos: v2.create(-7, -2),
                 scale: 0.85,
                 ori: 3,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "crate_01",
                 pos: v2.create(6.75, -10.75),
                 scale: 0.85,
                 ori: 0,
+                ignoreMapSpawnReplacement: true,
             },
             {
                 type: "crate_06",
@@ -8163,7 +8166,7 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 ori: 1,
             },
             {
-                type: randomObstacleType({ locker_01: 3, locker_02: 1, locker_03: 4 }),
+                type: "locker_02",
                 pos: v2.create(0.5, 5),
                 scale: 1,
                 ori: 0,
@@ -8352,11 +8355,17 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 ori: 1,
             },
             {
-                type: "metal_wall_ext_thicker_25",
-                pos: v2.create(-11, 20.5),
+                type: "metal_wall_ext_thicker_15",
+                pos: v2.create(-11, 14.5),
                 scale: 1,
                 ori: 0,
             },
+            // {
+            //     type: "metal_wall_ext_thicker_25",
+            //     pos: v2.create(-11, 20.5),
+            //     scale: 1,
+            //     ori: 0,
+            // },
             {
                 type: "metal_wall_ext_thicker_14",
                 pos: v2.create(-4, 15),
@@ -8448,7 +8457,8 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 type: "crate_24",
                 pos: v2.create(-13.5, -5),
                 scale: 0.90,
-                ori: 3,
+                ori: 0,
+                inheritOri: false,
             },
             {
                 type: "loot_tier_fortress_weapon",
@@ -8466,7 +8476,8 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 type: "crate_24",
                 pos: v2.create(-5.5, -13),
                 scale: 0.90,
-                ori: 3,
+                ori: 0,
+                inheritOri: false,
             },
             {
                 type: "loot_tier_fortress_weapon",
@@ -8492,7 +8503,13 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 {
                     type: "tile",
                     collision: [
-                        collider.createAabbExtents(v2.create(0, 0), v2.create(19, 10)),
+                        collider.createAabbExtents( v2.create(-5, 20.5),v2.create(28, 30), ),
+                    ],
+                },
+                {
+                    type: "container",
+                    collision: [
+                        collider.createAabbExtents( v2.create(-15, 41),v2.create(14, 22), ),
                     ],
                 },
             ],
@@ -8505,8 +8522,8 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                     tint: 0xffffff,
                 },
                 {
-                    sprite: "map-bunker-hatchet-compartment-floor-03b.img",
-                    pos: v2.create(-9, 3),
+                    sprite: "map-bunker-fortress-compartment-floor-03b.img",
+                    pos: v2.create(-16.1, 27),
                     scale: 0.5,
                     alpha: 1,
                     tint: 0xffffff,
@@ -8530,21 +8547,30 @@ export const BunkerDefs: Record<string, BuildingDef> = {
         ceiling: {
             zoomRegions: [
                 {
-                    zoomIn: collider.createAabbExtents(
-                        v2.create(0, 0),
-                        v2.create(19, 9.5),
-                    ),
+                    zoomIn: collider.createAabbExtents( v2.create(-5, 5.0),v2.create(28, 14.50), ),
                 },
             ],
             imgs: [
                 {
-                    sprite: "map-bunker-hatchet-compartment-ceiling-03.img",
-                    pos: v2.create(0, 0),
+                    sprite: "map-bunker-fortress-compartment-ceiling-03.img",
+                    pos: v2.create(-16.1, 27),//pos: v2.create(0, 0),
                     scale: 1,
                     alpha: 1,
                     tint: 0x5f5f5f,
                 },
             ],
+        },
+        puzzle: {
+            name: "fortress_vault",
+            completeUseType: "vault_door_fortress",
+            completeOffDelay: 1,
+            completeUseDelay: 4.1,
+            errorResetDelay: 1,
+            pieceResetDelay: 8,
+            sound: {
+                fail: "door_error_01",
+                complete: "vault_change_01",
+            },
         },
         mapObjects: [
             {
@@ -8560,14 +8586,68 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 ori: 1,
             },
             {
-                type: "metal_wall_ext_thicker_10",
-                pos: v2.create(1.5, 6.5),
+                type: "metal_wall_ext_thicker_18",
+                pos: v2.create(1.5, 10.5),
                 scale: 1,
                 ori: 0,
             },
             {
-                type: "metal_wall_ext_thicker_21",
-                pos: v2.create(-10.5, 10),
+                type: "metal_wall_ext_thicker_10",
+                pos: v2.create(-26, -4),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_thicker_24",
+                pos: v2.create(-31.20, 8),
+                scale: 1,
+                ori: 0,
+            },
+            {//vault door walls
+                type: "metal_wall_ext_thick_12",
+                pos: v2.create(-25.85, 18.70),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_thick_8",
+                pos: v2.create(-5.85, 18.70),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_thicker_32",
+                pos: v2.create(-15, 63.5),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_thicker_42",
+                pos: v2.create(-29.40, 38.75),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_42",
+                pos: v2.create(-0.35, 38.75),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_4",
+                pos: v2.create(-29.40, 60),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_thicker_4",
+                pos: v2.create(-0.35, 60),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "vault_door_fortress",
+                pos: v2.create(-9.85, 17.75),
                 scale: 1,
                 ori: 1,
             },
@@ -8598,12 +8678,6 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 ori: 2,
             },
             {
-                type: "case_03",
-                pos: v2.create(-2.5, 6.5),
-                scale: 1,
-                ori: 0,
-            },
-            {
                 type: "barrel_01",
                 pos: v2.create(-7, 6.75),
                 scale: 0.9,
@@ -8614,6 +8688,95 @@ export const BunkerDefs: Record<string, BuildingDef> = {
                 pos: v2.create(-11, 5.5),
                 scale: 0.9,
                 ori: 0,
+            },
+            {
+                type: "sandbags_02",
+                pos: v2.create(-19, 9),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "power_box_01",
+                pos: v2.create(-22, 16.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(-6, 15),
+                scale: 1,
+                ori: 0,
+                ignoreMapSpawnReplacement: true,
+            },
+            {
+                type: "control_panel_01f",
+                pos: v2.create(-1.75, 15.5),
+                scale: 1,
+                ori: 3,
+                puzzlePiece: "3", //top right
+            },
+            {
+                type: "control_panel_01f",
+                pos: v2.create(-1.75, 10.75),
+                scale: 1,
+                ori: 3,
+                puzzlePiece: "1", //middle right
+            },
+            {
+                type: "control_panel_01f",
+                pos: v2.create(-1.75, 6),
+                scale: 1,
+                ori: 3,
+                puzzlePiece: "6", //bottom right
+            },
+            {
+                type: "control_panel_01f",
+                pos: v2.create(-27.85, 15.5),
+                scale: 1,
+                ori: 1,
+                puzzlePiece: "5", //top left
+            },
+            {
+                type: "control_panel_01f",
+                pos: v2.create(-27.85, 10.75),
+                scale: 1,
+                ori: 1,
+                puzzlePiece: "2", //middle left
+            },
+            {
+                type: "control_panel_01f",
+                pos: v2.create(-27.85, 6),
+                scale: 1,
+                ori: 1,
+                puzzlePiece: "4", //bottom left
+            },
+            {
+                type: "crate_08",
+                pos: v2.create(-27.25, 0),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
+                ignoreMapSpawnReplacement: true,
+            },
+            {
+                type: "loot_tier_fireaxe",
+                pos: v2.create(-22.5, 0),
+                scale: 1,
+                ori: 0,
+                inheritOri: false,
+                ignoreMapSpawnReplacement: true,
+            },
+            //vault
+            {
+                type: randomObstacleType({
+                    bunker_fortress_vault_01: 1,
+                    bunker_fortress_vault_02: 1,
+                    bunker_fortress_vault_03: 1,
+                    bunker_fortress_vault_04: 1,
+                }),
+                pos: v2.create(-14.9, 41),
+                scale: 1,
+                ori: 3,
             },
         ],
     },

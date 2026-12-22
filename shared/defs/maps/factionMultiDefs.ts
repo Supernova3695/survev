@@ -117,6 +117,7 @@ const mapDef: PartialMapDef = {
         },
         planes: {
             crates: [{ name: "airdrop_crate_03mf", weight: 1 }],
+            factionGoldAirdrop: "airdrop_crate_04mf",
             timings: [
                 {
                     circleIdx: 1,
@@ -532,6 +533,13 @@ const mapDef: PartialMapDef = {
         ],
         tier_flare_gun_pillbox: [
             { name: "no2mk5", count: 1, weight: 1},
+        ],
+        tier_statue_gold: [
+            { name: "tier_airdrop_rare", count: 2, weight: 9},
+            { name: "tier_airdrop_mythic", count: 1, weight: 1},
+        ],
+        tier_statue_gold_perks: [
+            { name: "", count: 1, weight: 1},
         ],
     },
     mapGen: {

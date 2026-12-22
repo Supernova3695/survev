@@ -16615,6 +16615,221 @@ function createLakeComplexDesert(overrides: DeepPartial<BuildingDef>, params: {
     return util.mergeDeep(baseDef, overrides);
 }
 
+function createFortressBunkerVault(
+    overrides: DeepPartial<BuildingDef>, 
+    params: {
+        statue: BuildingChildObjType;
+        randomObj: BuildingChildObjType;
+    },
+): BuildingDef {
+    const baseDef: BuildingDef = {
+        type: "building",
+        terrain: { grass: true, beach: false },
+        zIdx: 2,
+        floor: {
+            surfaces: [],
+            imgs: [],
+        },
+        ceiling: {
+            zoomRegions: [
+                {
+                    zoomIn: collider.createAabbExtents(
+                        v2.create(0, 0),
+                        v2.create(21.30, 13),
+                    ),
+                },
+            ],
+            vision: {
+                dist: 5.5,
+                width: 2.75,
+                linger: 0.5,
+                fadeRate: 6,
+            },
+            imgs: [
+                {
+                    sprite: "map-bunker-fortress-vault-ceiling-01.img", //"map-building-reserve-vault-ceiling-01.img",
+                    pos: v2.create(-1.75, 0),
+                    scale: 1,
+                    alpha: 1,
+                    tint: 0x5f5f5f,
+                },
+            ],
+        },
+        mapObjects: [
+            //vault contents
+            {
+                type: params.statue || "statue_top_05",
+                pos: v2.create(-10, 0),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "deposit_box_04",
+                pos: v2.create(-12.7, 13.75),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "deposit_box_04",
+                pos: v2.create(-12.7, -13.75),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 2 }),
+                pos: v2.create(-2.9, -13.75),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 2 }),
+                pos: v2.create(2.3, -13.75),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 1 }),
+                pos: v2.create(12.3, -13.75),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 1 }),
+                pos: v2.create(17.6, -13.75),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 2 }),
+                pos: v2.create(-2.9, 13.75),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 2 }),
+                pos: v2.create(2.3, 13.75),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 1 }),
+                pos: v2.create(12.3, 13.75),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: randomObstacleType({ deposit_box_05: 1, deposit_box_02: 1 }),
+                pos: v2.create(17.6, 13.75),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(6.5, 5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(11, 6),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.randomObj || "pot_06",
+                pos: v2.create(3, 3),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(2, 7),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(6.5, -6.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(15, -7),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(14, -3),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.randomObj || "pot_06",
+                pos: v2.create(11, -6),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.randomObj || "pot_06",
+                pos: v2.create(-8.5, -7),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(-5, -7),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "chest_02",
+                pos: v2.create(-1.5, -7),
+                scale: 0.9,
+                ori: 1,
+            },
+            {
+                type: "crate_05",
+                pos: v2.create(-11, 7),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "loot_tier_barn_melee",
+                pos: v2.create(-5, 6),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "case_11",
+                pos: v2.create(-18.75, 11.25),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "case_11",
+                pos: v2.create(-18.75, -11.25),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: "mil_crate_04",
+                pos: v2.create(-19.5, 5),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "mil_crate_04",
+                pos: v2.create(-19.5, -5),
+                scale: 1,
+                ori: 1,
+            },
+        ],
+    };
+    return util.mergeDeep(baseDef, overrides);
+}
+
 
 export const ModeBuildingDefs: Record<string, BuildingDef> = {
     // Beach
@@ -18902,6 +19117,22 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         },
         mapObjects: [],
     },
+    bunker_fortress_vault_01: createFortressBunkerVault({}, {
+        statue: "statue_top_05",
+        randomObj: randomObstacleType({ pot_06: 1, "": 1, }),
+    }),
+    bunker_fortress_vault_02: createFortressBunkerVault({}, {
+        statue: "statue_top_06",
+        randomObj: randomObstacleType({ pot_06: 1, "": 1, }),
+    }),
+    bunker_fortress_vault_03: createFortressBunkerVault({}, {
+        statue: "statue_top_07",
+        randomObj: randomObstacleType({ pot_06: 1, "": 1, }),
+    }),
+    bunker_fortress_vault_04: createFortressBunkerVault({}, {
+        statue: "statue_top_08",
+        randomObj: randomObstacleType({ pot_06: 1, "": 1, }),
+    }),
 
     //Multi faction spring
 

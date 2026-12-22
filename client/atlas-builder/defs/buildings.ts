@@ -410,6 +410,11 @@ export const BuildingSprites = {
         "map/map-bunker-fortress-chamber-floor-01b.svg",
         "map/map-bunker-fortress-chamber-floor-01c.svg",
         "map/map-bunker-fortress-compartment-floor-01.svg",
+        "map/map-bunker-fortress-compartment-floor-03b.svg",
+        "map/map-bunker-fortress-compartment-ceiling-03.svg",
+        "map/map-bunker-fortress-vault-ceiling-01.svg",
+        "map/map-building-reserve-vault-ceiling-01.svg",
+        "map/map-door-06.svg",
     ],
 
     faction_base: [
