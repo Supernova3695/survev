@@ -291,7 +291,7 @@ export const InteractableDefs: Record<string, ObstacleDef> = {
         collision: collider.createAabbExtents(v2.create(0, 0), v2.create(2.25, 1.7)),
         destructible: false,
         button: {
-            interactionRad: 0.75,
+            interactionRad: 0.20,
             interactionText: "game-use",
             useOnce: true,
             useType: "cell_door_01",

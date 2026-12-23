@@ -55,11 +55,13 @@ export const PerkProperties = {
         damageMult: 1.25,
     },
     martyrdom: {
-        projectileCount: 18,
+        projectileCount: 16,
         projectileMaxVel: 8,
-        fuseTimer: 1,
+        projectileDamage: 80,
+        fuseTimer: 2,
         miniProjectileCount: 8, //per grenade count
-        miniFuseTimer: 0.5,
+        miniFuseTimer: 1,
+        miniProjectileDamage: 50,
     },
     targeting: {
         damageMult: 1.25,

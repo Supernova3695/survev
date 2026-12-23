@@ -202,6 +202,7 @@ export const SharedAtlas: AtlasDef = {
         "map/map-pot-06.svg",
 
         "map/map-pot-res-01.svg",
+        "map/map-pot-res-02.svg",
         "map/map-potato-res.svg",
 
         "map/map-power-box-01.svg",

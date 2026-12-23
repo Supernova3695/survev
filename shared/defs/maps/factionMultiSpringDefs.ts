@@ -543,8 +543,8 @@ const mapDef: PartialMapDef = {
             { name: "no2mk5", count: 1, weight: 1},
         ],
         tier_statue_gold: [
-            { name: "tier_airdrop_rare", count: 2, weight: 9},
-            { name: "tier_airdrop_mythic", count: 1, weight: 1},
+            { name: "tier_throwables", count: 2, weight: 1},
+            { name: "tier_airdrop_scopes", count: 1, weight: 1},
         ],
         tier_statue_gold_perks: [
             { name: "", count: 1, weight: 1},
@@ -593,7 +593,7 @@ const mapDef: PartialMapDef = {
                 pos: v2.create(0.21, 0.79) 
             },
             {
-                name: "Ytyk-Kyuyol",
+                name: "Ranchito Pollo",
                 pos: v2.create(0.25, 0.25),
             },
             {
@@ -662,11 +662,11 @@ const mapDef: PartialMapDef = {
                 tree_08sp: 200,
                 tree_08spb: 120,
                 hedgehog_01: 24,
-                container_01: 7,
-                container_02: 7,
-                container_03: 7,
-                container_04: 7,
-                shack_01: 8,
+                container_01: 5,
+                container_02: 5,
+                container_03: 5,
+                container_04: 5,
+                shack_01: 6,
                 outhouse_01: 7,
                 loot_tier_1: 30,
                 loot_tier_beach: 4,

@@ -306,6 +306,7 @@ export enum PickupMsgType {
     Success,
     GunCannotFire,
     MaxPerks,
+    OutfitCannotEquip,
 }
 
 export class UpdatePassMsg {

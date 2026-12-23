@@ -1,3 +1,5 @@
+import { PerkProperties } from "./perkDefs.ts";
+
 export type ExplosionDef =
     & {
         type: "explosion";
@@ -130,7 +132,7 @@ export const ExplosionDefs: Record<string, ExplosionDef> = {
     },
     explosion_martyr_nade: {
         type: "explosion",
-        damage: 80,
+        damage: PerkProperties.martyrdom.projectileDamage,
         obstacleDamage: 1.1,
         rad: { min: 4.5, max: 9 },
         shrapnelCount: 9,
@@ -140,7 +142,7 @@ export const ExplosionDefs: Record<string, ExplosionDef> = {
     },
     explosion_martyr_nade_mini: {
         type: "explosion",
-        damage: 50,
+        damage: PerkProperties.martyrdom.miniProjectileDamage,
         obstacleDamage: 1.1,
         rad: { min: 4.5, max: 9 },
         shrapnelCount: 8,

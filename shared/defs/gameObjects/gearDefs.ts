@@ -648,6 +648,21 @@ const ScopeDefs: Record<string, ScopeDef> = {
             pickup: "scope_pickup_01",
         },
     },
+    // "6xscope": {
+    //     name: "6x Scope",
+    //     type: "scope",
+    //     level: 8,
+    //     lootImg: {
+    //         sprite: "loot-scope-05.img",
+    //         tint: 0xffffff,
+    //         border: "loot-circle-outer-01.img",
+    //         borderTint: 0,
+    //         scale: 0.2,
+    //     },
+    //     sound: {
+    //         pickup: "scope_pickup_01",
+    //     },
+    // },
     "8xscope": {
         name: "8x Scope",
         type: "scope",

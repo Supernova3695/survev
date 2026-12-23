@@ -486,6 +486,78 @@ const SkinDefs: Record<string, OutfitDef> = {
             tint: 0x601f9e,
         },
     }),
+    outfitRedSoldier: defineOutfitSkin("outfitBase", {
+        name: "Red Soldier",
+        skinImg: {
+            baseTint: 0x9b0000,
+            baseSprite: "player-base-02.img",
+            handTint: 0xff0000,
+            handSprite: "player-hands-02.img",
+            footTint: 0xff0000,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0x530000,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0x9b0000,
+        },
+        teamId: FactionTeam.Red,
+    }),
+    outfitBlueSoldier: defineOutfitSkin("outfitBase", {
+        name: "Blue Soldier",
+        skinImg: {
+            baseTint: 0x2f9b,
+            baseSprite: "player-base-02.img",
+            handTint: 0x4eff,
+            handSprite: "player-hands-02.img",
+            footTint: 0x4eff,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0x174c,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0x2f9b,
+        },
+        teamId: FactionTeam.Blue,
+    }),
+    outfitGreenSoldier: defineOutfitSkin("outfitBase", {
+        name: "Green Soldier",
+        skinImg: {
+            baseTint: 0x008f0b,
+            baseSprite: "player-base-02.img",
+            handTint: 0x00D010,
+            handSprite: "player-hands-02.img",
+            footTint: 0x00b30e,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0x006108,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0x008f0b,
+        },
+        teamId: FactionTeam.Green,
+    }),
+    outfitOrangeSoldier: defineOutfitSkin("outfitBase", {
+        name: "Orange Soldier",
+        skinImg: {
+            baseTint: 0xDC9300,
+            baseSprite: "player-base-02.img",
+            handTint: 0xEE9D00,
+            handSprite: "player-hands-02.img",
+            footTint: 0xE19400,
+            footSprite: "player-feet-02.img",
+            backpackTint: 0xC88200,
+            backpackSprite: "player-circle-base-02.img",
+        },
+        lootImg: {
+            sprite: "loot-shirt-02.img",
+            tint: 0xDC9300,
+        },
+        teamId: FactionTeam.Orange,
+    }),
     outfitSpetsnaz: defineOutfitSkin("outfitBase", {
         name: "Siberian Assault",
         skinImg: {

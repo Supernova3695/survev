@@ -28,16 +28,14 @@ export function getConfig(isProduction: boolean, dir: string) {
             host: "127.0.0.1",
             port: 3000,
         },
-        regions: {
-            
-        },
+        regions: {},
         proxies: {},
         modes: [
-            { mapName: "savannah", teamMode: TeamMode.Solo, enabled: true },
+            { mapName: "faction", teamMode: TeamMode.Solo, enabled: true },
             { mapName: "faction_multi_snow", teamMode: TeamMode.Duo, enabled: true },
             { mapName: "faction_multi", teamMode: TeamMode.Squad, enabled: true },
         ],
-        clientTheme: "faction",
+        clientTheme: "faction_multi",
         passType: "pass_survivr2",
         gameTps: 100,
         netSyncTps: 33,

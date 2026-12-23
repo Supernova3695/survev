@@ -803,9 +803,24 @@ const ParticleDefs: Record<string, ParticleDef> = {
             end: 0,
             lerp: new Range(0.9, 1),
         },
-        color: function() {
-            return util.rgbToInt(util.hsvToRgb(0, 0, util.random(0.38, 0.42)));
+        color: 0xcc0000,
+    },
+    depositBoxBlackBreak: {
+        image: ["part-plate-01.img"],
+        life: new Range(0.5, 1),
+        drag: new Range(6, 8),
+        rotVel: new Range(0, Math.PI * 3),
+        scale: {
+            start: new Range(0.2, 0.35),
+            end: new Range(0.18, 0.25),
+            lerp: new Range(0, 1),
         },
+        alpha: {
+            start: 1,
+            end: 0,
+            lerp: new Range(0.9, 1),
+        },
+        color: 0x292929,
     },
     glassChip: {
         image: ["part-spark-02.img"],

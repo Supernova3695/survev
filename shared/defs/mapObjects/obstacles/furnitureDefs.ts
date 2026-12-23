@@ -871,11 +871,11 @@ export const FurnitureDefs: Record<string, ObstacleDef> = {
         ],
     }),
     deposit_box_05: createDepositBox({
-        explodeParticle: "depositBoxRedBreak",
+        explodeParticle: "depositBoxBlackBreak",
         img: { sprite: "map-deposit-box-05.img" },
         loot: [
-            tierLoot("tier_airdrop_uncommon", 1, 1),
-            tierLoot("tier_armor", 1, 2),
+            tierLoot("tier_chest", 1, 1),
+            tierLoot("tier_airdrop_armor", 1, 2),
         ],
     }),
     drawers_01: createDrawer({
@@ -1061,7 +1061,7 @@ export const FurnitureDefs: Record<string, ObstacleDef> = {
         loot: [autoLoot("scout_elite", 1), tierLoot("tier_islander_outfit", 1, 1)],
     }),
     pot_06: createBottle({
-        img: { sprite: "map-pot-06.img" },
+        img: { sprite: "map-pot-06.img", residue: "map-pot-res-02.img", },
         loot: [tierLoot("tier_soviet", 1, 1)],
     }),
     rack_01: createDrawer({

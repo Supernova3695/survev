@@ -740,8 +740,15 @@ export class Player extends BaseGameObject {
     setOutfit(outfit: string) {
         if (this.outfit === outfit) return;
         const def = GameObjectDefs.typeToDef(outfit, "outfit");
-        if (this.game.map.factionMode) {
+        const pickupMsg = new net.PickupMsg();
+        if (this.game.map.factionMode && !this.game.map.multiFactionMode) {
             if (def.teamId && this.teamId !== def.teamId) {
+                pickupMsg.type = net.PickupMsgType.OutfitCannotEquip;
+                return;
+            }
+        } else if (this.game.map.factionMode && this.game.map.multiFactionMode) {
+            if (def.teamId && (this.teamId !== def.teamId || def.teamId === 3 || def.teamId === 4)) {
+                pickupMsg.type = net.PickupMsgType.OutfitCannotEquip;
                 return;
             }
         }
@@ -3903,7 +3910,7 @@ export class Player extends BaseGameObject {
                     const roleDef = GameObjectDefs.typeToDef(this.role, "role");
                     if (roleDef.defaultItems?.noDropOutfit) {
                         amountLeft = 1;
-                        pickupMsg.type = net.PickupMsgType.BetterItemEquipped;
+                        pickupMsg.type = net.PickupMsgType.OutfitCannotEquip;
                         break;
                     }
                 }
