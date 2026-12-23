@@ -11,7 +11,7 @@ const mapDef: PartialMapDef = {
         icon: "img/gui/star.svg",
         buttonCss: "btn-mode-faction-multi",
         buttonText: "multi",
-        backgroundImg: "img/splashes/multifactions.webp",
+        backgroundImg: "img/splashes/faction.webp",
     },
     assets: {
         audio: [
