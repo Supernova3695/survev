@@ -741,13 +741,8 @@ export class Player extends BaseGameObject {
         if (this.outfit === outfit) return;
         const def = GameObjectDefs.typeToDef(outfit, "outfit");
         const pickupMsg = new net.PickupMsg();
-        if (this.game.map.factionMode && !this.game.map.multiFactionMode) {
+        if (this.game.map.factionMode) {
             if (def.teamId && this.teamId !== def.teamId) {
-                pickupMsg.type = net.PickupMsgType.OutfitCannotEquip;
-                return;
-            }
-        } else if (this.game.map.factionMode && this.game.map.multiFactionMode) {
-            if (def.teamId && (this.teamId !== def.teamId || def.teamId === 3 || def.teamId === 4)) {
                 pickupMsg.type = net.PickupMsgType.OutfitCannotEquip;
                 return;
             }
