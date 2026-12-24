@@ -672,6 +672,10 @@ export const Main: MapDef = {
             { name: "katana_rusted", count: 1, weight: 4 }, // ?
             { name: "katana_orchid", count: 1, weight: 1 }, // ?
         ],
+        tier_tachis: [
+            { name: "tachi", count: 1, weight: 4 },
+            { name: "tachi_gloriosa", count: 1, weight: 4 },
+        ],
         tier_stonehammer: [{ name: "stonehammer", count: 1, weight: 1 }],
         tier_iceaxe: [{ name: "iceaxe", count: 1, weight: 1 }],
         tier_saloon: [
@@ -762,6 +766,7 @@ export const Main: MapDef = {
             { name: "self_revive", count: 1, weight: 1 },
             { name: "bonus_9mm", count: 1, weight: 1 },
             { name: "bonus_45", count: 1, weight: 1 },
+            { name: "bonus_22mm", count: 1, weight: 1 },
             { name: "high_velocity", count: 1, weight: 1 },
         ],
         tier_crimson_perks: [

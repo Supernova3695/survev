@@ -278,6 +278,12 @@ const mapDef: PartialMapDef = {
         bleedDamageMult: 1.25,
     },
     lootTable: {
+        tier_chrys_case: [
+            { name: "", count: 1, weight: 2 }, // ?
+            { name: "helmet03_potato", count: 1, weight: 3 },
+            { name: "tier_katanas", count: 1, weight: 3 }, // ?
+            { name: "naginata", count: 1, weight: 1 }, // ?
+        ],
         tier_outfit_crate: [
             { name: "outfitVerde", count: 1, weight: 1},
             { name: "outfitWoodland", count: 1, weight: 3},
@@ -304,6 +310,7 @@ const mapDef: PartialMapDef = {
             { name: "556mm", count: 60, weight: 3 },
             { name: "12gauge", count: 10, weight: 3 },
             { name: "45acp", count: 60, weight: 3 },
+            { name: "22mm", count: 60, weight: 3 },
         ],
         tier_ammo_crate: [
             { name: "9mm", count: 60, weight: 3 },
@@ -313,8 +320,18 @@ const mapDef: PartialMapDef = {
             { name: "45acp", count: 10, weight: 3 },
             { name: "50AE", count: 21, weight: 1 },
             { name: "308sub", count: 5, weight: 1 },
+            { name: "22mm", count: 60, weight: 3 },
         ],
         tier_guns: [
+            { name: "ruger1022", count: 1, weight: 3 },
+            { name: "ar7", count: 1, weight: 3 },
+            { name: "hdm", count: 1, weight: 4 },
+            { name: "hdm_dual", count: 1, weight: 0.5 },
+            { name: "fiveseven", count: 1, weight: 4 },
+            { name: "fiveseven_dual", count: 1, weight: 0.5 },
+            { name: "p90", count: 1, weight: 1 },
+            { name: "marlin25mg", count: 1, weight: 0.01 },
+            { name: "american180", count: 1, weight: 0.01 },
             { name: "famas", count: 1, weight: 0.9 },
             { name: "hk416", count: 1, weight: 4 },
             { name: "mk12", count: 1, weight: 0.1 },
@@ -398,6 +415,7 @@ const mapDef: PartialMapDef = {
             { name: "556mm", count: 60, weight: 3 },
             { name: "12gauge", count: 10, weight: 3 },
             { name: "45acp", count: 60, weight: 3 },
+            { name: "22mm", count: 60, weight: 3 },
         ],
         tier_armor: [
             { name: "helmet01", count: 1, weight: 9 },
@@ -445,6 +463,9 @@ const mapDef: PartialMapDef = {
             { name: "backpack03", count: 1, weight: 1 },
         ],
         tier_airdrop_uncommon: [
+            { name: "marlin25mg", count: 1, weight: 1 },
+            { name: "american180", count: 1, weight: 1 },
+            { name: "fiveseven_dual", count: 1, weight: 1 },
             { name: "vector", count: 1, weight: 2 },
             { name: "vss", count: 1, weight: 2 },
             { name: "m39", count: 1, weight: 2 },
@@ -502,6 +523,9 @@ const mapDef: PartialMapDef = {
             { name: "15xscope", count: 1, weight: 0.01 },
         ],
         tier_mf_airdrop_uncommon: [
+            { name: "marlin25mg", count: 1, weight: 1 },
+            { name: "american180", count: 1, weight: 1 },
+            { name: "fiveseven_dual", count: 1, weight: 1 },
             { name: "vector", count: 1, weight: 2 },
             { name: "vss", count: 1, weight: 2 },
             { name: "m39", count: 1, weight: 2 },
@@ -552,6 +576,7 @@ const mapDef: PartialMapDef = {
         tier_mf_airdrop_melee: [
             { name: "", count: 1, weight: 2 },
             { name: "tier_katanas", count: 1, weight: 3 },
+            { name: "tier_tachis", count: 1, weight: 3 },
             { name: "naginata", count: 1, weight: 1 },
             { name: "fireaxe", count: 1, weight: 1 },
             { name: "sledgehammer", count: 1, weight: 1 },

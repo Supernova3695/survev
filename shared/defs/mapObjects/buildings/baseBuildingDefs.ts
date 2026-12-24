@@ -4691,6 +4691,7 @@ export function createMansion(
         tree?: BuildingChildObjType;
         tree_loot?: BuildingChildObjType;
         tree_scale?: number;
+        saferoom?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -5012,7 +5013,7 @@ export function createMansion(
                 ori: 1,
             },
             {
-                type: "saferoom_01",
+                type: params.saferoom || "saferoom_01",
                 pos: v2.create(-25.5, 1.5),
                 scale: 1,
                 ori: 0,
@@ -11402,6 +11403,77 @@ export const BaseBuildingDefs: Record<string, BuildingDef> = {
                     chest_02: 1,
                 }),
                 pos: v2.create(2.5, 0),
+                scale: 1,
+                ori: 3,
+            },
+        ],
+    },
+    saferoom_01sv: {
+        type: "building",
+        map: { display: false, color: 0x665a4e, scale: 1 },
+        terrain: { grass: true, beach: false },
+        zIdx: 2,
+        floor: {
+            surfaces: [
+                {
+                    type: "container",
+                    collision: [
+                        collider.createAabbExtents(v2.create(0, 0), v2.create(6, 4)),
+                    ],
+                },
+            ],
+            imgs: [
+                {
+                    sprite: "map-building-saferoom-floor.img",
+                    scale: 0.5,
+                    alpha: 1,
+                    tint: 0x5f5f5f,
+                },
+            ],
+        },
+        ceiling: {
+            zoomRegions: [
+                {
+                    zoomIn: collider.createAabbExtents(v2.create(0, 0), v2.create(5, 3)),
+                },
+            ],
+            imgs: [
+                {
+                    sprite: "map-building-saferoom-ceiling.img",
+                    scale: 0.5,
+                    alpha: 1,
+                    tint: 0x5f5f5f,
+                },
+            ],
+        },
+        mapObjects: [
+            {
+                type: "metal_wall_ext_7",
+                pos: v2.create(-5, 0),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "metal_wall_ext_6",
+                pos: v2.create(1.5, 3),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_9",
+                pos: v2.create(0, -3),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "metal_wall_ext_7",
+                pos: v2.create(5, 0),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_21sv_m",
+                pos: v2.create(2, 0),
                 scale: 1,
                 ori: 3,
             },

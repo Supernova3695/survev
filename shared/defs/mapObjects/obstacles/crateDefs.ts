@@ -1216,6 +1216,21 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         img: { sprite: "map-crate-21.img" },
         sound: { explode: "crate_break_01" },
     }),
+    crate_21sv_m: createCrate({
+        health: 200,
+        loot: [
+            tierLoot("tier_tachis", 1, 1),
+            tierLoot("tier_cloud_mystery", 1, 2),
+            tierLoot("tier_cloud_02", 1, 1),
+            tierLoot("tier_perks_rare", 2, 2),
+            tierLoot("tier_airdrop_armor", 1, 1),
+            //autoLoot(),
+        ],
+        map: { display: true, color: 0x666666, scale: 0.875 },
+        terrain: { grass: true, beach: false },
+        img: { sprite: "map-crate-21-sv-m.img" },
+        sound: { explode: "crate_break_01" },
+    }),
     crate_22: createCrate({
         health: 140,
         loot: [

@@ -23230,6 +23230,9 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         cache: "cache_01sv",
         propaneTank: "propane_01"
     }),
+    mansion_01sv: createMansion({}, {
+        saferoom: randomObstacleType({ saferoom_01: 1, saferoom_01sv: 1, }),
+    }),
 
     // Winter
 

@@ -21,6 +21,7 @@ export const SavannahAtlas: AtlasDef = {
         "map/map-case-cloud-01.svg",
 
         "map/map-crate-21.svg",
+        "map/map-crate-21-sv-m.svg",
         "map/map-perch-res-01.svg",
         "map/map-propane-01.svg",
         "map/map-stone-07.svg",

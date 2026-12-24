@@ -745,6 +745,64 @@ const BaseDefs: Record<string, MeleeDef> = {
             leftHandOntop: true,
         },
     },
+    tachi: {
+        name: "Tachi",
+        type: "melee",
+        quality: 1,
+        armorPiercing: true,
+        cleave: true,
+        autoAttack: false,
+        switchDelay: 0.25,
+        damage: 52,
+        obstacleDamage: 1.7,
+        attack: {
+            offset: {
+                x: 2,
+                y: 0,
+            },
+            rad: 2.7,
+            damageTimes: [0.22],
+            cooldownTime: 0.5,
+        },
+        speed: {
+            equip: 1,
+        },
+        anim: {
+            idlePose: "meleeKatana",
+            attackAnims: ["katanaSwing"],
+            deployAnims: ["katana_unsheathe_01", "katana_unsheathe_02"],
+            deployAnimTime: 0.75,
+        },
+        sound: {
+            pickup: "frag_pickup_01",
+            swing: "medium_swing_01",
+            deploy: "stow_weapon_01",
+            playerHit: "knife_hit_01",
+        },
+        lootImg: {
+            sprite: "loot-melee-tachi.img",
+            tint: 0xffffff,
+            border: "loot-circle-outer-02.img",
+            borderTint: 0xffffff,
+            scale: 0.3,
+            mirror: true,
+            rot: 2.35619,
+        },
+        worldImg: {
+            sprite: "loot-melee-tachi.img",
+            pos: {
+                x: 60,
+                y: -2,
+            },
+            rot: 3,
+            scale: {
+                x: 0.35,
+                y: 0.35,
+            },
+            tint: 0xffffff,
+            leftHandOntop: true,
+        },
+    },
     stonehammer: {
         name: "Stone Hammer",
         type: "melee",
@@ -1411,6 +1469,13 @@ const SkinDefs: Record<string, MeleeDef> = {
         lootImg: { sprite: "loot-melee-katana-orchid.img" },
         worldImg: {
             sprite: "loot-melee-katana-orchid.img",
+        },
+    }),
+    tachi_gloriosa: defineMeleeSkin("tachi", {
+        name: "Tachi Gloriosa",
+        lootImg: { sprite: "loot-melee-tachi-gloriosa.img" },
+        worldImg: {
+            sprite: "loot-melee-tachi-gloriosa.img",
         },
     }),
     sledgehammer: defineMeleeSkin("stonehammer", {

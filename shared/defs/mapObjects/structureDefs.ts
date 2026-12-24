@@ -441,6 +441,44 @@ export const StructureDefs: Record<string, StructureDef> = {
         ],
         teamId: 1,
     },
+    mansion_structure_01sv: {
+        type: "structure",
+        terrain: { grass: true, beach: false },
+        layers: [
+            {
+                type: "mansion_01sv",
+                pos: v2.create(0, 0),
+                ori: 0,
+            },
+            {
+                type: "mansion_cellar_01",
+                pos: v2.create(0, 0),
+                ori: 0,
+            },
+        ],
+        stairs: [
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(28, 1.5),
+                    v2.create(3, 2.55),
+                ),
+                downDir: v2.create(-1, 0),
+                noCeilingReveal: true,
+            },
+            {
+                collision: collider.createAabbExtents(
+                    v2.create(1, 13.5),
+                    v2.create(2, 3.5),
+                ),
+                downDir: v2.create(0, -1),
+            },
+        ],
+        mask: [
+            collider.createAabbExtents(v2.create(10, -0.1), v2.create(15, 10.1)),
+            collider.createAabbExtents(v2.create(17.5, 13.5), v2.create(7.49, 3.49)),
+        ],
+        teamId: 1,
+    },
     mansion_structure_01x: {
         type: "structure",
         terrain: { grass: true, beach: false },

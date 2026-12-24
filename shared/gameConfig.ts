@@ -255,6 +255,7 @@ export const GameConfig = {
                 "308sub": 0,
                 flare: 0,
                 "45acp": 0,
+                "22mm": 0,
                 frag: 0,
                 smoke: 0,
                 strobe: 0,
@@ -409,6 +410,12 @@ export const GameConfig = {
             chambered: 0xb500ff,
             apSaturated: 0x470349,
         } as TracerColors,
+        "22mm": {
+            regular: 0xffc4da,
+            saturated: 0xffa8c9,
+            chambered: 0xff2c7c,
+            apSaturated: 0x8a0035,
+        } as TracerColors,
         shrapnel: {
             regular: 0x333333,
             saturated: 0x333333,
@@ -444,6 +451,7 @@ export const GameConfig = {
         "308sub": [20, 40, 55, 70, 85],
         flare: [2, 4, 6, 8, 10],
         "45acp": [90, 180, 240, 300, 360],
+        "22mm": [150, 300, 450, 600, 750],
         frag: [3, 6, 9, 12, 15],
         smoke: [3, 6, 9, 12, 15],
         strobe: [2, 3, 4, 5, 6],

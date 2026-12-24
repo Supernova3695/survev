@@ -873,12 +873,18 @@ export class WeaponManager {
         const jitter = itemDef.jitter ?? 0.25;
 
         const bonus45 = itemDef.ammo === "45acp" && this.player.hasPerk("bonus_45");
+        const bonus22mm = itemDef.ammo === "22mm" && this.player.hasPerk("bonus_22mm");
 
         for (let i = 0; i < bulletCount; i++) {
             const empowered45 = bonus45 && Math.random() < PerkProperties.bonus_45.empoweredChance;
+            const empowered22mm = bonus22mm && Math.random() < PerkProperties.bonus_22mm.empoweredChance;
             if (empowered45) {
                 damageMult *= PerkProperties.bonus_45.empoweredDamageMult;
                 speedMult *= PerkProperties.bonus_45.empoweredSpeedMult;
+            }
+            if (empowered22mm) {
+                damageMult *= PerkProperties.bonus_22mm.empoweredDamageMult;
+                speedMult *= PerkProperties.bonus_22mm.empoweredSpeedMult;
             }
 
             const deviation = (empowered45 || firstShotAccuracy)
