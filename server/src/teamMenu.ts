@@ -172,8 +172,8 @@ class Room {
 
     setProps(props: ClientRoomData) {
         let region = props.region;
-        if (!(region in Config.regions)) {
-            region = Object.keys(Config.regions)[0];
+        if (!this.teamMenu.server.regions.has(region)) {
+            region = [...this.teamMenu.server.regions.keys()][0];
         }
         this.data.region = region;
 
@@ -232,12 +232,18 @@ class Room {
         const roomLeader = this.players[0];
         if (!roomLeader) return;
 
+        if (this.teamMenu.server.forceLogin[this.data.region] && this.players.some((p) => !p.userId)) {
+            this.data.lastError = "login_required";
+            this.sendState();
+            return;
+        }
+
         this.data.findingGame = true;
         this.sendState();
 
         let region = data.region;
-        if (!(region in Config.regions)) {
-            region = Object.keys(Config.regions)[0];
+        if (!this.teamMenu.server.regions.has(region)) {
+            region = [...this.teamMenu.server.regions.keys()][0];
         }
         this.data.region = region;
 

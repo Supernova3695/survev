@@ -58,16 +58,24 @@ export class ApiServer {
 
     teamMenu = new TeamMenu(this);
 
-    regions: Record<string, Region> = {};
+    regions = new Map<string, Region>();
 
     modes = [...Config.modes];
     clientTheme = Config.clientTheme;
 
     captchaEnabled = Config.captchaEnabled;
 
+    forceLogin = Config.forceLogin;
+
     constructor() {
         for (const region in Config.regions) {
-            this.regions[region] = new Region(region);
+            this.regions.set(region, new Region(region));
+        }
+
+        for (const region of Object.keys(Config.regions)) {
+            if (this.forceLogin[region] === undefined) {
+                this.forceLogin[region] = false;
+            }
         }
     }
 
@@ -85,19 +93,20 @@ export class ApiServer {
             gitRevision: GIT_VERSION,
             captchaEnabled: this.captchaEnabled,
             clientTheme: this.clientTheme,
+            forceLogin: this.forceLogin,
         };
 
-        for (const region in this.regions) {
-            data.pops[region] = {
-                playerCount: this.regions[region].playerCount,
-                l10n: Config.regions[region].l10n,
+        for (const [regionId, region] of this.regions.entries()) {
+            data.pops[regionId] = {
+                playerCount: region.playerCount,
+                l10n: Config.regions[regionId].l10n,
             };
         }
         return data;
     }
 
     updateRegion(regionId: string, regionData: RegionData) {
-        const region = this.regions[regionId];
+        const region = this.regions.get(regionId);
         if (!region) {
             this.logger.warn("updateRegion: Invalid region", regionId);
             return;
@@ -107,8 +116,9 @@ export class ApiServer {
     }
 
     async findGame(body: FindGamePrivateBody): Promise<FindGamePrivateRes> {
-        if (body.region in this.regions) {
-            return await this.regions[body.region].findGame(body);
+        const region = this.regions.get(body.region);
+        if (region) {
+            return await region.findGame(body);
         }
         return { error: "invalid_region" };
     }
