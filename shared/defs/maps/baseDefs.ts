@@ -766,7 +766,7 @@ export const Main: MapDef = {
             { name: "self_revive", count: 1, weight: 1 },
             { name: "bonus_9mm", count: 1, weight: 1 },
             { name: "bonus_45", count: 1, weight: 1 },
-            { name: "bonus_22mm", count: 1, weight: 1 },
+            { name: "bonus_22", count: 1, weight: 1 },
             { name: "high_velocity", count: 1, weight: 1 },
         ],
         tier_crimson_perks: [

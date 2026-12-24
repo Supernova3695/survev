@@ -570,8 +570,8 @@ const AmmoDefs: Record<string, AmmoDef> = {
             pickup: "ammo_pickup_01",
         },
     },
-    "22mm": {
-        name: ".22mm",
+    "22": {
+        name: ".22",
         type: "ammo",
         special: true,
         minStackSize: 15,

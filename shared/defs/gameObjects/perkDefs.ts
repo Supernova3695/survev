@@ -140,7 +140,7 @@ export const PerkProperties = {
         empoweredDamageMult: 1.25,
         empoweredSpeedMult: 1.2,
     },
-    bonus_22mm: {
+    bonus_22: {
         empoweredChance: 0.166,
         empoweredDamageMult: 1.25,
         empoweredSpeedMult: 1.2,
@@ -171,7 +171,7 @@ export const PerkProperties = {
         "556mm": ["treat_556"],
         "12gauge": ["treat_12g"],
         "45acp": ["bonus_45"],
-        "22mm": ["bonus_22mm"],
+        "22": ["bonus_22"],
     } as Record<string, string[]>,
     ammoBonusDamageMult: 1.12,
     // Classless perk list (effectively all class perks in Cobalt, minus martyrdom)
@@ -549,11 +549,11 @@ export const PerkDefs: Record<string, PerkDef> = {
             pickup: "perk_pickup_01",
         },
     },
-    bonus_22mm: {
-        name: ".22mm Overpressure",
+    bonus_22: {
+        name: ".22 Overpressure",
         type: "perk",
         lootImg: {
-            sprite: "loot-perk-bonus-22mm.img",
+            sprite: "loot-perk-bonus-22.img",
             tint: 0xffffff,
             border: "loot-circle-outer-03.img",
             borderTint: 0xffffff,

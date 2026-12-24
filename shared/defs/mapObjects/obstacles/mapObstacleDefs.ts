@@ -1017,6 +1017,7 @@ export const MapObstacleDefs: Record<string, ObstacleDef> = {
         loot: [
             tierLoot("tier_statue_gold", 1, 1),
             tierLoot("tier_statue_gold_perks", 1, 1),
+            tierLoot("tier_statue_gold_potato", 1, 1),
             tierLoot("tier_katanas", 1, 1),
             tierLoot("tier_medical", 2, 3),
             autoLoot("strobe", 2),
@@ -1045,6 +1046,7 @@ export const MapObstacleDefs: Record<string, ObstacleDef> = {
         loot: [
             tierLoot("tier_statue_gold", 1, 1),
             tierLoot("tier_statue_gold_perks", 1, 1),
+            tierLoot("tier_statue_gold_potato", 1, 1),
             tierLoot("tier_katanas", 1, 1),
             tierLoot("tier_medical", 2, 3),
             autoLoot("strobe", 2),
@@ -1073,6 +1075,7 @@ export const MapObstacleDefs: Record<string, ObstacleDef> = {
         loot: [
             tierLoot("tier_statue_gold", 1, 1),
             tierLoot("tier_statue_gold_perks", 1, 1),
+            tierLoot("tier_statue_gold_potato", 1, 1),
             tierLoot("tier_katanas", 1, 1),
             tierLoot("tier_medical", 2, 3),
             autoLoot("strobe", 2),
@@ -1101,6 +1104,7 @@ export const MapObstacleDefs: Record<string, ObstacleDef> = {
         loot: [
             tierLoot("tier_statue_gold", 1, 1),
             tierLoot("tier_statue_gold_perks", 1, 1),
+            tierLoot("tier_statue_gold_potato", 1, 1),
             tierLoot("tier_katanas", 1, 1),
             tierLoot("tier_medical", 2, 3),
             autoLoot("strobe", 2),

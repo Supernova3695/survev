@@ -16792,6 +16792,127 @@ function createLakeComplex_02(overrides: DeepPartial<BuildingDef>, params: {
                 scale: 1,
                 ori: 3,
             },
+            //other center objects
+            {
+                type: randomObstacleType({
+                    container_01: 1,
+                    container_02: 1,
+                    container_03: 1,
+                    container_05: 1,
+                    container_08: 0.3,
+                }),
+                pos: v2.create(-38, -32),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: randomObstacleType({
+                    container_01: 1,
+                    container_02: 1,
+                    container_03: 1,
+                    container_05: 1,
+                    container_08: 0.3,
+                }),
+                pos: v2.create(-38, -53),
+                scale: 1,
+                ori: 2,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(-38, -64),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: randomObstacleType({
+                    container_01: 1,
+                    container_02: 1,
+                    container_03: 1,
+                    container_05: 1,
+                    container_08: 0.3,
+                }),
+                pos: v2.create(-6.5, -53),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: randomObstacleType({
+                    container_01: 1,
+                    container_02: 1,
+                    container_03: 1,
+                    container_05: 1,
+                    container_08: 0.3,
+                }),
+                pos: v2.create(-6.5, -47),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: randomObstacleType({
+                    container_01: 1,
+                    container_02: 1,
+                    container_03: 1,
+                    container_05: 1,
+                    container_08: 0.3,
+                }),
+                pos: v2.create(-6.5, -41),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: randomObstacleType({
+                    container_01: 1,
+                    container_02: 1,
+                    container_03: 1,
+                    container_05: 1,
+                    container_08: 0.3,
+                }),
+                pos: v2.create(-6.5, -35),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "sandbags_02",
+                pos: v2.create(-13, -58.5),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "sandbags_02",
+                pos: v2.create(-26, -35),
+                scale: 1,
+                ori: 1,
+            },
+            {
+                type: "crate_01",
+                pos: v2.create(-18, -35),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: params.southWestObject,
+                pos: v2.create(-18, -40),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "shack_02",
+                pos: v2.create(-21, -48),
+                scale: 1,
+                ori: 3,
+            },
+            {
+                type: "crate_03",
+                pos: v2.create(-17, -55),
+                scale: 1,
+                ori: 0,
+            },
+            {
+                type: "crate_25",
+                pos: v2.create(-21, -55),
+                scale: 1,
+                ori: 0,
+            },
             //north town area
             {
                 type: params.pillboxComplex || "pillbox_complex_01",
@@ -21832,7 +21953,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
 
     lake_complex_01po: createLakeComplex_01({}, {
         groundTintLt: 0x576A33,
-        pillboxComplex: randomObstacleType({ pillbox_complex_01: 1, pillbox_complex_02: 1, }),
+        pillboxComplex: randomObstacleType({ pillbox_complex_01po: 1, pillbox_complex_02po: 1, }),
         warehouse1: randomObstacleType({ warehouse_04: 1, warehouse_05: 1, }),
         loot_tier_center_armor: "loot_tier_helmet_03_potato",
         candle: "",
@@ -21848,6 +21969,23 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         northEastObject: "crate_23f",
         southWestObject: "crate_02f",
         southEastObject: "crate_22",
+    }),
+    pillbox_bunker_01po: createPillbox_01Bunker({},{
+        hiddenRoom1: "loot_tier_helmet_03_potato",
+        hiddenRoom2: "loot_tier_flare_gun_pillbox",
+        melee: randomObstacleType({ loot_tier_woodaxe: 1, loot_tier_barn_melee: 1, }),
+    }),
+    pillbox_complex_01po: createPillboxComplex_01 ({}, {
+        groundTintLt: 0x576A33,
+        groundTintDk: 0x404F21,
+        pillbox: "pillbox_structure_01po",
+        cache: "cache_01f",
+    }),
+    pillbox_complex_02po: createPillboxComplex_02 ({}, {
+        groundTintLt: 0x576A33,
+        groundTintDk: 0x404F21,
+        pillbox: "pillbox_structure_02po",
+        cache: "cache_01f",
     }),
 
     // Halloween

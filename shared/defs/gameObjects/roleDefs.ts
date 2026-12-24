@@ -88,7 +88,7 @@ export function createDefaultItems(e: DeepPartial<DefaultItems>): DefaultItems {
             "308sub": 0,
             flare: 0,
             "45acp": 0,
-            "22mm": 0,
+            "22": 0,
             frag: 0,
             smoke: 0,
             strobe: 0,

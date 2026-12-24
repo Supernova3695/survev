@@ -113,9 +113,9 @@ export const EmotesDefs: Record<string, EmoteDef> = {
         noCustom: true,
         category: EmoteCategory.Locked,
     },
-    emote_ammo22mm: {
+    emote_ammo22: {
         type: "emote",
-        texture: "ammo-22mm.img",
+        texture: "ammo-22.img",
         sound: "emote_01",
         channel: "ui",
         teamOnly: true,

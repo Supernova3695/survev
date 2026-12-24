@@ -499,7 +499,7 @@ const mapDef: PartialMapDef = {
             { name: "556mm", count: 60, weight: 3 },
             { name: "12gauge", count: 10, weight: 3 },
             { name: "45acp", count: 60, weight: 3 },
-            { name: "22mm", count: 60, weight: 3 },
+            { name: "22", count: 60, weight: 3 },
         ],
         tier_ammo_crate: [
             { name: "9mm", count: 60, weight: 3 },
@@ -509,7 +509,7 @@ const mapDef: PartialMapDef = {
             { name: "45acp", count: 10, weight: 3 },
             { name: "50AE", count: 21, weight: 1 },
             { name: "308sub", count: 5, weight: 1 },
-            { name: "22mm", count: 60, weight: 3 },
+            { name: "22", count: 60, weight: 3 },
         ],
         tier_guns: [
             { name: "ruger1022", count: 1, weight: 3 },
@@ -604,17 +604,13 @@ const mapDef: PartialMapDef = {
             { name: "556mm", count: 60, weight: 3 },
             { name: "12gauge", count: 10, weight: 3 },
             { name: "45acp", count: 60, weight: 3 },
-            { name: "22mm", count: 60, weight: 3 },
+            { name: "22", count: 60, weight: 3 },
         ],
         tier_armor: [
             { name: "helmet01", count: 1, weight: 9 },
             { name: "helmet02", count: 1, weight: 6 },
             { name: "helmet03", count: 1, weight: 0.2 },
-            {
-                name: "helmet03_potato",
-                count: 1,
-                weight: 0.1,
-            },
+            { name: "helmet03_potato", count: 1, weight: 0.1, },
             { name: "chest01", count: 1, weight: 15 },
             { name: "chest02", count: 1, weight: 6 },
             { name: "chest03", count: 1, weight: 0.2 },
@@ -824,24 +820,29 @@ const mapDef: PartialMapDef = {
             { name: "tier_airdrop_rare", count: 1, weight: 1 },
         ],
         tier_faction_fortress_melee: [
-            { name: "tier_katanas", count: 1, weight: 4},
-            { name: "fireaxe", count: 1, weight: 20},
-            { name: "naginata", count: 1, weight: 1},
-            { name: "sledgehammer", count: 1, weight: 0.1},
+            { name: "tier_katanas", count: 1, weight: 4 },
+            { name: "fireaxe", count: 1, weight: 20 },
+            { name: "naginata", count: 1, weight: 1 },
+            { name: "sledgehammer", count: 1, weight: 0.1 },
         ],
         tier_potato_helmet: [
-            { name: "helmet03_potato", count: 1, weight: 1},
+            { name: "helmet03_potato", count: 1, weight: 1 },
         ],
         tier_flare_gun_pillbox: [
-            { name: "no2mk5", count: 1, weight: 1},
+            { name: "no2mk5", count: 1, weight: 1 },
         ],
         tier_statue_gold: [
-            { name: "tier_throwables", count: 2, weight: 1},
-            { name: "tier_airdrop_scopes", count: 1, weight: 1},
+            { name: "tier_throwables", count: 2, weight: 1 },
+            { name: "tier_airdrop_scopes", count: 1, weight: 1 },
         ],
         tier_statue_gold_perks: [
-            { name: "helmet03_potato", count: 1, weight: 1},
-            { name: "tier_perks", count: 1, weight: 1},
+            { name: "helmet03_potato", count: 1, weight: 1 },
+            { name: "tier_perks", count: 1, weight: 1 },
+        ],
+        tier_statue_gold_potato: [
+            { name: "potato_cannon", count: 1, weight: 2 },
+            { name: "potato_smg", count: 1, weight: 3 },
+            { name: "potato_lmg", count: 1, weight: 1 },
         ],
     },
     mapGen: {

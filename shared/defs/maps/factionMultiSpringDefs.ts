@@ -549,6 +549,9 @@ const mapDef: PartialMapDef = {
         tier_statue_gold_perks: [
             { name: "", count: 1, weight: 1},
         ],
+        tier_statue_gold_potato: [
+            { name: "", count: 1, weight: 1},
+        ],
     },
     mapGen: {
         map: {
