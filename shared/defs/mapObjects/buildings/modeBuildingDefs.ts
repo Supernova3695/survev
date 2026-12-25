@@ -6843,6 +6843,12 @@ function createPillbox_01Bunker(
                 scale: 1,
                 ori: 0,
             },
+            {
+                type: "house_door_02",
+                pos: v2.create(-17.75, 4.25),
+                scale: 1,
+                ori: 1,
+            },
         ],
     };
     return util.mergeDeep(baseDef, overrides);
