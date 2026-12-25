@@ -7740,6 +7740,7 @@ function createPillboxComplex_01(
         specialCrate?: BuildingChildObjType;
         cache?: BuildingChildObjType;
         propaneTank?: BuildingChildObjType;
+        outhouse?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -7835,7 +7836,7 @@ function createPillboxComplex_01(
                 ori: 1,
             },
             {
-                type: randomObstacleType({ outhouse_01: 5, outhouse_02: 1 }),
+                type: params.outhouse || randomObstacleType({ outhouse_01: 5, outhouse_02: 1 }),
                 pos: v2.create(33, 15),
                 scale: 1,
                 ori: 0,
@@ -8032,6 +8033,7 @@ function createPillboxComplex_02(
         specialCrate?: BuildingChildObjType;
         cache?: BuildingChildObjType;
         propaneTank?: BuildingChildObjType;
+        outhouse?: BuildingChildObjType;
     },
 ): BuildingDef {
     const baseDef: BuildingDef = {
@@ -8096,7 +8098,7 @@ function createPillboxComplex_02(
                 ori: 1,
             },
             {
-                type: randomObstacleType({ outhouse_01: 5, outhouse_02: 1 }),
+                type: params.outhouse || randomObstacleType({ outhouse_01: 5, outhouse_02: 1 }),
                 pos: v2.create(50, -27),
                 scale: 1,
                 ori: 2,
@@ -23358,7 +23360,8 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         tree: randomObstacleType({ tree_01sv: 1, tree_12: 1, "": 3, }),
         specialCrate: "crate_21",
         cache: "cache_01sv",
-        propaneTank: "propane_01"
+        propaneTank: "propane_01",
+        outhouse: "outhouse_01",
     }),
     pillbox_02sv: createPillbox_02({},{
         perk: "loot_tier_perks",
@@ -23372,7 +23375,8 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         tree: randomObstacleType({ tree_01sv: 1, tree_12: 1, "": 3, }),
         specialCrate: "crate_21",
         cache: "cache_01sv",
-        propaneTank: "propane_01"
+        propaneTank: "propane_01",
+        outhouse: "outhouse_01",
     }),
     mansion_01sv: createMansion({}, {
         saferoom: randomObstacleType({ saferoom_01: 1, saferoom_01sv: 1, }),

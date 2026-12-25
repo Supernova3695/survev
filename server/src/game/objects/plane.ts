@@ -277,7 +277,7 @@ export class PlaneBarn {
         } else if (this.game.map.multiFactionMode) {
             this.game.planeBarn.addAirdrop(pos, type); // multifactions
         } else if (this.game.map.multiFactionMode && this.game.map.potatoMode) {
-            this.game.planeBarn.addAirdrop(pos, type); // multifactions
+            this.game.planeBarn.addAirdrop(pos, "airdrop_crate_04mfpo"); // multifactions
         }else {
             this.game.planeBarn.addAirdrop(pos, type);
         }

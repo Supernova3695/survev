@@ -858,7 +858,8 @@ export const Main: MapDef = {
             { name: "pan", count: 1, weight: 0.01},
         ],
         tier_flare_gun_pillbox: [
-            { name: "flare_gun", count: 1, weight: 1},
+            { name: "flare_gun", count: 1, weight: 19},
+            { name: "flare_gun_dual", count: 1, weight: 1},
         ],
     },
     mapGen: {
