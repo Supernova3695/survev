@@ -674,7 +674,7 @@ export const Main: MapDef = {
         ],
         tier_tachis: [
             { name: "tachi", count: 1, weight: 4 },
-            { name: "tachi_gloriosa", count: 1, weight: 4 },
+            { name: "tachi_gloriosa", count: 1, weight: 1 },
         ],
         tier_stonehammer: [{ name: "stonehammer", count: 1, weight: 1 }],
         tier_iceaxe: [{ name: "iceaxe", count: 1, weight: 1 }],
