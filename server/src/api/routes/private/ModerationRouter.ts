@@ -148,6 +148,9 @@ export const ModerationRouter = new Hono()
 
         return c.json({ message: "User has been unbanned." }, 200);
     })
+    .post("/get_force_login", validateParams(z.object()), (c) => {
+        return c.json({ message: JSON.stringify(server.forceLogin) }, 200);
+    })
     .post("/ban_ip", validateParams(zBanIpParams), async (c) => {
         const {
             ips,
@@ -532,11 +535,9 @@ export const ModerationRouter = new Hono()
         return streamText(c, async (stream) => {
             const promises: Promise<unknown>[] = [];
 
-            const count = Object.keys(server.regions).length;
+            const count = server.regions.size;
             let requestsDone = 0;
-            for (const regionId in server.regions) {
-                const region = server.regions[regionId];
-
+            for (const [regionId, region] of server.regions.entries()) {
                 const promise = region.fetch<SpectateGamePrivateRes>("api/spectate_game", {
                     filter: filter,
                 });

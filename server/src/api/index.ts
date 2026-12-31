@@ -146,6 +146,10 @@ app.post("/api/find_game_v2", validateParams(zFindGameBody), async (c) => {
         return c.json<FindGameResponse>({ type: "error", error: "mode_disabled" });
     }
 
+    if (server.forceLogin[body.region] && !user) {
+        return c.json<FindGameResponse>({ type: "error", error: "login_required" }, 401);
+    }
+
     if (server.captchaEnabled && !user) {
         if (!body.turnstileToken) {
             return c.json<FindGameResponse>({ type: "error", error: "invalid_captcha" });
@@ -215,8 +219,7 @@ app.post("/api/report_error", rateLimitMiddleware(5, 60 * 1000), async (c) => {
 
 // reset player count to 0 if region seems to be down
 setInterval(() => {
-    for (const regionId in server.regions) {
-        const region = server.regions[regionId];
+    for (const [regionId, region] of server.regions.entries()) {
         if (Date.now() - region.lastUpdateTime > 60000) {
             server.logger.warn(
                 `Region ${regionId} has not sent player count in more than 60 seconds`,
