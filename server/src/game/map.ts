@@ -713,7 +713,7 @@ export class GameMap {
 
             for (let i = 0; i < widths.length; i++) {
                 // in factions mode, we always assume the first width in widths is the main faction river
-                const isFactionRiver = this.factionMode == true && this.multiFactionMode == false;
+                const isFactionRiver = this.factionMode == true && this.multiFactionMode == false && this.jungleMode == false;
 
                 this.trySpawn(`river_${widths[i]}`, () => {
                     const riverPoints = riverCreator.create(widths[i], isFactionRiver);

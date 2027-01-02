@@ -327,6 +327,7 @@ const mapDef: PartialMapDef = {
             { name: "sv98", count: 1, weight: 0.01 },
             { name: "spas12", count: 1, weight: 1 },
             { name: "qbb97", count: 1, weight: 0.01 },
+            { name: "t148e1", count: 1, weight: 0.01 },
             { name: "no2mk5", count: 1, weight: 0.1, preload: true },
             { name: "no2mk5_dual", count: 1, weight: 0.0025, preload: true },
             { name: "groza", count: 1, weight: 0.8 },

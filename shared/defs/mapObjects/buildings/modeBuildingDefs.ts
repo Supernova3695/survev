@@ -24105,7 +24105,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     lake_complex_01: createLakeComplex_01({}, {
         groundTintLt: 0x576A33,
         candle: "",
-        pillboxComplex: randomObstacleType({ pillbox_complex_01: 1, pillbox_complex_02: 1, }),
+        pillboxComplex: randomObstacleType({ pillbox_complex_01: 1, pillbox_complex_02: 2, }),
         fortressBunker: "bunker_structure_11",
         warehouse1: randomObstacleType({ warehouse_04: 1, warehouse_05: 1, }),
         loot_tier_center: "loot_tier_surviv",
@@ -24123,7 +24123,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     lake_complex_02: createLakeComplex_02({}, {
         groundTintLt: 0x576A33,
         candle: "",
-        pillboxComplex: randomObstacleType({ pillbox_complex_01: 1, pillbox_complex_02: 1, }),
+        pillboxComplex: randomObstacleType({ pillbox_complex_01: 1, pillbox_complex_02: 2, }),
         fortressBunker: "bunker_structure_11",
         warehouse1: randomObstacleType({ warehouse_04: 1, warehouse_05: 1, }),
         loot_tier_center: "loot_tier_surviv",
@@ -24180,7 +24180,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         skin: "loot_tier_faction_outfits"
     }),
     pillbox_bunker_01: createPillbox_01Bunker({},{
-        melee: randomObstacleType({ loot_tier_woodaxe: 1, loot_tier_barn_melee: 1, }),
+        melee: randomObstacleType({ loot_tier_woodaxe: 1, loot_tier_barn_melee: 2, }),
         vault: randomObstacleType({ 
             pillbox_bunker_vault_01: 3,
             pillbox_bunker_vault_02: 3,
@@ -24379,7 +24379,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintPath: 0x334a0e,
         groundTintGp: 0x253210,
         groundTintLt: 0x334a0e,
-        pillboxComplex: randomObstacleType({ pillbox_complex_01sp: 1, pillbox_complex_02sp: 1, }),
+        pillboxComplex: randomObstacleType({ pillbox_complex_01sp: 1, pillbox_complex_02sp: 2, }),
         fortressBunker: "bunker_structure_11",
         warehouse1: randomObstacleType({ warehouse_04: 1, warehouse_05: 1, }),
         tree: "tree_08sp",
@@ -24444,7 +24444,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintPath: 0x484848,
         groundTintGp: 0x484848,
         groundTintLt: 0x4D4D4D,
-        pillboxComplex: randomObstacleType({ pillbox_complex_01x: 1, pillbox_complex_02x: 1, }),
+        pillboxComplex: randomObstacleType({ pillbox_complex_01x: 1, pillbox_complex_02x: 2, }),
         bank: "bank_01x",
         fortressBunker: "bunker_structure_11x",
         warehouse1: randomObstacleType({ warehouse_04x: 1, warehouse_05x: 1, }),
@@ -24474,7 +24474,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
     }),
     pillbox_bunker_01x: createPillbox_01Bunker({},{
         decoration_01: "candle_lit_01",
-        melee: randomObstacleType({ loot_tier_woodaxe: 1, loot_tier_iceaxe: 1, }),
+        melee: randomObstacleType({ loot_tier_woodaxe: 1, loot_tier_iceaxe: 2, }),
         vault: randomObstacleType({ 
             pillbox_bunker_vault_01: 3,
             pillbox_bunker_vault_02: 3,
@@ -24590,7 +24590,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
 
     lake_complex_01po: createLakeComplex_01({}, {
         groundTintLt: 0x576A33,
-        pillboxComplex: randomObstacleType({ pillbox_complex_01po: 1, pillbox_complex_02po: 1, }),
+        pillboxComplex: randomObstacleType({ pillbox_complex_01po: 1, pillbox_complex_02po: 2, }),
         warehouse1: randomObstacleType({ warehouse_04: 1, warehouse_05: 1, }),
         loot_tier_center_armor: "loot_tier_helmet_03_potato",
         candle: "",
@@ -24608,7 +24608,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         southEastObject: "crate_22",
     }),
     pillbox_bunker_01po: createPillbox_01Bunker({},{
-        melee: randomObstacleType({ loot_tier_woodaxe: 1, loot_tier_barn_melee: 1, }),
+        melee: randomObstacleType({ loot_tier_woodaxe: 1, loot_tier_barn_melee: 2, }),
         vault: randomObstacleType({ 
             pillbox_bunker_vault_01po: 3,
             pillbox_bunker_vault_02po: 3,
@@ -24670,7 +24670,7 @@ export const ModeBuildingDefs: Record<string, BuildingDef> = {
         groundTintPath: 0x96822B,
         tree: "tree_07",
         candle: "",
-        pillboxComplex: randomObstacleType({ pillbox_complex_01tr: 1, pillbox_complex_02tr: 1, }),
+        pillboxComplex: randomObstacleType({ pillbox_complex_01tr: 1, pillbox_complex_02tr: 2, }),
         fortressBunker: "bunker_structure_11",
         warehouse1: randomObstacleType({ warehouse_04: 1, warehouse_05: 1, }),
         loot_tier_center: "loot_tier_surviv",
